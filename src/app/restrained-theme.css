@@ -781,3 +781,314 @@ html[data-theme="dark"][data-accent="blue"] .company-detail-page .company-quote-
 html[data-theme="dark"][data-accent="blue"] .company-detail-page :is(.company-own-link, .watchlist-track, .price-range-tabs button) {
   border-radius: 2px;
 }
+
+/* Producer Edition workspaces -------------------------------------------------
+   Pulse and quote files now share Home's cinematic editorial grammar rather
+   than reading as separate brokerage products. */
+html[data-theme="dark"][data-accent="blue"] :is(.pulse-producer-page, .company-producer-page) {
+  --producer-ink: #f1eee7;
+  --producer-muted: #aeb5bf;
+  --producer-faint: #7f8995;
+  --producer-accent: #a9c4eb;
+  --producer-border: #454b54;
+  --producer-surface: #1b1e22;
+  --producer-well: #20242a;
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 32px 0 72px;
+  color: var(--producer-ink);
+  background: #17191c;
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(.pulse-producer-page, .company-producer-page)::before {
+  display: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] body:has(.pulse-producer-page),
+html[data-theme="dark"][data-accent="blue"] body:has(.company-producer-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.pulse-producer-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.company-producer-page) {
+  background: #17191c;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-dateline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  color: var(--producer-muted);
+  border-top: 3px double var(--producer-border);
+  border-bottom: 1px solid var(--producer-border);
+  font: 500 .76rem/1.4 var(--font-ui);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-kicker {
+  margin: 0;
+  padding-top: 24px;
+  color: var(--producer-accent);
+  font: 650 .7rem/1.4 var(--font-ui);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-hero > h1,
+html[data-theme="dark"][data-accent="blue"] .company-editorial-heading > h1 {
+  margin: 18px 0 24px;
+  color: var(--producer-ink);
+  font: 400 clamp(2.7rem, 6vw, 5rem)/1.02 var(--font-editorial);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-thesis,
+html[data-theme="dark"][data-accent="blue"] .company-editorial-heading {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding-bottom: 30px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-thesis h2 {
+  margin: 0;
+  padding-top: 5px;
+  color: var(--producer-muted);
+  font: 650 .72rem/1.4 var(--font-ui);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-page-thesis p,
+html[data-theme="dark"][data-accent="blue"] .company-editorial-heading > p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--producer-ink);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-editorial-heading > p {
+  align-self: end;
+  padding-bottom: 31px;
+  color: var(--producer-muted);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-editorial-heading > p strong {
+  margin-left: .35em;
+  color: var(--producer-accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-editorial-header .detail-back {
+  min-height: auto;
+  color: var(--producer-accent);
+  text-decoration: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-market-glance {
+  padding: 0;
+  color: var(--producer-ink);
+  background: transparent !important;
+  border: 0;
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-workspace-head {
+  padding: 20px 0 18px;
+  background: transparent;
+  border-bottom: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-home-eyebrow {
+  color: var(--producer-accent);
+  font-size: .7rem;
+  letter-spacing: .14em;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-workspace-head h2 {
+  margin-top: 7px;
+  color: var(--producer-ink) !important;
+  font: 400 2rem/1.2 var(--font-editorial);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-workspace-dek {
+  max-width: 660px;
+  margin: 8px 0 0;
+  color: var(--producer-muted);
+  font-size: .88rem;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-ops-rail {
+  margin: 0 0 30px;
+  color: var(--producer-ink);
+  background: transparent !important;
+  border: 0;
+  border-bottom: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(.pulse-ops-session, .pulse-ops-stat) {
+  color: var(--producer-ink);
+  background: transparent !important;
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(.pulse-ops-session, .pulse-ops-stat) small,
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-ops-updated {
+  color: var(--producer-muted) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(.pulse-ops-session, .pulse-ops-stat) strong {
+  color: var(--producer-ink) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-view-slicer {
+  background: transparent !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .surface-slicer-track {
+  background: transparent !important;
+  border: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .surface-slicer-pill {
+  color: var(--producer-muted) !important;
+  background: transparent;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .surface-slicer-pill[aria-checked="true"] {
+  color: var(--producer-ink) !important;
+  background: var(--producer-well);
+  box-shadow: inset 0 -2px 0 var(--producer-accent);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-index-board {
+  margin-bottom: 34px;
+  color: var(--producer-ink);
+  background: transparent !important;
+  border: 0;
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-index-board > .market-heatmap-copy {
+  padding: 18px 0;
+  background: transparent;
+  border-bottom: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-index-board-title-row h2 {
+  color: var(--producer-ink) !important;
+  font: 400 1.7rem/1.2 var(--font-editorial);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-index-board-title-row p,
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .market-data-grid-name small {
+  color: var(--producer-muted);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .market-data-grid-row:not(.is-head),
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-movers-row {
+  color: var(--producer-ink);
+  background: var(--producer-surface) !important;
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .market-data-grid-name strong,
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-movers-id strong {
+  color: var(--producer-ink) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(.pulse-reading-guide, .pulse-about) {
+  color: var(--producer-muted);
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page {
+  --dashboard-canvas: #17191c;
+  --dashboard-card: #1b1e22;
+  --dashboard-subtle: #20242a;
+  --dashboard-well: #20242a;
+  --dashboard-divider: var(--producer-border);
+  --dashboard-border: var(--producer-border);
+  --dashboard-border-active: #67717e;
+  --dashboard-ink: var(--producer-ink);
+  --dashboard-muted: var(--producer-muted);
+  --dashboard-quiet: var(--producer-faint);
+  --dashboard-accent: var(--producer-accent);
+  background: #17191c;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-dashboard {
+  padding-top: 0;
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(
+  .company-quote-card,
+  .company-quote-card.ink-panel,
+  .company-decision-brief,
+  .company-decision-disclosure,
+  .company-market-scope,
+  .evidence-sources,
+  .company-driver-module .signal-block
+) {
+  color: var(--producer-ink);
+  background: transparent;
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-card {
+  padding-top: 24px;
+  border-top: 0;
+  border-bottom: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-quote-ticker, .company-quote-price-big) {
+  color: var(--producer-ink);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-quote-name, .company-quote-sector) {
+  color: var(--producer-muted);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-chart-surface {
+  background: var(--producer-surface);
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-context article {
+  color: var(--producer-ink);
+  background: transparent;
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-own-link, .watchlist-track, .price-range-tabs button) {
+  color: var(--producer-ink);
+  background: var(--producer-well);
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-evidence-card, .related-companies, .company-seo-snapshot, .sentiment-poll) {
+  color: var(--producer-ink);
+  background: transparent;
+  border-color: var(--producer-border);
+}
+
+@media (max-width: 700px) {
+  html[data-theme="dark"][data-accent="blue"] :is(.pulse-producer-page, .company-producer-page) {
+    width: min(100% - 32px, 1180px);
+    padding-top: 20px;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] :is(.producer-page-thesis, .company-editorial-heading) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .company-editorial-heading > p {
+    padding-bottom: 24px;
+  }
+}
