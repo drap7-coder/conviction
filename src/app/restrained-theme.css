@@ -621,3 +621,163 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-approachable:not(.
   font-weight: 400;
   letter-spacing: -.025em;
 }
+
+/* Unify the data workspaces with the Producer Edition's paper-and-rule system.
+   Density stays high; decorative dashboard wells and brokerage chrome do not. */
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-market-glance {
+  padding: 20px 0 0;
+  overflow: visible;
+  background: var(--bg-paper);
+  border: 0;
+  border-top: 2px solid var(--rule-heavy);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) :is(.pulse-market-glance, .pulse-index-board)::before,
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) :is(.pulse-market-glance, .pulse-index-board > .market-heatmap-copy)::after {
+  display: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-ops-rail {
+  margin: 0 0 22px;
+  background: var(--bg-paper);
+  border: 0;
+  border-top: 1px solid var(--rule-hairline);
+  border-bottom: 1px solid var(--rule-medium);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) :is(.surface-slicer, .surface-slicer-track, .surface-slicer-pill) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .surface-slicer-pill[aria-checked="true"] {
+  color: var(--ink-primary);
+  background: var(--bg-newsprint-tint);
+  box-shadow: inset 0 -2px 0 var(--accent-editorial);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-index-board {
+  margin: 0 0 24px;
+  overflow: visible;
+  background: var(--bg-paper);
+  border: 0;
+  border-top: 2px solid var(--rule-heavy);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-index-board > .market-heatmap-copy {
+  padding: 10px 0;
+  background: transparent;
+  border-bottom: 1px solid var(--rule-hairline);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-index-board-title-row h2 {
+  color: var(--ink-primary);
+  font-family: var(--font-editorial);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .pulse-index-board-title-row p {
+  color: var(--ink-muted);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) :is(.market-data-grid-row:not(.is-head), .pulse-movers-row) {
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .workspace-view-context {
+  padding: 12px 0;
+  background: var(--bg-newsprint-tint);
+  border: 0;
+  border-top: 1px solid var(--rule-hairline);
+  border-bottom: 1px solid var(--rule-medium);
+  border-radius: 0;
+}
+
+/* Quote pages use the same paper, ink and hairline hierarchy as Home. Market
+   direction remains green/red; research controls use editorial slate blue. */
+html[data-theme="dark"][data-accent="blue"] .company-detail-page {
+  --dashboard-canvas: var(--bg-paper);
+  --dashboard-card: var(--bg-paper);
+  --dashboard-subtle: var(--bg-newsprint-tint);
+  --dashboard-well: var(--bg-newsprint-tint);
+  --dashboard-divider: var(--rule-hairline);
+  --dashboard-border: var(--rule-hairline);
+  --dashboard-border-active: var(--rule-medium);
+  --dashboard-ink: var(--ink-primary);
+  --dashboard-muted: var(--ink-muted);
+  --dashboard-quiet: var(--ink-subtle);
+  --dashboard-accent: var(--accent-editorial);
+  --dashboard-green: var(--market-up);
+  --dashboard-red: var(--market-down);
+  --dashboard-amber: #9a681c;
+  --dashboard-paper-shadow: none;
+  --dashboard-well-shadow: none;
+  background: var(--bg-paper);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page :is(h1, h2, h3) {
+  color: var(--ink-primary);
+  font-family: var(--font-editorial);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page .detail-context {
+  padding-block: 10px;
+  background: var(--bg-paper);
+  border: 0;
+  border-top: 1px solid var(--rule-hairline);
+  border-bottom: 3px double var(--rule-heavy);
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page :is(
+  .company-quote-card,
+  .company-quote-card.ink-panel,
+  .company-decision-brief,
+  .company-decision-disclosure,
+  .company-market-scope,
+  .evidence-sources,
+  .company-driver-module .signal-block
+) {
+  background: var(--bg-paper);
+  border-color: var(--rule-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page .company-quote-card {
+  border: 0;
+  border-top: 2px solid var(--rule-heavy);
+  border-bottom: 1px solid var(--rule-medium);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page .company-quote-chart-surface {
+  background: var(--bg-newsprint-tint);
+  border-color: var(--rule-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page :is(.price-trend-card, .price-chart) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page .company-quote-context article {
+  background: var(--bg-paper);
+  border-color: var(--rule-hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-detail-page :is(.company-own-link, .watchlist-track, .price-range-tabs button) {
+  border-radius: 2px;
+}
