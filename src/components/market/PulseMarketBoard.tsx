@@ -144,8 +144,12 @@ function PulseMarketBoardInner() {
     >
       <header className="pulse-home-section-head pulse-workspace-head">
         <div>
-          <p className="pulse-home-eyebrow">Live market workspace</p>
-          <h2>Pulse</h2>
+          <p className="pulse-home-eyebrow">01 / Live market workspace</p>
+          <h2>The tape</h2>
+          <p className="pulse-workspace-dek">
+            Scan the broad market first. Change the lens only when the story
+            calls for a closer look.
+          </p>
         </div>
       </header>
       <div className="pulse-ops-rail">

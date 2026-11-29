@@ -98,7 +98,7 @@ export default async function CompanyPage({
   ]);
 
   return (
-    <main className="company-detail-page">
+    <main className="company-detail-page company-producer-page">
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -111,12 +111,22 @@ export default async function CompanyPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
 
-      <div className="detail-nav">
-        <Link href="/" className="detail-back">
-          ← Pulse
-        </Link>
-        <span className="detail-context">Company</span>
-      </div>
+      <header className="company-editorial-header">
+        <div className="producer-page-dateline">
+          <Link href="/pulse" className="detail-back">
+            IQBulls Pulse
+          </Link>
+          <span>{isMarketInstrument ? "Market file" : "Company file"}</span>
+        </div>
+        <p className="producer-page-kicker">The live picture</p>
+        <div className="company-editorial-heading">
+          <h1>{companyName}</h1>
+          <p>
+            Price, momentum and the evidence shaping the next decision on
+            <strong>{upperTicker}</strong>.
+          </p>
+        </div>
+      </header>
 
       <CompanyDashboard
         briefing={
