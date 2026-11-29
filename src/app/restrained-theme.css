@@ -1093,6 +1093,72 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-
   }
 }
 
+/* Shared masthead + market tape.
+   Keep the two rows on one grid, one surface and one outline on every workspace. */
+html[data-theme="dark"][data-accent="blue"] {
+  --shared-header-height: 79px;
+  --sticky-header-offset: var(--shared-header-height);
+}
+
+html[data-theme="dark"][data-accent="blue"] .app-header:has(+ .market-tape) {
+  margin-bottom: 0;
+  border-bottom-color: #d6dde7;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .app-header:has(+ .market-tape) + .market-tape {
+  position: sticky;
+  top: var(--shared-header-height);
+  z-index: calc(var(--ticker-z) + 11);
+  width: auto;
+  min-height: 38px;
+  margin: 0 calc(var(--page-gutter) * -1) 18px;
+  padding: 0 var(--page-gutter);
+  border: 0;
+  border-bottom: 1px solid #d6dde7;
+  background: rgb(246 248 251 / 98%);
+  box-shadow: 0 12px 24px rgb(24 39 62 / 7%);
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .market-tape-track {
+  min-width: max-content;
+}
+
+html[data-theme="dark"][data-accent="blue"] .market-tape-item {
+  min-height: 37px;
+  padding-block: 0;
+  color: #172238;
+}
+
+html[data-theme="dark"][data-accent="blue"] .market-tape-symbol {
+  color: #172238;
+}
+
+html[data-theme="dark"][data-accent="blue"] .market-tape-session {
+  background: #e7ecf3;
+  color: #516078;
+}
+
+html[data-theme="dark"][data-accent="blue"] .market-tape-item::before {
+  color: #9aa6b8;
+}
+
+@media (max-width: 767px) {
+  html[data-theme="dark"][data-accent="blue"] {
+    --shared-header-height: 59px;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .app-header:has(+ .market-tape) + .market-tape {
+    margin-inline: calc(var(--page-gutter-mobile) * -1);
+    margin-bottom: 14px;
+    padding-inline: var(--page-gutter-mobile);
+  }
+
+}
+
 /* Producer Edition: personal capital, long horizon and intelligence desks. */
 html[data-theme="dark"][data-accent="blue"] .producer-workspace-page {
   --producer-ink: #f1eee7;
