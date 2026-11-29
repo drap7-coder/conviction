@@ -144,11 +144,11 @@ function PulseMarketBoardInner() {
     >
       <header className="pulse-home-section-head pulse-workspace-head">
         <div>
-          <p className="pulse-home-eyebrow">01 / Live market workspace</p>
-          <h2>The tape</h2>
+          <p className="pulse-home-eyebrow">01 / Current market prices</p>
+          <h2>Market overview</h2>
           <p className="pulse-workspace-dek">
-            Scan the broad market first. Change the lens only when the story
-            calls for a closer look.
+            Start broad. Choose another tab when you want to see the day&apos;s
+            biggest moves or a different market.
           </p>
         </div>
       </header>

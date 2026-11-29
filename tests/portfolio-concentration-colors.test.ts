@@ -24,7 +24,7 @@ describe("portfolio concentration ladder colors", () => {
     expect(ladder).not.toContain("tone-high");
     expect(portfolio).toContain("resolveHoldingExposure");
     expect(portfolio).toContain("sector:");
-    expect(portfolio).toContain("Bar color matches industry");
+    expect(portfolio).toContain("Each bar shows that holding's share of your portfolio");
     expect(css).toContain(".pf-allocation-values .down { color: var(--red); }");
     expect(css).not.toContain(".pf-allocation-row.tone-high");
   });

@@ -57,15 +57,15 @@ export function ConcentrationNotice({
   return (
     <aside
       className="pf-concentration-notice"
-      aria-label="Concentration notice"
+      aria-label="Large holding notice"
     >
       <div className="pf-concentration-notice-head">
         <span className="pf-concentration-notice-label">
           <i className="pf-concentration-notice-dot" aria-hidden="true" />
-          Concentration notice
+          Large holding notice
         </span>
         <span className="pf-concentration-notice-marks tnum">
-          Watch {watchThreshold}% · Concentrated {concentratedThreshold}%
+          Review above {watchThreshold}% · High above {concentratedThreshold}%
         </span>
       </div>
       <ul className="pf-concentration-notice-chips">

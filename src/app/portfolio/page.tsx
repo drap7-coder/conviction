@@ -37,17 +37,17 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
     <main className="portfolio-page producer-workspace-page portfolio-producer-page">
       <header className="producer-page-hero">
         <div className="producer-page-dateline">
-          <span>IQBulls Portfolio · Capital Edition</span>
-          <span>Your live book</span>
+          <span>IQBulls Portfolio · Your investments</span>
+          <span>Current value and risk</span>
         </div>
-        <p className="producer-page-kicker">01 / Position and exposure</p>
-        <h1><span className="sr-only">Portfolio: </span>Know what your capital is doing.</h1>
+        <p className="producer-page-kicker">01 / Holdings, gains and risk</p>
+        <h1><span className="sr-only">Portfolio: </span>Understand what you own.</h1>
         <div className="producer-page-thesis">
-          <h2>The mandate</h2>
+          <h2>What this shows</h2>
           <p>
-            Read today&apos;s P&amp;L in context, find the concentration that can
-            change the outcome, and keep every holding tied to a deliberate
-            role.
+            See what your investments are worth, how much they moved today,
+            where too much money may be concentrated, and how your results
+            compare with the broader market.
           </p>
         </div>
       </header>

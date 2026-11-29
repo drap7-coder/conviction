@@ -185,7 +185,7 @@ describe("Vercel high-risk path fixes", () => {
   it("company evidence empty states name timeout/empty and show last tried", () => {
     const card = read("src/app/components/CompanyEvidenceCard.tsx");
     expect(card).toContain("Evidence feed timed out — try again.");
-    expect(card).toContain("No filing or catalyst in the current feed.");
+    expect(card).toContain("No recent company filing or news event is available in the current feed.");
     expect(card).toContain("Last tried");
     expect(card).toContain("attemptedAt");
   });

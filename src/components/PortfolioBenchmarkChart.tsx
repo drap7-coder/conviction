@@ -225,12 +225,12 @@ export function PortfolioBenchmarkChart({
   return (
     <section
       className="pf-benchmark surface-shell"
-      aria-label="Book vs benchmark"
+      aria-label="Portfolio compared with the broader market"
       aria-busy={!skipChart && status === "loading" ? true : undefined}
     >
       {!skipChart ? (
         <div className="pf-benchmark-head">
-          <span className="pf-section-eyebrow">Book vs Benchmark</span>
+          <span className="pf-section-eyebrow">Your portfolio vs a market comparison</span>
           {rangeTabs}
         </div>
       ) : null}

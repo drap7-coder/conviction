@@ -118,12 +118,12 @@ export default async function CompanyPage({
           </Link>
           <span>{isMarketInstrument ? "Market file" : "Company file"}</span>
         </div>
-        <p className="producer-page-kicker">The live picture</p>
+        <p className="producer-page-kicker">Current price and context</p>
         <div className="company-editorial-heading">
           <h1>{companyName}</h1>
           <p>
-            Price, momentum and the evidence shaping the next decision on
-            <strong>{upperTicker}</strong>.
+            See the current price, recent direction, important company news
+            and comparable investments for <strong>{upperTicker}</strong>.
           </p>
         </div>
       </header>

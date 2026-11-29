@@ -3,18 +3,18 @@ import { buildBrief } from '@/components/home/briefing';
 import type { StockQuote } from '@/lib/market/quotes';
 const now = new Date('2026-11-25T16:00:00Z');
 const quote = (ticker: string, changePercent: number, asOf = '2026-11-25T15:59:00Z') => ({ ticker, price: 100, changePercent, asOf } as StockQuote);
-describe('producer briefing signal discipline', () => {
+describe('plain-English briefing signal discipline', () => {
  it('falls back without fabricating signals', () => {
   const b=buildBrief([],null,now);
   expect(b.spread).toBeNull(); expect(b.divergence).toBe(false);
-  expect(b.headline).toBe('Price the money. Protect the shoot. Earn the audience.');
+  expect(b.headline).toBe('Rates, stocks and oil: the three signals to check today.');
  });
  it('compares synchronized regular changes in percentage points', () => {
   const b=buildBrief([quote('QQQ',2),quote('GLD',.5),quote('USO',1),quote('SPY',-1)],null,now);
   expect(b.spread).toBe(1.5); expect(b.divergence).toBe(true);
  });
  it('uses neutral language when growth and gold are tied', () => {
-  expect(buildBrief([quote('QQQ',1),quote('GLD',1)],null,now).headline).toContain('Growth and gold are level');
+  expect(buildBrief([quote('QQQ',1),quote('GLD',1)],null,now).headline).toContain('no clear risk signal');
  });
  it('keeps stale numbers but suppresses conclusions', () => {
   const b=buildBrief([quote('QQQ',2,'2026-11-24T15:59:00Z'),quote('GLD',.5)],null,now);

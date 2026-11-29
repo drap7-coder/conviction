@@ -49,16 +49,16 @@ export default function NewsPage() {
     <main className="markets-page news-page producer-workspace-page news-producer-page">
       <header className="producer-page-hero">
         <div className="producer-page-dateline">
-          <span>IQBulls News · Intelligence Edition</span>
-          <span>Signal over volume</span>
+          <span>IQBulls News · Market context</span>
+          <span>What moved and why</span>
         </div>
-        <p className="producer-page-kicker">01 / The developing story</p>
-        <h1><span className="sr-only">News: </span>What changed the picture.</h1>
+        <p className="producer-page-kicker">01 / Important market news</p>
+        <h1><span className="sr-only">News: </span>See what changed—and what it affects.</h1>
         <div className="producer-page-thesis">
-          <h2>The reading</h2>
+          <h2>How to use this</h2>
           <p>
-            Follow the stories moving capital, costs and leverage. Each file
-            connects the headline to the assets absorbing the impact.
+            Each story explains why it matters and identifies the stocks,
+            funds or markets most directly affected.
           </p>
         </div>
       </header>

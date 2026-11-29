@@ -40,17 +40,17 @@ export function PortfolioEventHud({ tickers, risk }: { tickers: string[]; risk: 
   return (
     <section className="pf-event-hud surface-shell" aria-labelledby="pf-event-hud-title">
       <header className="pf-event-hud-head">
-        <div><span className="pf-section-eyebrow">Event HUD</span><h2 id="pf-event-hud-title">What can move this book next</h2></div>
-        <span>Official macro schedule · Portfolio earnings</span>
+        <div><span className="pf-section-eyebrow">Upcoming dates</span><h2 id="pf-event-hud-title">Events that could affect your holdings</h2></div>
+        <span>Economic reports · Interest-rate decisions · Company earnings</span>
       </header>
-      {failed ? <p className="pf-event-hud-state">Event coverage is temporarily unavailable. Your portfolio data is unaffected.</p> : !payload ? <p className="pf-event-hud-state">Loading scheduled catalysts…</p> : events.length === 0 ? <p className="pf-event-hud-state">No confirmed events in the current coverage window.</p> : (
+      {failed ? <p className="pf-event-hud-state">Upcoming event information is temporarily unavailable. Your portfolio data is unaffected.</p> : !payload ? <p className="pf-event-hud-state">Loading upcoming events…</p> : events.length === 0 ? <p className="pf-event-hud-state">No confirmed events in the current date range.</p> : (
         <ol className="pf-event-list">
           {events.map((event) => {
             const when = eventDate(event.at);
             const exposed = exposedTickers(event, risk);
             return <li key={event.id} className={`is-${event.kind}`}>
               <time dateTime={event.at}><b>{when.day}</b><span>{when.date}</span><small>{event.timing}</small></time>
-              <div><span className="pf-event-kind">{event.kind === "fed" ? "Fed" : event.kind === "labor" ? "Labor" : event.kind === "inflation" ? "Inflation" : "Earnings"}</span><h3>{event.title}</h3><p>{exposed.length ? `Most exposed here: ${exposed.join(" · ")}` : "Broad portfolio sensitivity"}</p></div>
+              <div><span className="pf-event-kind">{event.kind === "fed" ? "Interest rates" : event.kind === "labor" ? "Jobs" : event.kind === "inflation" ? "Inflation" : "Company earnings"}</span><h3>{event.title}</h3><p>{exposed.length ? `Holdings most likely to react: ${exposed.join(" · ")}` : "Could affect the broader market"}</p></div>
               <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{event.sourceName} ↗</a>
             </li>;
           })}

@@ -26,7 +26,7 @@ interface MaterialNewsCardProps {
 
 function DriverShell({ children }: { children: ReactNode }) {
   return (
-    <section className="company-driver-module company-driver-module--flush" aria-label="Market catalyst">
+    <section className="company-driver-module company-driver-module--flush" aria-label="Important company news">
       {children}
     </section>
   );
@@ -113,7 +113,7 @@ export function MaterialNewsCard({ ticker, companyName, showEmpty = false }: Mat
   if (status === "loading" || status === "idle") {
     return showEmpty ? (
       <DriverShell>
-        <div className="company-catalyst-loading" aria-label="Checking company catalysts">
+        <div className="company-catalyst-loading" aria-label="Checking for important company news">
           <span />
           <span />
         </div>
@@ -127,7 +127,7 @@ export function MaterialNewsCard({ ticker, companyName, showEmpty = false }: Mat
       return showEmpty ? (
         <DriverShell>
           <SignalBlock
-            conclusion="No fresh company-specific catalyst is confirmed in the current feed."
+            conclusion="No recent company-specific news is confirmed in the current feed."
             hideMeta
           />
         </DriverShell>
@@ -153,7 +153,7 @@ export function MaterialNewsCard({ ticker, companyName, showEmpty = false }: Mat
     return showEmpty ? (
       <DriverShell>
         <SignalBlock
-          conclusion="No fresh company-specific catalyst is confirmed in the current feed."
+          conclusion="No recent company-specific news is confirmed in the current feed."
           hideMeta
         />
       </DriverShell>
