@@ -1092,3 +1092,237 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-
     padding-bottom: 24px;
   }
 }
+
+/* Producer Edition: personal capital, long horizon and intelligence desks. */
+html[data-theme="dark"][data-accent="blue"] .producer-workspace-page {
+  --producer-ink: #f1eee7;
+  --producer-muted: #aeb5bf;
+  --producer-faint: #7f8995;
+  --producer-accent: #a9c4eb;
+  --producer-border: #454b54;
+  --producer-surface: #1b1e22;
+  --producer-well: #20242a;
+  --ink: var(--producer-ink);
+  --muted: var(--producer-muted);
+  --accent: var(--producer-accent);
+  --accent-dim: rgb(169 196 235 / 10%);
+  --border: var(--producer-border);
+  --card: var(--producer-surface);
+  --card-inset: var(--producer-well);
+  width: min(1180px, calc(100% - 48px));
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 32px 0 72px;
+  color: var(--producer-ink);
+  background: #17191c;
+}
+
+html[data-theme="dark"][data-accent="blue"] body:has(.producer-workspace-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.producer-workspace-page) {
+  background: #17191c;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-workspace-page::before {
+  display: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-workspace-page .producer-page-hero {
+  margin-bottom: 8px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .producer-workspace-page .producer-page-hero > h1 {
+  max-width: 1050px;
+}
+
+/* Portfolio: make the live book read as a report, not a separate app shell. */
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .pf {
+  padding-top: 0;
+  color: var(--producer-ink);
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .pf-view-slicer {
+  margin: 0 0 30px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--producer-border);
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-track {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill {
+  color: var(--producer-muted);
+  background: transparent;
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill[aria-checked="true"] {
+  color: var(--producer-ink);
+  background: var(--producer-well);
+  box-shadow: inset 0 -2px 0 var(--producer-accent);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page :is(
+  .product-stage,
+  .pf-section,
+  .pf-study-board,
+  .pf-empty-prompt,
+  .workspace-view-context
+) {
+  color: var(--producer-ink);
+  background: transparent;
+  border-color: var(--producer-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page :is(.surface-well, .pf-holdings-list) {
+  color: var(--producer-ink);
+  background: var(--producer-surface);
+  border-color: var(--producer-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page :is(.pf-section-eyebrow, .product-stage-eyebrow) {
+  color: var(--producer-accent);
+  letter-spacing: .13em;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page :is(.pf-section h2, .pf-holdings h2, .pf-empty-prompt h2) {
+  color: var(--producer-ink);
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+/* Retirement: preserve the planning mechanics while replacing the floating
+   product chrome with the same ruled editorial hierarchy. */
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page .retirement-workspace {
+  max-width: none;
+  color: var(--producer-ink);
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page .retirement-workspace-tabs {
+  width: 100%;
+  margin: 0 0 30px;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--producer-border);
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page .retirement-workspace-tabs a {
+  padding-inline: 22px;
+  color: var(--producer-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page .retirement-workspace-tabs a[aria-current="page"] {
+  color: var(--producer-ink);
+  background: var(--producer-well);
+  border: 0;
+  box-shadow: inset 0 -2px 0 var(--producer-accent);
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page :is(.card, .allocation, .mixPreview, .tableWrap, .targetOverview, .metrics, .explorer) {
+  color: var(--producer-ink);
+  background: var(--producer-surface);
+  border-color: var(--producer-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page :is(.header h2, .allocationHeader h2, .card h3) {
+  color: var(--producer-ink);
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page :is(input, button) {
+  border-radius: 2px;
+}
+
+/* News: a single editorial front page with a lead story and ruled briefs. */
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-feed {
+  margin-top: 0;
+  padding-top: 0;
+  color: var(--producer-ink);
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-filter-bar {
+  margin: 0 0 28px;
+  padding: 14px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--producer-border);
+  border-radius: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-theme-menu > span {
+  color: var(--producer-accent);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-theme-menu select {
+  color: var(--producer-ink);
+  background: var(--producer-well);
+  border-color: var(--producer-border);
+  border-radius: 2px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-brief-grid {
+  gap: 0;
+  border-top: 1px solid var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-brief-grid > article {
+  color: var(--producer-ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--producer-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-narrative-title {
+  color: var(--producer-ink);
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page :is(.pulse-news-narrative-summary, .pulse-news-why, .pulse-news-narrative-source) {
+  color: var(--producer-muted);
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page :is(.pulse-news-lead-chip, .pulse-news-narrative-label) {
+  color: var(--producer-accent);
+  background: transparent;
+  border-color: var(--producer-border);
+}
+
+html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-expand {
+  color: var(--producer-ink);
+  background: var(--producer-well);
+  border-color: var(--producer-border);
+  border-radius: 2px;
+}
+
+@media (max-width: 700px) {
+  html[data-theme="dark"][data-accent="blue"] .producer-workspace-page {
+    width: min(100% - 32px, 1180px);
+    padding-top: 20px;
+  }
+}
