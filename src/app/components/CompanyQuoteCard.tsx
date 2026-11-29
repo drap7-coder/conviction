@@ -309,14 +309,14 @@ export function CompanyQuoteCard({
 
       <div className="company-quote-context" aria-label="Trading context">
         <article>
-          <span>Market value</span>
+          <span>Company market value</span>
           <strong className="tnum">
             {loading ? "—" : fmtMarketCap(marketCap)}
           </strong>
           <small>{quote?.exchange ?? "Exchange unavailable"}</small>
         </article>
         <article>
-          <span>Dividend yield</span>
+          <span>Annual dividend rate</span>
           <strong className="tnum">
             {loading ? "—" : formatDividendYield(dividendYield)}
           </strong>
@@ -327,14 +327,14 @@ export function CompanyQuoteCard({
           </small>
         </article>
         <article>
-          <span>Dollar volume</span>
+          <span>Value of shares traded</span>
           <strong className="tnum">
             {loading ? "—" : fmtCompactCurrency(quote?.dollarVolume ?? null)}
           </strong>
           <small>{sessionLabel}</small>
         </article>
         <article className="company-range-stat">
-          <span>52-week position</span>
+          <span>Position in the past year</span>
           <strong className="tnum">
             {rangePercent === null ? "—" : `${Math.round(rangePercent)}%`}
           </strong>

@@ -7,10 +7,10 @@ export const metadata = pageMetadata({ title: 'Retirement', description: 'Explor
 export default function RetirementPage() {
   return <main className="portfolio-page producer-workspace-page retirement-producer-page">
     <header className="producer-page-hero">
-      <div className="producer-page-dateline"><span>IQBulls Retirement · Long-Horizon Edition</span><span>Your future balance sheet</span></div>
-      <p className="producer-page-kicker">01 / The long view</p>
-      <h1>Build the ending you want.</h1>
-      <div className="producer-page-thesis"><h2>The objective</h2><p>Turn a distant target into a working plan—then stress the savings rate, timeline and asset mix before the market does it for you.</p></div>
+      <div className="producer-page-dateline"><span>IQBulls Retirement · Your plan</span><span>Savings, timing and investment mix</span></div>
+      <p className="producer-page-kicker">01 / Your retirement path</p>
+      <h1>See whether your plan is on track.</h1>
+      <div className="producer-page-thesis"><h2>What this shows</h2><p>Estimate how savings could grow, see whether they may support your target, and test how changes to contributions, timing or investments affect the result.</p></div>
     </header>
     <Suspense fallback={null}><PortfolioDataProvider><RetirementWorkspace /></PortfolioDataProvider></Suspense>
   </main>;

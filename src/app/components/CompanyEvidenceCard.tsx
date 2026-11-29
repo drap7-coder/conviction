@@ -261,7 +261,7 @@ export function CompanyEvidenceCard({
       ? evidenceEmptyBlock(
           status === "unsupported"
             ? "Evidence is unavailable for this ticker."
-            : "No filing or catalyst in the current feed.",
+            : "No recent company filing or news event is available in the current feed.",
         )
       : null;
   }

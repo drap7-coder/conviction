@@ -65,15 +65,15 @@ function AssetChips({
 
 const WHY_IT_MATTERS: Record<string, string> = {
   "ai-compute":
-    "Semiconductors and megacaps can determine whether index strength is broad or fragile.",
+    "A small group of chipmakers and very large technology companies can drive much of the market's move. Check whether other companies are moving too.",
   "rates-fed":
-    "Rates reset valuations across growth, real estate, dividends, and other long-duration assets.",
+    "Interest rates change borrowing costs and can make future company profits worth more or less to investors. Growth stocks, real estate and dividend investments often react strongly.",
   "energy-oil":
     "Energy prices flow into inflation, transport costs, industrial margins, and consumer spending.",
   "crypto-liquidity":
-    "Crypto often reveals changes in liquidity and speculative risk appetite before broader markets.",
+    "Crypto can show whether traders are becoming more or less willing to take risk, but it does not reliably predict what stocks will do next.",
   "trade-supply":
-    "Trade policy can reprice supply chains, exporters, and internationally exposed companies quickly.",
+    "Tariffs and trade restrictions can quickly change costs for importers, exporters and companies that depend on overseas suppliers.",
   "consumer-demand":
     "Consumer and sector leadership show where demand is holding—and where margins may be under pressure.",
 };

@@ -543,9 +543,9 @@ export default function Portfolio() {
   const allocationPanel = !calcFailed ? (
     <PortfolioAllocationLadder
       items={allocationItems}
-      eyebrow="Concentration"
+      eyebrow="How much is in one holding"
       title="Largest positions"
-      hint="Bar color matches industry (Sector Mix). Markers at 12% watch and 20% concentrated."
+      hint="Each bar shows that holding's share of your portfolio. The markers flag holdings above 12% and 20%."
     />
   ) : null;
 
@@ -625,9 +625,9 @@ export default function Portfolio() {
   }
 
   const sectorMixCard = hasData && !calcFailed && sectorMixData.length > 0 ? (
-    <section className="pf-section pf-sector-mix surface-shell" aria-label="Sector mix">
+    <section className="pf-section pf-sector-mix surface-shell" aria-label="Where your money is invested by industry">
       <header className="pf-sector-mix-head">
-        <span className="pf-section-eyebrow">Sector Mix</span>
+        <span className="pf-section-eyebrow">Where your money is invested</span>
       </header>
       <div className="pf-sector-mix-donut surface-well">
         <SectorDonut sectors={sectorMixData} />

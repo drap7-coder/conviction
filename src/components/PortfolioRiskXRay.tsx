@@ -12,11 +12,11 @@ export function PortfolioRiskXRay({ result }: { result: PortfolioRiskXRayResult 
     <section className="pf-risk-xray surface-shell" aria-labelledby="pf-risk-xray-title">
       <header className="pf-risk-xray-head">
         <div>
-          <span className="pf-section-eyebrow">Risk X-Ray</span>
+          <span className="pf-section-eyebrow">What your portfolio depends on</span>
           <h2 id="pf-risk-xray-title">{result.headline}</h2>
           <p>{result.detail}</p>
         </div>
-        <span className="pf-risk-xray-coverage" title="Share of portfolio weight with a recognized exposure">{result.coverage}% classified</span>
+        <span className="pf-risk-xray-coverage" title="Share of portfolio value that could be matched to one of these market influences">{result.coverage}% identified</span>
       </header>
       <div className="pf-risk-xray-grid">
         {result.factors.map((factor) => (
@@ -35,7 +35,7 @@ export function PortfolioRiskXRay({ result }: { result: PortfolioRiskXRayResult 
           </article>
         ))}
       </div>
-      <p className="pf-risk-xray-note">Directional lens based on holding weights and classified exposures—not a forecast, stress test, or risk score.</p>
+      <p className="pf-risk-xray-note">This groups your holdings by the market forces that may affect them. It is not a forecast or a measure of how much money you could lose.</p>
     </section>
   );
 }
