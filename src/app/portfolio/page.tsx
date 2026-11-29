@@ -34,8 +34,23 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
   const view = Array.isArray(params.view) ? params.view[0] : params.view;
   if (view === "retirement") redirect("/retirement");
   return (
-    <main className="portfolio-page">
-      <h1 className="sr-only">Portfolio</h1>
+    <main className="portfolio-page producer-workspace-page portfolio-producer-page">
+      <header className="producer-page-hero">
+        <div className="producer-page-dateline">
+          <span>IQBulls Portfolio · Capital Edition</span>
+          <span>Your live book</span>
+        </div>
+        <p className="producer-page-kicker">01 / Position and exposure</p>
+        <h1><span className="sr-only">Portfolio: </span>Know what your capital is doing.</h1>
+        <div className="producer-page-thesis">
+          <h2>The mandate</h2>
+          <p>
+            Read today&apos;s P&amp;L in context, find the concentration that can
+            change the outcome, and keep every holding tied to a deliberate
+            role.
+          </p>
+        </div>
+      </header>
       <Suspense fallback={null}>
         <PortfolioDataProvider>
           <Portfolio />
