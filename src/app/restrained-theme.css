@@ -1392,3 +1392,35 @@ html[data-theme="dark"][data-accent="blue"] .news-producer-page .pulse-news-expa
     padding-top: 20px;
   }
 }
+
+/* One editorial canvas and one rule color across every dark page.
+   This prevents inherited text colors from becoming white border sides. */
+html[data-theme="dark"][data-accent="blue"] body:has(.home-producer-page),
+html[data-theme="dark"][data-accent="blue"] body:has(.pulse-producer-page),
+html[data-theme="dark"][data-accent="blue"] body:has(.company-producer-page),
+html[data-theme="dark"][data-accent="blue"] body:has(.producer-workspace-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.home-producer-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.pulse-producer-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.company-producer-page),
+html[data-theme="dark"][data-accent="blue"] .page-slot:has(.producer-workspace-page) {
+  background: #17191c !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(
+  .home-producer-page,
+  .pulse-producer-page,
+  .company-producer-page,
+  .producer-workspace-page
+) :where(*) {
+  border-color: #454b54;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  .pulse-market-glance,
+  .pulse-workspace-head,
+  .pulse-ops-rail,
+  .pulse-reading-guide,
+  .pulse-about
+) {
+  border-color: #454b54 !important;
+}
