@@ -1484,3 +1484,78 @@ html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(.pulse-ops-
     transition: none;
   }
 }
+
+/* Pulse monochrome audit: remove the remaining light-theme and legacy cyan,
+   amber and white-outline treatments from every market view. Directional
+   green/red remains reserved for actual price movement. */
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  .pulse-ops-snapshot,
+  .pulse-index-board,
+  .pulse-index-board > .market-heatmap-copy,
+  .market-data-grid,
+  .market-data-grid.surface-well,
+  .pulse-movers-well,
+  .pulse-movers-row,
+  .market-data-grid-row
+) {
+  border-color: #454b54 !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  .market-data-grid,
+  .market-data-grid.is-tactical,
+  .pulse-movers-well
+) {
+  color: var(--producer-ink);
+  background: #191c20 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .market-data-grid-row.is-head {
+  color: var(--producer-muted);
+  background: #20242a !important;
+  border-bottom-color: #454b54 !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  a.market-data-grid-row:hover,
+  a.market-data-grid-row:focus-visible,
+  .market-data-grid-row:not(.is-head):hover,
+  .pulse-movers-row:hover,
+  .pulse-movers-row:focus-visible
+) {
+  background: #252b33 !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  a.market-data-grid-row:hover,
+  a.market-data-grid-row:focus-visible,
+  .market-data-grid-row:not(.is-head):hover
+)::before,
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page :is(
+  a.market-data-grid-row:hover,
+  a.market-data-grid-row:focus-visible,
+  .market-data-grid-row:not(.is-head):hover
+)::after {
+  border-color: #7188a7;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-ops-stat em {
+  color: var(--producer-muted) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-reading-guide {
+  color: var(--producer-muted);
+  background: #1b1e22 !important;
+  border: 1px solid #454b54 !important;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-reading-guide summary {
+  color: var(--producer-ink);
+}
+
+html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-reading-guide strong {
+  color: var(--producer-ink);
+}
