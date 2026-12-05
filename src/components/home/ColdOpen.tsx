@@ -6,8 +6,8 @@ export function ColdOpen({ brief }: { brief: Brief }) {
   const rate = brief.signals['^TNX'];
   return <><header className={s.commercialHero}>
     <p className={s.heroEyebrow}>Market intelligence for real decisions</p>
-    <h1>Know what changed. Understand what matters. Decide what to do next.</h1>
-    <p className={s.heroDek}>IQBulls turns markets, rates and financial news into a short daily brief you can actually use—without the Wall Street vocabulary lesson.</p>
+    <h1>See the market clearly—and know what it means for you.</h1>
+    <p className={s.heroDek}>IQBulls translates market moves, interest rates and financial news into a short daily brief built around the decisions in front of you.</p>
     <div className={s.heroActions}>
       <Link className={s.primaryAction} href="/portfolio">Build my personal brief</Link>
       <Link className={s.secondaryAction} href="/pulse">See the live market pulse</Link>

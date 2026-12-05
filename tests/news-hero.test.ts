@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MarketNarrativeHeadline, MarketNarrativeTheme } from "@/lib/market/market-narratives";
 import {
   orderNewsBriefThemes,
+  pickHomepageHeadline,
   pickHeroHeadline,
   themeHasHeroPhoto,
 } from "@/lib/market/news-hero";
@@ -114,6 +115,29 @@ describe("pickHeroHeadline", () => {
 
     expect(pickHeroHeadline(result, NOW)?.title).toBe(lead.title);
     expect(themeHasHeroPhoto(result, NOW)).toBe(false);
+  });
+});
+
+describe("pickHomepageHeadline", () => {
+  it("prefers a trusted reporting source over a fresher low-quality RSS match", () => {
+    const weakLead = headline({
+      title: "Federal Reserve 'Two trophies!' [★Photo]",
+      publisher: "Unknown publisher",
+      date: "2026-08-24T11:55:00.000Z",
+    });
+    const axiosStory = headline({
+      title: "Slower jobs growth won't thwart Fed's rate plans",
+      publisher: "Axios",
+      date: "2026-08-24T09:00:00.000Z",
+    });
+    const result = theme({
+      id: "rates-fed",
+      score: 70,
+      headline: weakLead,
+      headlines: [weakLead, axiosStory],
+    });
+
+    expect(pickHomepageHeadline(result)?.title).toBe(axiosStory.title);
   });
 });
 
