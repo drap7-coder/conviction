@@ -1559,3 +1559,77 @@ html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-reading-
 html[data-theme="dark"][data-accent="blue"] .pulse-producer-page .pulse-reading-guide strong {
   color: var(--producer-ink);
 }
+
+/* Portfolio view switching: prevent newly mounted Watchlist, Live and Sandbox
+   panels from falling back to the legacy white sheen and bright outline. */
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-shell {
+  color: var(--producer-ink);
+  background: #1b1e22 !important;
+  border-color: #454b54 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-shell:hover {
+  border-color: #67717e !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill {
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill:hover {
+  color: var(--producer-ink);
+  background: #252b33;
+  border-color: #657181;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill:is(.is-active, [aria-checked="true"]) {
+  color: #f6f8fb;
+  background: linear-gradient(180deg, #30415a 0%, #243247 100%) !important;
+  border-color: #7188a7 !important;
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 10%),
+    inset 0 -3px 0 var(--producer-positive) !important;
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill:focus-visible {
+  outline: 2px solid #9fb4d1;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action {
+  color: #f6f8fb;
+  background: linear-gradient(180deg, #30415a 0%, #243247 100%);
+  border-color: #7188a7;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action:hover,
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action:focus-visible {
+  background: linear-gradient(180deg, #394d69 0%, #2a3a52 100%);
+  border-color: #91a7c4;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .surface-slicer-pill {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .pf-view-slicer .surface-slicer-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

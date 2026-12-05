@@ -596,7 +596,7 @@ export default function Watchlist({
             Add the companies you want to follow. Their live moves and daily context will appear here.
           </p>
           <Link href="/manage?view=watchlist" className="watchlist-empty-action">
-            Add your first company →
+            Add your first company
           </Link>
         </section>
       ) : null}
