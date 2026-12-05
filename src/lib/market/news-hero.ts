@@ -52,6 +52,30 @@ export function primaryHeadline(theme: MarketNarrativeTheme): MarketNarrativeHea
   return theme.headline ?? theme.headlines[0] ?? null;
 }
 
+const HOMEPAGE_SOURCE_TIERS: Array<[RegExp, number]> = [
+  [/reuters|associated press|\bap news\b|bloomberg|financial times|wall street journal/i, 30],
+  [/axios|cnbc|yahoo finance|marketwatch|barron|fortune|business insider/i, 20],
+  [/nasdaq/i, 10],
+];
+
+const LOW_QUALITY_HOMEPAGE_TITLE =
+  /\[.?photo\]|seasonal returns chart|stock price, news, quote and history|interactive stock chart|millionaire maker|before you buy/i;
+
+/** Prefer a recognizable reporting source on Home, where one weak RSS match can undermine trust. */
+export function pickHomepageHeadline(theme: MarketNarrativeTheme): MarketNarrativeHeadline | null {
+  const candidates = uniqueHeadlines(theme).filter((headline) =>
+    Boolean(headline.url) && !isFillerHeadline(headline.title) && !LOW_QUALITY_HOMEPAGE_TITLE.test(headline.title),
+  );
+  if (candidates.length === 0) return primaryHeadline(theme);
+  return candidates.toSorted((a, b) => {
+    const sourceScore = (headline: MarketNarrativeHeadline) =>
+      HOMEPAGE_SOURCE_TIERS.find(([pattern]) => pattern.test(headline.publisher ?? ""))?.[1] ?? 0;
+    const sourceDifference = sourceScore(b) - sourceScore(a);
+    if (sourceDifference !== 0) return sourceDifference;
+    return Date.parse(b.date) - Date.parse(a.date);
+  })[0];
+}
+
 function publisherBoost(publisher: string | null | undefined): number {
   const value = publisher?.toLowerCase() ?? "";
   if (/reuters|associated press|ap news|bloomberg|financial times|wall street journal/.test(value)) {
