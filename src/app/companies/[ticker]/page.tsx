@@ -42,7 +42,7 @@ export async function generateMetadata({
   const companyName = resolvedCompany.companyName ?? upperTicker;
   const isMarketInstrument = resolvedCompany.source === "market_instrument";
 
-  const title = `${companyName} Stock Price, Chart & Market Overview (${upperTicker}) | IQBulls`;
+  const title = `${companyName} Price, Chart & Market Overview (${upperTicker}) | IQBulls`;
   const description = `View the latest ${companyName} (${upperTicker}) price, market-session movement, chart, volatility context, key metrics and recent news on IQBulls.`;
 
   return pageMetadata({
@@ -74,6 +74,18 @@ export default async function CompanyPage({
     ? (marketInstrument?.tag ?? "Market")
     : (sector?.name ?? null);
   const quote = (await fetchStockQuotes([upperTicker]))[0] ?? null;
+  const assetLabel = marketInstrument
+    ? marketInstrument.kind === "crypto"
+      ? "Cryptocurrency"
+      : `${marketInstrument.tag} ETF`
+    : "Public company";
+  const instrumentContext = marketInstrument?.tag === "Commodity"
+    ? "Watch real interest rates, the U.S. dollar, central-bank demand and safe-haven buying—these forces often matter more here than company earnings."
+    : marketInstrument?.kind === "crypto"
+      ? "Watch liquidity, risk appetite and regulatory developments. This asset does not report company earnings."
+      : marketInstrument
+        ? "Follow the market forces behind this fund rather than company filings or quarterly earnings."
+        : null;
 
   const path = `/companies/${encodeURIComponent(upperTicker)}`;
   const jsonLd = {
@@ -116,13 +128,13 @@ export default async function CompanyPage({
           <Link href="/pulse" className="detail-back">
             IQBulls Pulse
           </Link>
-          <span>{isMarketInstrument ? "Market file" : "Company file"}</span>
+          <span>{assetLabel}</span>
         </div>
         <p className="producer-page-kicker">Current price and context</p>
         <div className="company-editorial-heading">
           <h1>{companyName}</h1>
           <p>
-            See the current price, recent direction, important company news
+            See one current price, recent direction, important {isMarketInstrument ? "fund and market" : "company"} news
             and comparable investments for <strong>{upperTicker}</strong>.
           </p>
         </div>
@@ -137,15 +149,14 @@ export default async function CompanyPage({
                 companyName={companyName}
                 sectorName={sectorName}
                 logoUrl={getLogoUrl(upperTicker) ?? null}
+                initialQuote={quote}
+                assetLabel={assetLabel}
               />
             </div>
             {isMarketInstrument ? (
               <section className="company-market-scope">
-                <span>Price + news view</span>
-                <p>
-                  Filing-based signal reads do not apply to this market
-                  instrument. Use the live tape and catalyst feed below.
-                </p>
+                <span>What tends to move {upperTicker}</span>
+                <p>{instrumentContext}</p>
               </section>
             ) : null}
             <div className="company-catalyst-stack">
@@ -154,6 +165,7 @@ export default async function CompanyPage({
                 ticker={upperTicker}
                 companyName={companyName}
                 showEmpty
+                isMarketInstrument={isMarketInstrument}
               />
             </div>
             <RelatedCompanies ticker={upperTicker} sectorName={sectorName} />
@@ -162,6 +174,7 @@ export default async function CompanyPage({
               name={companyName}
               sector={sectorName}
               quote={quote}
+              isMarketInstrument={isMarketInstrument}
             />
             <SentimentPoll ticker={upperTicker} />
           </>

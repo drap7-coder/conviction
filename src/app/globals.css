@@ -931,6 +931,14 @@ a.market-tape-item:focus-visible {
   margin: 0;
 }
 .company-quote-embed { display:flex;justify-content:flex-end; }
+.company-quote-asof { color:var(--on-ink-quiet);font:600 .64rem/1.3 var(--font-mono); }
+.price-chart-reading { display:flex;align-items:flex-start;justify-content:space-between;gap:18px;color:var(--muted); }
+.price-chart-reading p { max-width:520px;margin:0;font-size:.72rem;line-height:1.45;text-align:right; }
+.price-chart-legend { display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font:650 .64rem/1.3 var(--font-mono); }
+.price-chart-legend span { display:inline-flex;align-items:center;gap:5px;white-space:nowrap; }
+.price-chart-legend i { width:18px;height:2px;background:var(--green); }
+.price-chart-legend .is-sma50 { background:var(--chart-sma50); }
+.price-chart-legend .is-sma200 { background:var(--chart-sma200); }
 .company-seo-snapshot,.sentiment-poll { display:grid;gap:8px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--card); }
 .company-seo-snapshot h2,.sentiment-poll h2 { margin:0;color:var(--ink);font-size:1rem; }.company-seo-snapshot p,.sentiment-poll p { margin:0;color:var(--muted);font-size:.82rem;line-height:1.55; }
 .sentiment-poll--ops {
@@ -941,6 +949,8 @@ a.market-tape-item:focus-visible {
   background: #0d1117;
   box-shadow: none;
 }
+.sentiment-empty { color:#9da7b3!important; }
+@media (max-width:640px) { .price-chart-reading { display:grid;gap:7px; } .price-chart-reading p { text-align:left; } }
 .sentiment-ops-head {
   display: flex;
   align-items: flex-start;
@@ -7514,6 +7524,8 @@ button.bottom-tab-item {
   background: var(--on-ink-quiet);
   animation: none;
 }
+.company-live-pill.is-session-closed .company-live-ping { display:none; }
+.company-live-pill.is-session-closed .company-live-core { background:var(--on-ink-quiet); }
 
 @keyframes company-live-pulse {
   0% { transform: scale(0.85); opacity: 0.55; box-shadow: 0 0 0 0 color-mix(in srgb, var(--on-ink-green) 55%, transparent); }

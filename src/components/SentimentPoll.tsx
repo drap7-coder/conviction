@@ -108,24 +108,26 @@ export function SentimentPoll({ ticker }: { ticker: string }) {
           <h2 id={`sentiment-${symbol}`}>{symbol} node sentiment</h2>
         </div>
         <span className="sentiment-ops-count tnum" aria-live="polite">
-          {consensus.total > 0 ? `${consensus.total} votes` : "Awaiting nodes"}
+          {consensus.total > 0 ? `${consensus.total} votes` : "No votes yet"}
         </span>
       </header>
 
-      <div
-        className="sentiment-consensus"
-        role="img"
-        aria-label={`${consensus.bullishPct}% bullish, ${consensus.bearishPct}% bearish`}
-      >
-        <div className="sentiment-consensus-bar">
-          <i className="is-bull" style={{ width: `${consensus.bullishPct}%` }} />
-          <i className="is-bear" style={{ width: `${consensus.bearishPct}%` }} />
+      {consensus.total > 0 ? (
+        <div
+          className="sentiment-consensus"
+          role="img"
+          aria-label={`${consensus.bullishPct}% bullish, ${consensus.bearishPct}% bearish`}
+        >
+          <div className="sentiment-consensus-bar">
+            <i className="is-bull" style={{ width: `${consensus.bullishPct}%` }} />
+            <i className="is-bear" style={{ width: `${consensus.bearishPct}%` }} />
+          </div>
+          <div className="sentiment-consensus-labels">
+            <span className="is-bull tnum">{consensus.bullishPct}% bullish</span>
+            <span className="is-bear tnum">{consensus.bearishPct}% bearish</span>
+          </div>
         </div>
-        <div className="sentiment-consensus-labels">
-          <span className="is-bull tnum">{consensus.bullishPct}% bullish</span>
-          <span className="is-bear tnum">{consensus.bearishPct}% bearish</span>
-        </div>
-      </div>
+      ) : <p className="sentiment-empty">Be the first reader to share a view. A consensus meter appears after voting begins.</p>}
 
       <div
         className="sentiment-actions"
