@@ -26,11 +26,12 @@ interface CompanyEvidenceCardProps {
   ticker: string;
   companyName?: string;
   showEmpty?: boolean;
+  isMarketInstrument?: boolean;
 }
 
-function DriverShell({ children }: { children: ReactNode }) {
+function DriverShell({ children, isMarketInstrument = false }: { children: ReactNode; isMarketInstrument?: boolean }) {
   return (
-    <section className="company-driver-module company-driver-module--flush" aria-label="Company evidence">
+    <section className="company-driver-module company-driver-module--flush" aria-label={isMarketInstrument ? "Fund and market news" : "Company evidence"}>
       {children}
     </section>
   );
@@ -40,6 +41,7 @@ export function CompanyEvidenceCard({
   ticker,
   companyName,
   showEmpty = false,
+  isMarketInstrument = false,
 }: CompanyEvidenceCardProps) {
   const [events, setEvents] = useState<EvidenceEvent[]>([]);
   const [driver, setDriver] = useState<NewsDriver | null>(null);
@@ -163,7 +165,7 @@ export function CompanyEvidenceCard({
   function evidenceEmptyBlock(conclusion: string) {
     const tried = formatAttemptedAt(attemptedAt);
     return (
-      <DriverShell>
+      <DriverShell isMarketInstrument={isMarketInstrument}>
         <SignalBlock conclusion={conclusion} hideMeta>
           {tried ? (
             <p className="company-evidence-attempted">Last tried {tried}.</p>
@@ -175,7 +177,7 @@ export function CompanyEvidenceCard({
 
   if (status === "loading" || status === "idle") {
     return showEmpty ? (
-      <DriverShell>
+      <DriverShell isMarketInstrument={isMarketInstrument}>
         <div className="company-catalyst-loading" aria-label="Checking company evidence">
           <span />
           <span />
@@ -186,7 +188,7 @@ export function CompanyEvidenceCard({
 
   if (signal) {
     return (
-      <DriverShell>
+      <DriverShell isMarketInstrument={isMarketInstrument}>
         <SignalBlock
           eyebrow={signal.eyebrow}
           conclusion={signal.conclusion}
@@ -231,12 +233,12 @@ export function CompanyEvidenceCard({
         ? evidenceEmptyBlock(
             status === "timeout"
               ? "Evidence feed timed out — try again."
-              : "Could not load company evidence right now.",
+              : `Could not load ${isMarketInstrument ? "fund and market news" : "company evidence"} right now.`,
           )
         : null;
     }
     return (
-      <DriverShell>
+      <DriverShell isMarketInstrument={isMarketInstrument}>
         <NewsDriverBrief
           ticker={ticker}
           companyName={companyName}
@@ -260,14 +262,14 @@ export function CompanyEvidenceCard({
     return showEmpty
       ? evidenceEmptyBlock(
           status === "unsupported"
-            ? "Evidence is unavailable for this ticker."
-            : "No recent company filing or news event is available in the current feed.",
+            ? `${isMarketInstrument ? "Fund and market news" : "Evidence"} is unavailable for this ticker.`
+            : `No recent ${isMarketInstrument ? "fund or market news" : "company filing or news event"} is available in the current feed.`,
         )
       : null;
   }
 
   return (
-    <DriverShell>
+    <DriverShell isMarketInstrument={isMarketInstrument}>
       <NewsDriverBrief
         ticker={ticker}
         companyName={companyName}

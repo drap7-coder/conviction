@@ -34,7 +34,7 @@ export function EmbedCode({
       className="embed-code"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary>Embed</summary>
+      <summary>Embed this quote</summary>
       <div className="embed-code-panel">
         <div className="embed-code-options">
           <label>

@@ -8,10 +8,12 @@ describe('plain-English briefing signal discipline', () => {
   const b=buildBrief([],null,now);
   expect(b.spread).toBeNull(); expect(b.divergence).toBe(false);
   expect(b.headline).toBe('Markets pause as investors weigh rates, growth and inflation.');
+  expect(b.heroThemeId).toBe('rates-fed');
  });
  it('compares synchronized regular changes in percentage points', () => {
   const b=buildBrief([quote('QQQ',2),quote('GLD',.5),quote('USO',1),quote('SPY',-1)],null,now);
   expect(b.spread).toBe(1.5); expect(b.divergence).toBe(true);
+  expect(b.heroThemeId).toBe('energy-oil');
  });
  it('uses neutral language when the broad picture is mixed', () => {
   expect(buildBrief([quote('QQQ',1),quote('GLD',1)],null,now).headline).toContain('Markets pause');

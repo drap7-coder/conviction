@@ -14,23 +14,25 @@ export function CompanySeoSnapshot({
   name,
   sector,
   quote,
+  isMarketInstrument = false,
 }: {
   ticker: string;
   name: string;
   sector: string | null;
   quote: StockQuote | null;
+  isMarketInstrument?: boolean;
 }) {
   return (
     <section
       className="company-seo-snapshot"
       aria-labelledby="company-snapshot-title"
     >
-      <h2 id="company-snapshot-title">{ticker} Price and Market Session</h2>
+      <h2 id="company-snapshot-title">Understanding {ticker}</h2>
       <p>
-        The latest available {name} ({ticker}) price is{" "}
-        {money(quote?.price ?? null)}. The current market-session status is{" "}
-        {quote?.marketState?.toLowerCase().replace("_", " ") ?? "unavailable"}.
-        Quotes may reflect exchange or vendor delays.
+        The price and session timestamp above are the canonical quote for this page.
+        {isMarketInstrument
+          ? ` ${name} is a market instrument, so fund and macroeconomic developments matter more than company filings.`
+          : ` ${name} is a public company, so earnings, guidance and company-specific developments can affect the price.`}
       </p>
       <h2>Key Market Metrics</h2>
       <p>
@@ -44,7 +46,7 @@ export function CompanySeoSnapshot({
       <h2>About {ticker}</h2>
       <p>
         Use this page to follow {name} price movement, chart history, recent
-        company evidence, and related names. IQBulls provides market context for
+        {isMarketInstrument ? " fund and market news" : " company evidence"}, and related investments. IQBulls provides market context for
         research and education, not investment advice.
       </p>
     </section>

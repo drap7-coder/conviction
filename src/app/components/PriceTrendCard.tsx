@@ -22,11 +22,11 @@ interface PriceTrendCardProps {
 }
 
 const RANGES: Array<{ label: string; value: TrendRange }> = [
-  { label: "Day", value: "1d" },
+  { label: "1D", value: "1d" },
   { label: "5D", value: "1w" },
-  { label: "Month", value: "1m" },
+  { label: "1M", value: "1m" },
   { label: "6M", value: "6m" },
-  { label: "Year", value: "1y" },
+  { label: "1Y", value: "1y" },
 ];
 
 function formatPrice(value: number | null | undefined) {
@@ -189,6 +189,16 @@ export function PriceTrendCard({
   const moveTone = status === "success"
     ? (isPositive ? "up" : "down")
     : "quiet";
+  const trendSummary = useMemo(() => {
+    if (!history || !geometry) return null;
+    const high = history.fiftyTwoWeekHigh;
+    const low = history.fiftyTwoWeekLow;
+    if (range === "1y" && high != null && low != null && high > low) {
+      const position = Math.round(((geometry.endPrice - low) / (high - low)) * 100);
+      return `${formatPrice(geometry.endPrice)} is ${Math.max(0, Math.min(100, position))}% of the way from the 52-week low to the high of ${formatPrice(high)}.`;
+    }
+    return `${ticker} moved ${formatPercent(history.changePercent)} over the selected period.`;
+  }, [geometry, history, range, ticker]);
 
   const shellClass = embedded
     ? "price-trend-card price-trend-card--embedded"
@@ -225,6 +235,17 @@ export function PriceTrendCard({
           ))}
         </div>
       </div>
+
+      {geometry ? (
+        <div className="price-chart-reading">
+          <div className="price-chart-legend" aria-label="Chart legend">
+            <span><i className="is-price" />Price</span>
+            {smaPaths.sma50 ? <span><i className="is-sma50" />50-day average</span> : null}
+            {smaPaths.sma200 ? <span><i className="is-sma200" />200-day average</span> : null}
+          </div>
+          {trendSummary ? <p>{trendSummary}</p> : null}
+        </div>
+      ) : null}
 
       <div className={`price-chart ${isPositive ? "positive" : "negative"} ${status === "loading" ? "loading" : ""}`}>
         {status === "loading" ? (

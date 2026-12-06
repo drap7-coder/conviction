@@ -20,6 +20,8 @@ interface CompanyQuoteCardProps {
   sectorName: string | null;
   /** @deprecated LogoDisplay resolves favicons / sector badges from ticker. */
   logoUrl?: string | null;
+  initialQuote?: StockQuote | null;
+  assetLabel?: string;
 }
 
 function formatPrice(value: number | null): string {
@@ -52,8 +54,10 @@ export function CompanyQuoteCard({
   ticker,
   companyName,
   sectorName,
+  initialQuote = null,
+  assetLabel = "Public company",
 }: CompanyQuoteCardProps) {
-  const [quote, setQuote] = useState<StockQuote | null>(null);
+  const [quote, setQuote] = useState<StockQuote | null>(initialQuote);
   const [profile, setProfile] = useState<SectorProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const { trackedTickers, addingTicker, addToWatchlist } =
@@ -90,7 +94,23 @@ export function CompanyQuoteCard({
     };
   }, [ticker]);
 
-  const live = useMemo(() => (quote ? getLivePrice(quote) : null), [quote]);
+  const live = useMemo(() => {
+    if (!quote) return null;
+    const weekday = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York",
+      weekday: "short",
+    }).format(new Date());
+    if (weekday === "Sat" || weekday === "Sun") {
+      return {
+        price: quote.price,
+        change: quote.change,
+        changePercent: quote.changePercent,
+        label: null,
+        session: "closed" as const,
+      };
+    }
+    return getLivePrice(quote);
+  }, [quote]);
   const isExtendedSession =
     live?.session === "pre_market" || live?.session === "after_hours";
   // Chart meta often omits marketCap — quoteSummary price module fills the gap.
@@ -152,7 +172,20 @@ export function CompanyQuoteCard({
         ? "Pre-market"
         : quote?.marketState === "POST"
           ? "After hours"
-          : "Latest close";
+          : "Market closed";
+  const quoteTimestamp = quote?.asOf
+    ? new Date(quote.asOf).toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: "America/New_York",
+        timeZoneName: "short",
+      })
+    : null;
+  const sessionClass = quote?.marketState === "REGULAR" || isExtendedSession
+    ? " is-session-active"
+    : " is-session-closed";
 
   const extendedSessionTone = (() => {
     if (!isExtendedSession) return "quiet";
@@ -205,19 +238,21 @@ export function CompanyQuoteCard({
                   <span className="company-quote-sector">{sectorName}</span>
                 </>
               ) : null}
+              <span className="company-quote-sep" aria-hidden="true">·</span>
+              <span className="company-quote-sector">{assetLabel}</span>
             </p>
           </div>
         </div>
 
         <div className="company-quote-price" aria-label={`${ticker} price`}>
           <span
-            className={`evidence-live-pill company-live-pill${loading ? " is-updating" : ""}`}
+            className={`evidence-live-pill company-live-pill${loading && !quote ? " is-updating" : sessionClass}`}
           >
             <span className="company-live-dot" aria-hidden="true">
               <i className="company-live-ping" />
               <i className="company-live-core" />
             </span>
-            {loading ? "Updating" : "Live"}
+            {loading && !quote ? "Updating" : sessionLabel}
           </span>
           {loading ? (
             <span className="company-quote-price-loading">—</span>
@@ -289,6 +324,7 @@ export function CompanyQuoteCard({
                   ) : null}
                 </span>
               ) : null}
+              {quoteTimestamp ? <span className="company-quote-asof">As of {quoteTimestamp}</span> : null}
             </>
           ) : (
             <span className="company-quote-price-na">Price unavailable</span>
@@ -309,7 +345,7 @@ export function CompanyQuoteCard({
 
       <div className="company-quote-context" aria-label="Trading context">
         <article>
-          <span>Company market value</span>
+          <span>{assetLabel === "Public company" ? "Company market value" : "Fund size"}</span>
           <strong className="tnum">
             {loading ? "—" : fmtMarketCap(marketCap)}
           </strong>
@@ -334,7 +370,7 @@ export function CompanyQuoteCard({
           <small>{sessionLabel}</small>
         </article>
         <article className="company-range-stat">
-          <span>Position in the past year</span>
+          <span>52-week range position</span>
           <strong className="tnum">
             {rangePercent === null ? "—" : `${Math.round(rangePercent)}%`}
           </strong>

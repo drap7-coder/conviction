@@ -59,7 +59,7 @@ const HOMEPAGE_SOURCE_TIERS: Array<[RegExp, number]> = [
 ];
 
 const LOW_QUALITY_HOMEPAGE_TITLE =
-  /\[.?photo\]|seasonal returns chart|stock price, news, quote and history|interactive stock chart|millionaire maker|before you buy/i;
+  /\[.?photo\]|seasonal returns chart|stock price, news, quote and history|interactive stock chart|millionaire maker|before you buy|prediction:|worth more than/i;
 
 /** Prefer a recognizable reporting source on Home, where one weak RSS match can undermine trust. */
 export function pickHomepageHeadline(theme: MarketNarrativeTheme): MarketNarrativeHeadline | null {

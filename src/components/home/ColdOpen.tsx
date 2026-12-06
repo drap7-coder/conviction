@@ -10,6 +10,7 @@ export function ColdOpen({ brief }: { brief: Brief }) {
     { title:'10-Year Treasury', value:rate.value === null ? '—' : `${rate.value.toFixed(2)}%`, detail:'Reference yield for borrowing conditions' },
     { title:'Crude oil', value:signed(brief.signals.USO.move), detail:'USO · oil-price proxy' },
   ];
+  const leadVisual = brief.stories.find(story => story.id === brief.heroThemeId && story.imageUrl);
   return <section className={s.bigPicture} aria-labelledby="big-picture-heading">
     <div className={s.dateline}><span>IQBulls · The 60-Second Market Brief</span><time>{brief.date}</time></div>
     <p className={s.kicker}>01 / The Big Picture</p>
@@ -18,7 +19,7 @@ export function ColdOpen({ brief }: { brief: Brief }) {
         <h1 id="big-picture-heading" className={s.headline}>{brief.headline}</h1>
         <p className={s.lede}>{brief.summary}</p>
       </div>
-      {brief.stories[0]?.imageUrl ? <HomeLeadMedia story={brief.stories[0]} /> : null}
+      {leadVisual ? <HomeLeadMedia story={leadVisual} /> : null}
     </div>
     <div className={s.strip}>{metrics.map(item => <article key={item.title}><h2>{item.title}</h2><strong className={s.number}>{item.value}</strong><p>{item.detail}</p></article>)}</div>
     <div className={s.freshness}><span>{brief.snapshotLabel} · Market ETFs are used as simple proxies.</span><Link href="/pulse">Explore the live dashboard</Link></div>

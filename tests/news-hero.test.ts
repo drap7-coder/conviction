@@ -139,6 +139,26 @@ describe("pickHomepageHeadline", () => {
 
     expect(pickHomepageHeadline(result)?.title).toBe(axiosStory.title);
   });
+
+  it("keeps prediction clickbait out of the Home lead even when it has a photo", () => {
+    const clickbait = headline({
+      title: "Prediction: 2 Stocks That Will Be Worth More Than Nvidia",
+      publisher: "Yahoo Finance",
+      imageUrl: "https://s.yimg.com/os/apple-crowd.jpg",
+    });
+    const reported = headline({
+      title: "Chip spending slows ahead of the Fed meeting",
+      publisher: "Reuters",
+    });
+    const result = theme({
+      id: "ai-compute",
+      score: 70,
+      headline: clickbait,
+      headlines: [clickbait, reported],
+    });
+
+    expect(pickHomepageHeadline(result)?.title).toBe(reported.title);
+  });
 });
 
 describe("orderNewsBriefThemes", () => {
