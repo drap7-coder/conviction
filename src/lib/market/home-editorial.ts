@@ -99,6 +99,39 @@ export const HOME_READING_LENSES: Record<string, string> = {
   "consumer-demand": "What does this say about subscriptions, discretionary spending and the fight for audience attention?",
 };
 
+export const HOME_EDITORIAL_THEMES: Record<string, { label: string; why: string; trigger: string }> = {
+  "rates-fed": {
+    label: "Rates & Housing",
+    why: "Interest rates influence mortgages, auto loans, savings yields and the valuations investors place on growth stocks.",
+    trigger: "Watch the next Fed decision and any change in the 10-year Treasury yield.",
+  },
+  "ai-compute": {
+    label: "Tech & AI Spending",
+    why: "Spending by chipmakers and large technology companies can move major indexes and shape expectations for future profits.",
+    trigger: "Watch company guidance for signs that AI infrastructure budgets are accelerating or slowing.",
+  },
+  "energy-oil": {
+    label: "Energy & Inflation",
+    why: "Oil prices feed into gasoline, shipping, airline costs and the inflation households feel in everyday budgets.",
+    trigger: "Watch crude inventories and whether oil's move lasts beyond a single session.",
+  },
+  "crypto-liquidity": {
+    label: "Risk Appetite",
+    why: "Crypto can show how willing traders are to take risk, though it does not reliably predict the stock market.",
+    trigger: "Watch whether the move spreads to smaller cryptocurrencies and high-growth stocks.",
+  },
+  "trade-supply": {
+    label: "Trade & Supply Chains",
+    why: "Tariffs and trade restrictions can change costs for companies that import goods or depend on overseas suppliers.",
+    trigger: "Watch for specific policy dates and company guidance on higher input costs.",
+  },
+  "consumer-demand": {
+    label: "Consumers & Spending",
+    why: "Household spending supports company revenue and reveals where higher prices are beginning to change behavior.",
+    trigger: "Watch retail sales, consumer confidence and updates from consumer-facing companies.",
+  },
+};
+
 /** Price direction in everyday language; unknown data must never read as flat. */
 export function signalTakeaway(change: number | null | undefined): string {
   if (change == null || !Number.isFinite(change)) return "Update unavailable";
