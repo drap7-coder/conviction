@@ -13,6 +13,7 @@ import {
   primaryHeadline,
   usableHeadlineImage,
 } from "@/lib/market/news-hero";
+import { HOME_EDITORIAL_THEMES } from "@/lib/market/home-editorial";
 
 type ThemeFilter = string;
 
@@ -63,20 +64,9 @@ function AssetChips({
   );
 }
 
-const WHY_IT_MATTERS: Record<string, string> = {
-  "ai-compute":
-    "A small group of chipmakers and very large technology companies can drive much of the market's move. Check whether other companies are moving too.",
-  "rates-fed":
-    "Interest rates change borrowing costs and can make future company profits worth more or less to investors. Growth stocks, real estate and dividend investments often react strongly.",
-  "energy-oil":
-    "Energy prices flow into inflation, transport costs, industrial margins, and consumer spending.",
-  "crypto-liquidity":
-    "Crypto can show whether traders are becoming more or less willing to take risk, but it does not reliably predict what stocks will do next.",
-  "trade-supply":
-    "Tariffs and trade restrictions can quickly change costs for importers, exporters and companies that depend on overseas suppliers.",
-  "consumer-demand":
-    "Consumer and sector leadership show where demand is holding—and where margins may be under pressure.",
-};
+function editorialLabel(theme: MarketNarrativeTheme): string {
+  return HOME_EDITORIAL_THEMES[theme.id]?.label ?? theme.label;
+}
 
 function formatTime(iso: string): string {
   const date = new Date(iso);
@@ -140,7 +130,7 @@ function buildMoreFeed(
       items.push({
         id: `${theme.id}-${round}-${headline.title.slice(0, 32)}`,
         themeId: theme.id,
-        themeLabel: theme.label,
+        themeLabel: editorialLabel(theme),
         title: headline.title,
         url: headline.url,
         date: headline.date,
@@ -181,7 +171,7 @@ function NarrativeCard({
       <div className="pulse-news-narrative-top">
         <div className="pulse-news-narrative-tags">
           {featured ? <span className="pulse-news-lead-chip">Lead</span> : null}
-          <span className="pulse-news-narrative-label">{theme.label}</span>
+          <span className="pulse-news-narrative-label">{editorialLabel(theme)}</span>
         </div>
       </div>
 
@@ -204,19 +194,19 @@ function NarrativeCard({
           <p className="pulse-news-why">
             <strong>Why it matters</strong>
             <span>
-              {WHY_IT_MATTERS[theme.id] ??
+              {HOME_EDITORIAL_THEMES[theme.id]?.why ??
                 "Coverage and price action are reinforcing the same market narrative."}
             </span>
           </p>
         </>
       ) : null}
 
-      <AssetChips assets={theme.assets} label={theme.label} />
+      <AssetChips assets={theme.assets} label={editorialLabel(theme)} />
 
       <footer className="pulse-news-narrative-source">
         <span>{publisherLabel(headline)}</span>
         <time dateTime={headline.date}>{formatTime(headline.date)}</time>
-        {headline.url ? <span aria-hidden="true">Read ↗</span> : null}
+        {headline.url ? <span aria-hidden="true">Read</span> : null}
       </footer>
     </>
   );
@@ -238,7 +228,7 @@ function NarrativeCard({
         <div className="pulse-news-hero-media">
           {imageFailed ? (
             <div className="pulse-news-media-fallback" aria-hidden="true">
-              <span>{theme.label}</span>
+              <span>{editorialLabel(theme)}</span>
               <i />
             </div>
           ) : (
@@ -300,7 +290,7 @@ function HeadlineCard({
         <AssetChips assets={item.assets} label={item.themeLabel} />
         {item.url ? (
           <span className="pulse-news-read" aria-hidden="true">
-            Read ↗
+            Read
           </span>
         ) : null}
       </div>
@@ -376,7 +366,7 @@ export function PulseNewsFeed({
             <option value="all">All topics</option>
             {rankedThemes.map((theme) => (
               <option key={theme.id} value={theme.id}>
-                {theme.label}
+                {editorialLabel(theme)}
               </option>
             ))}
           </select>

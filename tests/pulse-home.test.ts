@@ -59,7 +59,9 @@ describe("Home personal intelligence", () => {
     expect(read("src/app/globals.css")).toContain("market-data-grid-spark");
     expect(read("src/app/globals.css")).toContain("market-data-grid-row:hover::before");
     expect(page).toContain("<ColdOpen");
-    expect(page).toContain("<ScenesToWatch");
+    expect(page).toContain("<GreenlightMeter");
+    expect(page).toContain("<HomeHeadlines");
+    expect(page).not.toContain("<ScenesToWatch");
     expect(pulse).toContain("<PulseMarketBoard");
     expect(pulse).not.toContain("PersonalDailyBrief");
     const pulseBoard = read("src/components/market/PulseMarketBoard.tsx");

@@ -11,20 +11,19 @@ export default function PulsePage() {
     <main className="markets-page pulse-page pulse-approachable pulse-producer-page">
       <header className="producer-page-hero">
         <div className="producer-page-dateline">
-          <span>IQBulls Pulse · Markets</span>
-          <span>Current prices and market direction</span>
+          <span>IQBulls Pulse · The Live Market Dashboard</span>
+          <span>The numbers behind the brief</span>
         </div>
-        <p className="producer-page-kicker">A plain-English market overview</p>
+        <p className="producer-page-kicker">Indexes · Rates · Sectors · Commodities</p>
         <h1>
           <span className="sr-only">Market Dashboard: </span>
-          See what markets are doing.
+          Explore the market beneath the headline.
         </h1>
         <div className="producer-page-thesis">
           <h2>How to use this</h2>
           <p>
-            Start with major stock indexes, borrowing costs and oil. Then use
-            the tabs to inspect the biggest movers, cryptocurrencies or
-            international markets.
+            Home gives you the takeaway. Pulse gives you the underlying prices,
+            market breadth and cross-asset detail when you want to go deeper.
           </p>
         </div>
       </header>

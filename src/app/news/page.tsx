@@ -49,16 +49,16 @@ export default function NewsPage() {
     <main className="markets-page news-page producer-workspace-page news-producer-page">
       <header className="producer-page-hero">
         <div className="producer-page-dateline">
-          <span>IQBulls News · Market context</span>
-          <span>What moved and why</span>
+          <span>IQBulls News · The Filtered Signal Feed</span>
+          <span>The reporting behind the brief</span>
         </div>
-        <p className="producer-page-kicker">01 / Important market news</p>
-        <h1><span className="sr-only">News: </span>See what changed—and what it affects.</h1>
+        <p className="producer-page-kicker">Rates · Tech · Energy · Risk</p>
+        <h1><span className="sr-only">News: </span>Read the evidence, not the noise.</h1>
         <div className="producer-page-thesis">
           <h2>How to use this</h2>
           <p>
-            Each story explains why it matters and identifies the stocks,
-            funds or markets most directly affected.
+            Start with the same themes introduced on Home. Each lead story
+            explains why it matters to a portfolio, then links to the original source.
           </p>
         </div>
       </header>
