@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Brief } from './briefing';
 import { signed } from './briefing';
+import { HomeLeadMedia } from './HomeLeadMedia';
 import s from './Producer.module.css';
 export function ColdOpen({ brief }: { brief: Brief }) {
   const rate = brief.signals['^TNX'];
@@ -12,8 +13,13 @@ export function ColdOpen({ brief }: { brief: Brief }) {
   return <section className={s.bigPicture} aria-labelledby="big-picture-heading">
     <div className={s.dateline}><span>IQBulls · The 60-Second Market Brief</span><time>{brief.date}</time></div>
     <p className={s.kicker}>01 / The Big Picture</p>
-    <h1 id="big-picture-heading" className={s.headline}>{brief.headline}</h1>
-    <p className={s.lede}>{brief.summary}</p>
+    <div className={s.leadGrid}>
+      <div className={s.leadCopy}>
+        <h1 id="big-picture-heading" className={s.headline}>{brief.headline}</h1>
+        <p className={s.lede}>{brief.summary}</p>
+      </div>
+      {brief.stories[0]?.imageUrl ? <HomeLeadMedia story={brief.stories[0]} /> : null}
+    </div>
     <div className={s.strip}>{metrics.map(item => <article key={item.title}><h2>{item.title}</h2><strong className={s.number}>{item.value}</strong><p>{item.detail}</p></article>)}</div>
     <div className={s.freshness}><span>{brief.snapshotLabel} · Market ETFs are used as simple proxies.</span><Link href="/pulse">Explore the live dashboard</Link></div>
   </section>;
