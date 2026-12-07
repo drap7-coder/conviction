@@ -61,6 +61,8 @@ describe("Home personal intelligence", () => {
     expect(page).toContain("<ColdOpen");
     expect(page).not.toContain("pickHeroHeadline");
     expect(read("src/components/home/ColdOpen.tsx")).toContain("<HomeLeadMedia");
+    expect(read("src/components/home/ColdOpen.tsx")).toContain("<HomeBullFallback");
+    expect(read("src/components/home/HomeBullFallback.tsx")).toContain("/iqbulls-bull.png");
     expect(page).toContain("<GreenlightMeter");
     expect(page).toContain("<HomeHeadlines");
     expect(page).not.toContain("<ScenesToWatch");
