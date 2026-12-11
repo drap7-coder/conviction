@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { usePortfolioData } from '@/components/PortfolioData';
 import { getLivePrice } from '@/lib/market/live-quote';
-import { DEFAULT_RETIREMENT, INPUT_LIMITS, retirementScenarios, validateRetirement, type RetirementInputs } from '@/lib/retirement/model';
+import { DEFAULT_RETIREMENT, INPUT_LIMITS, projectRetirement, retirementScenarios, validateRetirement, type RetirementInputs } from '@/lib/retirement/model';
 import styles from './RetirementPlanner.module.css';
 
 const money = (value: number) => value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -13,17 +13,19 @@ const labels: Record<keyof RetirementInputs, string> = {
   socialSecurityAge: 'Start Social Security at age', pension: 'Pension per year ($)', rentalIncome: 'Net rental income per year ($)',
   preReturn: 'Return before retirement (%)', postReturn: 'Return in retirement (%)', inflation: 'Inflation (%)', withdrawalRate: 'Initial withdrawal assumption (%)',
 };
-const initialFields = () => Object.fromEntries(Object.entries(DEFAULT_RETIREMENT).map(([key, value]) => [key, String(value)])) as Record<keyof RetirementInputs, string>;
+const initialFields = (suggested?: Partial<Pick<RetirementInputs, 'preReturn' | 'postReturn'>>) => Object.fromEntries(Object.entries({ ...DEFAULT_RETIREMENT, ...suggested }).map(([key, value]) => [key, String(value)])) as Record<keyof RetirementInputs, string>;
 
-export function RetirementPlanner() {
-  const [fields, setFields] = useState(initialFields);
+export function RetirementPlanner({ suggestedReturns }: { suggestedReturns?: Partial<Pick<RetirementInputs, 'preReturn' | 'postReturn'>> }) {
+  const [fields, setFields] = useState(() => initialFields(suggestedReturns));
   const [exploreAge, setExploreAge] = useState<number | null>(null);
   const [imported, setImported] = useState(false);
+  const [showAnnual, setShowAnnual] = useState(false);
   const { data, quotes, positions } = usePortfolioData();
   const input = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim() === '' ? NaN : Number(value)])) as unknown as RetirementInputs;
   const errors = validateRetirement(input);
   const scenarios = errors.length ? null : retirementScenarios(input);
   const base = scenarios?.[1];
+  const isSampleBaseline = !imported && (Object.keys(DEFAULT_RETIREMENT) as (keyof RetirementInputs)[]).every(key => fields[key] === String(DEFAULT_RETIREMENT[key]));
   // Always use personal holdings, never the active sample/study book. Incomplete prices cannot seed a plan.
   const priced = positions.map(position => {
     const quote = quotes.find(item => item.ticker.toUpperCase() === position.ticker.toUpperCase());
@@ -53,6 +55,29 @@ export function RetirementPlanner() {
   const retirementProgress = Number.isFinite(input.currentAge) && Number.isFinite(input.retirementAge) && Number.isFinite(input.endAge) && input.endAge > input.currentAge
     ? Math.max(0, Math.min(100, (input.retirementAge - input.currentAge) / (input.endAge - input.currentAge) * 100))
     : 50;
+  const leverScenarios = base ? [
+    {
+      label: `Work to ${Math.min(input.endAge - 1, input.retirementAge + 3)}`,
+      detail: 'Three more earning and saving years',
+      scenario: projectRetirement({ ...input, retirementAge: Math.min(input.endAge - 1, input.retirementAge + 3) }),
+    },
+    {
+      label: `Spend ${money(Math.max(0, input.annualSpending - 10000))}/yr`,
+      detail: 'Trim planned retirement spending by $10,000',
+      scenario: projectRetirement({ ...input, annualSpending: Math.max(0, input.annualSpending - 10000) }),
+    },
+    {
+      label: input.socialSecurity > 0 ? 'Keep outside income' : 'Add $24,000/yr income',
+      detail: input.socialSecurity > 0 ? `Includes ${money(input.socialSecurity)} from age ${input.socialSecurityAge}` : `Illustrative Social Security from age ${input.socialSecurityAge}`,
+      scenario: projectRetirement({ ...input, socialSecurity: input.socialSecurity > 0 ? input.socialSecurity : 24000 }),
+    },
+  ] : [];
+  const milestonePoints = base?.points.filter(point => showAnnual
+    || point.age === input.currentAge
+    || point.age === input.retirementAge
+    || point.age === input.socialSecurityAge
+    || point.age === input.endAge
+    || (point.age - input.currentAge) % 5 === 0) ?? [];
 
   return <section className={styles.planner} aria-labelledby="retirement-title">
     <section className={styles.journeyStage} aria-label="Retirement journey overview">
@@ -60,7 +85,7 @@ export function RetirementPlanner() {
       <div className={styles.stageCopy}>
         <p className={styles.stageLabel}><span /> Your private planning sandbox</p>
         <h2 id="retirement-title">See the years<br /><em>ahead.</em></h2>
-        <p>Set a few basics. Your projection updates instantly.</p>
+        <p>Set a few basics. See the tradeoffs, then shape a path that feels workable.</p>
         <nav className={styles.jumpLinks} aria-label="Planning sections"><a href="#retirement-start">Start your plan <span aria-hidden="true">↓</span></a></nav>
         <p className={styles.stagePrivacy}>Illustrative only · Today&apos;s dollars · Nothing is saved</p>
       </div>
@@ -77,8 +102,8 @@ export function RetirementPlanner() {
     </section>
     <div className={styles.layout}>
       <div className={styles.controls}>
-        <section className={styles.card} aria-labelledby="retirement-start"><p className={styles.stepLabel}>Step 1</p><h3 id="retirement-start">Set the basics</h3><p className={styles.note}>Use rough numbers now. You can refine them anytime.</p><div className={styles.fields}>{field('currentAge')}{field('endAge')}{field('retirementAge', true)}{field('savings')}{field('monthlySavings', true)}{field('annualSpending')}</div>
-          <button type="button" disabled={portfolioValue === null || portfolioValue > INPUT_LIMITS.savings[1]} onClick={() => { update('savings', String(Math.round(portfolioValue!))); setImported(true); }}>Use my holdings value{portfolioValue !== null ? ` · ${money(portfolioValue)}` : ''}</button>
+        <section className={styles.card} aria-labelledby="retirement-start"><p className={styles.stepLabel}>Step 1</p><h3 id="retirement-start">Set the basics</h3>{isSampleBaseline ? <p className={styles.sampleBaseline}><strong>Sample baseline</strong><span>Starting from $0 at age 35. Replace these figures with yours—the result below is an example, not a verdict.</span></p> : null}<p className={styles.note}>Use rough numbers now. You can refine them anytime.</p><div className={styles.fields}>{field('currentAge')}{field('endAge')}{field('retirementAge', true)}{field('savings')}{field('monthlySavings', true)}{field('annualSpending')}</div>
+          <button className={styles.holdingsButton} type="button" disabled={portfolioValue === null || portfolioValue > INPUT_LIMITS.savings[1]} onClick={() => { update('savings', String(Math.round(portfolioValue!))); setImported(true); }}>Use my tracked holdings{portfolioValue !== null ? ` · ${money(portfolioValue)}` : ''}</button>
           <p className={styles.note} role="status">{imported ? 'Copied your current quoted holdings value. Add other retirement savings manually; this figure will not auto-update.' : portfolioValue === null ? 'Add holdings and load all their prices to use this shortcut. You can always enter savings yourself.' : 'Optional snapshot of tracked holdings, not your total net worth. Quotes may be delayed.'}</p>
         </section>
         <details className={styles.card}><summary>Add retirement income</summary><p className={styles.note}>Optional: Social Security, pension, or net rent. Zero means none assumed.</p><div className={styles.fields}>{field('socialSecurity')}{field('socialSecurityAge')}{field('pension')}{field('rentalIncome')}</div><a href="https://www.ssa.gov/benefits/retirement/planner/AnypiaApplet.html" target="_blank" rel="noopener noreferrer">Get a Social Security estimate ↗</a></details>
@@ -86,27 +111,30 @@ export function RetirementPlanner() {
       </div>
       <div id="retirement-projection" className={styles.results}>
         {errors.length ? <div className={styles.card} role="alert"><h3>Let’s check those inputs</h3><ul>{errors.map(error => <li key={error}>{Object.entries(labels).reduce((message, [key, label]) => message.replace(key, label), error)}</li>)}</ul></div> : base && scenarios ? <>
-          <section className={styles.card} aria-labelledby="retirement-result"><p className={styles.stepLabel}>Step 2 · Your outlook</p><h3 id="retirement-result">{base.gap > 0 ? 'There’s a gap to work on.' : base.depletedAge !== null ? 'On target now, but short later.' : 'Your plan covers the full timeline.'}</h3><p className={styles.note}>This is a projection, not a promise.</p>
-            <div className={styles.targetOverview}><div className={styles.progressRing} style={{ background: `conic-gradient(var(--accent) ${Math.min(100, targetProgress ?? 100)}%, var(--border) 0)` }}><div><strong>{targetProgress === null ? '—' : `${Math.round(targetProgress)}%`}</strong><span>of savings target</span></div></div><p className={styles.note}>{targetProgress === null ? 'Outside income covers the first year’s modeled spending.' : `Projected savings compared with the amount needed to support your first retirement year at a ${input.withdrawalRate}% initial withdrawal assumption.`}<br />This is not a probability of success.</p></div>
+          <section className={styles.card} aria-labelledby="retirement-result"><p className={styles.stepLabel}>Step 2 · Your outlook</p><h3 id="retirement-result">{base.gap > 0 ? 'You have several ways to close the gap.' : base.depletedAge !== null ? 'On target now, but short later.' : 'Your plan covers the full timeline.'}</h3><p className={styles.note}>{isSampleBaseline ? 'This is the sample baseline. Enter your numbers before judging your plan.' : 'This is a projection, not a promise.'}</p>
+            <div className={styles.targetOverview}><div className={styles.progressRing} style={{ background: `conic-gradient(var(--accent) ${Math.min(100, targetProgress ?? 100)}%, var(--border) 0)` }}><div><strong>{targetProgress === null ? '—' : `${Math.round(targetProgress)}%`}</strong><span>of savings target</span></div></div><p className={styles.note}>{targetProgress === null ? 'Outside income covers the first year’s modeled spending.' : `Projected savings compared with the amount needed to support your first retirement year at a ${input.withdrawalRate}% initial withdrawal assumption.`}<br />The 4% rule sets a starting target; it does not guarantee 30 years of withdrawals. Actual return order and losses can materially change the outcome.</p></div>
             <div className={styles.metrics}><div><span>Projected savings at {input.retirementAge}</span><strong>{money(base.projected)}</strong></div><div><span>Planned yearly spending</span><strong>{money(input.annualSpending)}</strong></div><div><span>Savings target at retirement</span><strong>{money(base.target)}</strong></div><div><span>{base.gap > 0 ? 'Gap to savings target' : 'Above savings target'}</span><strong>{money(Math.abs(base.gap))}</strong></div></div>
             <p>{base.depletedAge !== null ? `The model cannot cover all planned spending from about age ${base.depletedAge.toFixed(1)}.` : `The model covers planned spending through age ${input.endAge}, ending with ${money(base.endingBalance)}.`}</p>
-            {base.gap > 0 ? <p>{base.extraMonthly === null ? 'There is no accumulation period left in this scenario. Try changing spending, income or retirement timing.' : `${money(base.extraMonthly)} more per month would close the savings-target gap under these assumptions. It does not guarantee funding through age ${input.endAge}.`}</p> : null}
+            {base.gap > 0 ? <><p>{base.extraMonthly === null ? 'There is no accumulation period left in this scenario. Try changing spending, income or retirement timing.' : `${money(base.extraMonthly)} more per month would close the savings-target gap under these assumptions. It does not guarantee funding through age ${input.endAge}.`}</p><div className={styles.leverGrid} aria-label="Ways to improve the projection">{leverScenarios.map(lever => <article key={lever.label}><span>{lever.label}</span><strong>{lever.scenario.gap > 0 ? `${money(lever.scenario.gap)} gap` : 'Savings target covered'}</strong><small>{lever.detail}{lever.scenario.depletedAge !== null ? ` · short near ${lever.scenario.depletedAge.toFixed(0)}` : ` · modeled through ${input.endAge}`}</small></article>)}</div></> : null}
           </section>
           <figure className={styles.card}><p className={styles.stepLabel}>Step 3</p><h3>Explore the journey</h3><p className={styles.note}>Move through time to see how your balance could change.</p>
             <div className={styles.axis}><span>Balance · $0 at bottom</span><span>Scale up to {money(maxBalance)}</span></div>
             <svg className={styles.chart} viewBox="0 0 800 250" role="img" aria-label={`Three illustrative savings paths from age ${input.currentAge} to ${input.endAge}. Full values are in the scenario table and yearly breakdown below.`}>
               {[0, .5, 1].map(fraction => <g key={fraction}><line x1="45" x2="745" y1={y(maxBalance * fraction)} y2={y(maxBalance * fraction)} className={styles.grid} /></g>)}
               <line x1={x(input.retirementAge)} x2={x(input.retirementAge)} y1="25" y2="210" className={styles.retirementLine} />
+              <text x={x(input.retirementAge) + 5} y="20" className={styles.chartEventLabel}>Retire {input.retirementAge}</text>
+              {input.socialSecurity > 0 && input.socialSecurityAge >= input.currentAge && input.socialSecurityAge <= input.endAge ? <g><line x1={x(input.socialSecurityAge)} x2={x(input.socialSecurityAge)} y1="35" y2="210" className={styles.incomeLine} /><text x={x(input.socialSecurityAge) + 5} y="36" className={styles.chartIncomeLabel}>Income starts {input.socialSecurityAge}</text></g> : null}
+              {base.depletedAge !== null ? <g><line x1={x(base.depletedAge)} x2={x(base.depletedAge)} y1="48" y2="210" className={styles.depletionLine} /><text x={x(base.depletedAge) + 5} y="50" className={styles.chartDepletionLabel}>Shortfall {base.depletedAge.toFixed(1)}</text></g> : null}
               {scenarios.map((scenario, index) => <path key={scenario.label} d={scenario.points.map((point, i) => `${i ? 'L' : 'M'}${x(point.age)} ${y(point.balance)}`).join(' ')} className={`${styles.path} ${styles[`path${index}`]}`} />)}
               {selectedPoint ? <g><line x1={x(selectedAge)} x2={x(selectedAge)} y1="25" y2="210" stroke="var(--accent)" opacity=".4" /><circle cx={x(selectedAge)} cy={y(selectedPoint.balance)} r="5" fill="var(--accent)" stroke="var(--card)" strokeWidth="2" /></g> : null}
-            </svg><div className={styles.axis}><span>Start {input.currentAge}</span><span>Retire {input.retirementAge} · vertical line</span><span>Through {input.endAge}</span></div><figcaption className={styles.legend}><span>– – Lower returns</span><span>━ Your assumptions</span><span>··· Higher returns</span></figcaption>
+            </svg><div className={styles.axis}><span>Start {input.currentAge}</span><span>Retire {input.retirementAge}</span><span>Through {input.endAge}</span></div><figcaption className={styles.legend}><span>– – Lower returns</span><span>━ Your assumptions</span><span>··· Higher returns</span>{input.socialSecurity > 0 ? <span>│ Outside income starts</span> : null}</figcaption>
             <div className={styles.explorer}><label htmlFor="explore-retirement-age">Explore your journey <strong>Age {selectedAge}</strong></label><input id="explore-retirement-age" type="range" min={input.currentAge} max={input.endAge} step="1" value={selectedAge} onChange={event => setExploreAge(Number(event.target.value))} /><output htmlFor="explore-retirement-age">{selectedPoint ? money(selectedPoint.balance) : '—'} <span>under your assumptions · {selectedAge < input.retirementAge ? 'saving years' : 'retirement years'}</span></output></div>
           </figure>
-          <div className={styles.tableWrap}><table><caption>Compare the assumptions</caption><thead><tr><th>Scenario</th><th>Returns before / after</th><th>At retirement</th><th>Spending covered?</th></tr></thead><tbody>{scenarios.map(scenario => <tr key={scenario.label}><th scope="row">{scenario.label}</th><td>{scenario.preReturn}% / {scenario.postReturn}%</td><td>{money(scenario.projected)}</td><td>{scenario.depletedAge === null ? `Through ${input.endAge}` : `Short from ${scenario.depletedAge.toFixed(1)}`}</td></tr>)}</tbody></table></div>
-          <details className={styles.card}><summary>Year-by-year balances</summary><div className={styles.tableWrap}><table><caption>Today's dollars · end-of-year values after the starting age</caption><thead><tr><th>Age</th>{scenarios.map(s => <th key={s.label}>{s.label}</th>)}</tr></thead><tbody>{base.points.map((point, index) => <tr key={point.age}><th scope="row">{point.age}</th>{scenarios.map(s => <td key={s.label}>{money(s.points[index].balance)}</td>)}</tr>)}</tbody></table></div></details>
+          <div className={styles.tableWrap}><table><caption>Return scenarios</caption><thead><tr><th>Scenario</th><th>Returns before / after</th><th>At retirement</th><th>Spending covered?</th></tr></thead><tbody>{scenarios.map(scenario => <tr key={scenario.label}><th scope="row">{scenario.label}</th><td>{scenario.preReturn}% / {scenario.postReturn}%</td><td>{money(scenario.projected)}</td><td>{scenario.depletedAge === null ? `Through ${input.endAge}` : `Short from ${scenario.depletedAge.toFixed(1)}`}</td></tr>)}</tbody></table></div>
+          <details className={styles.card}><summary>Balance milestones</summary><div className={styles.tableTools}><p className={styles.note}>Five-year intervals plus retirement and income milestones.</p><button type="button" onClick={() => setShowAnnual(value => !value)}>{showAnnual ? 'Show milestones' : 'Show every year'}</button></div><div className={styles.tableWrap}><table><caption>Today&apos;s dollars · end-of-year values after the starting age</caption><thead><tr><th>Age</th>{scenarios.map(s => <th key={s.label}>{s.label}</th>)}</tr></thead><tbody>{milestonePoints.map(point => { const index = base.points.findIndex(item => item.age === point.age); return <tr key={point.age}><th scope="row">{point.age}{point.age === input.retirementAge ? ' · retire' : point.age === input.socialSecurityAge && input.socialSecurity > 0 ? ' · income' : ''}</th>{scenarios.map(s => <td key={s.label}>{money(s.points[index].balance)}</td>)}</tr>; })}</tbody></table></div></details>
         </> : null}
       </div>
     </div>
-    <details className={styles.card}><summary>How this estimate works</summary><p>All displayed money is in today’s purchasing power. Effective monthly real returns remove inflation from the annual return assumptions. Contributions arrive at month-end until retirement; withdrawals occur at month-start afterward. Contributions, spending and outside income therefore rise with inflation in nominal dollars. Fixed pensions or rents may not behave this way.</p><p>The savings target divides first-year spending not covered by outside income by your chosen initial withdrawal rate. For example, $50,000 of investment-funded spending at 4% produces a $1.25 million savings target. The 4% default is a rule of thumb, not a safe-return guarantee. It does not change with the planning horizon; the separate spending projection does. Delayed Social Security is included only from the selected starting age. Extra savings shown close only the savings-target gap.</p><p>Returns are smooth assumptions. Taxes, benefit eligibility, changing benefit laws, debt, healthcare shocks and the order of market gains and losses are not modeled. Include taxes and healthcare in your spending estimate. Net rent means after property costs; rental and other income are not guaranteed. Once savings cannot cover spending, the shortfall remains flagged even if later income reduces withdrawals.</p><p><a href="https://retirementcalculator.nga.finra.org/" target="_blank" rel="noopener noreferrer">FINRA retirement calculator and assumptions ↗</a> · <a href="https://www.ssa.gov/OACT/quickcalc/" target="_blank" rel="noopener noreferrer">Social Security estimates ↗</a></p></details>
+    <details className={styles.card}><summary>How this estimate works</summary><p>All displayed money is in today’s purchasing power. Effective monthly real returns remove inflation from the annual return assumptions. Contributions arrive at month-end until retirement; withdrawals occur at month-start afterward. Contributions, spending and outside income therefore rise with inflation in nominal dollars. Fixed pensions or rents may not behave this way.</p><p>The savings target divides first-year spending not covered by outside income by your chosen initial withdrawal rate. For example, $50,000 of investment-funded spending at 4% produces a $1.25 million savings target. That 4% figure is only an initial-withdrawal rule of thumb: it does not guarantee a 30-year retirement, and this smooth-return projection cannot model sequence-of-returns risk. The separate spending path tests the selected horizon directly. Delayed Social Security is included only from the selected starting age. Extra savings shown close only the savings-target gap.</p><p>Returns are smooth assumptions. Taxes, benefit eligibility, changing benefit laws, debt, healthcare shocks and the order of market gains and losses are not modeled. Include taxes and healthcare in your spending estimate. Net rent means after property costs; rental and other income are not guaranteed. Once savings cannot cover spending, the shortfall remains flagged; the chart still marks when later outside income begins so you can see the transition.</p><p><a href="https://retirementcalculator.nga.finra.org/" target="_blank" rel="noopener noreferrer">FINRA retirement calculator and assumptions ↗</a> · <a href="https://www.ssa.gov/OACT/quickcalc/" target="_blank" rel="noopener noreferrer">Social Security estimates ↗</a></p></details>
   </section>;
 }

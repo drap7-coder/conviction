@@ -1,10 +1,16 @@
 "use client";
 import { useState } from 'react';
+import Link from 'next/link';
 import { ASSET_CLASSES, contributionPreview } from '@/lib/retirement/allocation';
 import styles from './RetirementPlanner.module.css';
 const dollars = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const parse = (s: string) => s.trim() ? Number(s) : NaN;
 const presets = [[40, 50, 10], [60, 35, 5], [80, 15, 5]];
+const suggestedReturns = [
+  { pre: 4.5, post: 3, label: 'More conservative planning range' },
+  { pre: 6, post: 4, label: 'Balanced planning range' },
+  { pre: 7, post: 4.5, label: 'Growth-oriented planning range' },
+];
 export function AllocationBuilder() {
   const [balances, setBalances] = useState(['0', '0', '0']);
   const [targets, setTargets] = useState(['60', '35', '5']);
@@ -17,11 +23,14 @@ export function AllocationBuilder() {
   const total = amounts.reduce((a, b) => a + b, 0);
   const stockEnd = valid ? weights[0] : 0;
   const bondEnd = valid ? weights[0] + weights[1] : 0;
+  const presetIndex = presets.findIndex(preset => preset.every((value, index) => value === weights[index]));
+  const returnGuide = suggestedReturns[presetIndex] ?? suggestedReturns[1];
   return <section id="allocation-builder" className={styles.allocation} aria-labelledby="allocation-title">
     <header className={styles.allocationHeader}><div><p className={styles.kicker}>Build with intention</p><h2 id="allocation-title">Give every new dollar a job.</h2><p>Explore a mix, then see how a contribution could move you toward it.</p></div><span className={styles.chip}>Educational sandbox</span></header>
     <p className={styles.note}>Separate from your retirement forecast. These examples do not select a suitable mix for you or change its return assumptions. Enter grouped balances yourself, including cash held outside IQBulls; nothing is imported, saved, or traded.</p>
     <div className={styles.allocationLayout}>
       <div><h3>1. Choose a mix to explore</h3><div className={styles.presets}>{presets.map(preset => <button key={preset[0]} type="button" aria-pressed={preset.every((n, i) => n === weights[i])} onClick={() => setTargets(preset.map(String))}>{preset[0]}% stocks<span>{preset[1]}% bonds · {preset[2]}% cash</span></button>)}</div>
+        <div className={styles.returnGuide}><span>{returnGuide.label}</span><strong>{returnGuide.pre}% before retirement · {returnGuide.post}% in retirement</strong><p>Illustrative real-return assumptions, not forecasts. Your actual mix, fees and market path can produce very different results.</p><Link href={`/retirement?preReturn=${returnGuide.pre}&postReturn=${returnGuide.post}`}>Use these assumptions in my plan</Link></div>
         <p className={styles.note}>Illustrations only. Stocks carry market risk; bonds carry interest-rate and credit risk; cash can lose purchasing power. More categories do not automatically mean adequate diversification.</p>
         <div className={styles.mixInputs}>{ASSET_CLASSES.map((name, index) => <div key={name}><strong>{name}</strong><label>Current value ($)<input type="number" min="0" max="1000000000" step="any" aria-label={`${name} current value ($)`} value={balances[index]} onChange={event => setBalances(previous => previous.map((value, i) => i === index ? event.target.value : value))} /></label><label>Target (%)<input type="number" min="0" max="100" step="any" aria-label={`${name} target (%)`} value={targets[index]} onChange={event => setTargets(previous => previous.map((value, i) => i === index ? event.target.value : value))} /></label></div>)}</div>
         <label className={styles.field}>2. New money to allocate ($)<input type="number" min="0" max="1000000000" step="0.01" value={contribution} onChange={event => setContribution(event.target.value)} /></label>
