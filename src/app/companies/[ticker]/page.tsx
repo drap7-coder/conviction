@@ -130,12 +130,11 @@ export default async function CompanyPage({
           </Link>
           <span>{assetLabel}</span>
         </div>
-        <p className="producer-page-kicker">Current price and context</p>
+        <p className="producer-page-kicker">Quote · chart · what matters</p>
         <div className="company-editorial-heading">
           <h1>{companyName}</h1>
           <p>
-            See one current price, recent direction, important {isMarketInstrument ? "fund and market" : "company"} news
-            and comparable investments for <strong>{upperTicker}</strong>.
+            The latest available price, recent direction and the developments that matter most for <strong>{upperTicker}</strong>.
           </p>
         </div>
       </header>
