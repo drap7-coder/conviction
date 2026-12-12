@@ -9,7 +9,8 @@ export function HomeHeadlines({ brief }: { brief: Brief }) {
       <h2 id="home-headlines-heading">Three stories—and the trigger that matters next</h2>
     </div>
     {brief.stories.length ? <div className={s.watchGrid}>
-      {brief.stories.map(story => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
+      {brief.stories.map((story, index) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
+        <span className={s.pixelIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <p className={s.storyTopic}>{story.topic}</p>
         {story.url ? <a className={s.storyLink} href={story.url} target="_blank" rel="noopener noreferrer">
           <h3>{story.title}</h3><span className="sr-only"> (opens in a new tab)</span>
