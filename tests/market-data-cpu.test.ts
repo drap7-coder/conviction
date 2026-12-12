@@ -55,8 +55,8 @@ describe("market-data CPU architecture", () => {
     expect(watchlist).toContain("subscribeMarketData");
   });
 
-  it("routes browser quote loads through fetchMarketQuotes (shared cache with tape)", () => {
-    expect(read("src/app/components/CompanyQuoteCard.tsx")).toContain("fetchMarketQuotes");
+  it("routes browser quote loads through the shared market-data coordinator", () => {
+    expect(read("src/app/components/CompanyQuoteCard.tsx")).toContain("subscribeMarketData");
     expect(read("src/app/components/CompanyEvidenceCard.tsx")).toContain("fetchMarketQuotes");
     expect(read("src/app/components/MaterialNewsCard.tsx")).toContain("fetchMarketQuotes");
     expect(read("src/components/Portfolio.tsx")).toContain("fetchMarketQuotes");

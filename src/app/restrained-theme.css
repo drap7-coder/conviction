@@ -1077,6 +1077,142 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-
   border-color: var(--producer-border);
 }
 
+/* Quote refresh: retain IQBulls' dark editorial canvas while giving the live
+   quote, chart and supporting modules the same navy/gray depth as Pulse. */
+html[data-theme="dark"][data-accent="blue"] .company-producer-page {
+  --producer-surface: #1c222b;
+  --producer-well: #141a22;
+  --dashboard-card: #1c222b;
+  --dashboard-subtle: #202833;
+  --dashboard-well: #141a22;
+  --dashboard-border: #3a4656;
+  --dashboard-divider: #303b49;
+  --on-ink-border: #3a4656;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-header {
+  padding-bottom: clamp(8px, 2vw, 20px);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-heading {
+  grid-template-columns: minmax(220px, .72fr) minmax(320px, 1.28fr);
+  align-items: end;
+  gap: clamp(24px, 5vw, 72px);
+  padding-bottom: clamp(20px, 4vw, 42px);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-heading > h1 {
+  margin-bottom: 0;
+  font-size: clamp(2.8rem, 6vw, 5.4rem);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-heading > p {
+  max-width: 650px;
+  padding-bottom: 8px;
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-dashboard {
+  gap: clamp(18px, 3vw, 32px);
+  border-top: 0;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-card,
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-card.ink-panel {
+  gap: 22px;
+  padding: clamp(20px, 3vw, 34px);
+  background: linear-gradient(145deg, #1d2530 0%, #171d25 72%) !important;
+  border: 1px solid #3a4656;
+  border-radius: 18px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .045);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-top {
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #3a4656;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-ticker {
+  font: 650 clamp(1.6rem, 3vw, 2.25rem)/1 var(--font-editorial);
+  letter-spacing: -.025em;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-name {
+  font-size: .94rem;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-price-big {
+  font-size: clamp(2rem, 4vw, 3.1rem);
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-asof {
+  color: #aeb8c6;
+  font-size: .72rem;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-chart-surface {
+  padding: clamp(14px, 2vw, 22px);
+  background: #111720;
+  border: 1px solid #303b49;
+  border-radius: 12px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-context article {
+  min-height: 94px;
+  padding: 15px;
+  background: #141a22;
+  border-color: #303b49;
+  border-radius: 10px;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-context strong {
+  font-size: 1.05rem;
+}
+
+html[data-theme="dark"][data-accent="blue"] .company-producer-page :is(.company-evidence-card, .related-companies, .company-seo-snapshot, .sentiment-poll) {
+  padding: clamp(18px, 2.5vw, 28px);
+  background: #1b2028;
+  border: 1px solid #3a4656;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+}
+
+@media (max-width: 700px) {
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-heading {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-editorial-heading > p {
+    padding-bottom: 0;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-top {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-top {
+    display: grid;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-price {
+    justify-items: start;
+    text-align: left;
+  }
+
+  html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quote-context {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 700px) {
   html[data-theme="dark"][data-accent="blue"] :is(.pulse-producer-page, .company-producer-page) {
     width: min(100% - 32px, 1180px);

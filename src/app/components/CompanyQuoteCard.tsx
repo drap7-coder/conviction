@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getLivePrice } from "@/lib/market/live-quote";
-import { fetchMarketQuotes } from "@/lib/market/client-market-data";
+import { subscribeMarketData } from "@/lib/market/client-market-data";
 import type { StockQuote } from "@/lib/market/quotes";
 import type { SectorProfile } from "@/lib/market/sector-profile";
 import { LogoDisplay } from "@/app/components/LogoDisplay";
@@ -59,23 +59,26 @@ export function CompanyQuoteCard({
 }: CompanyQuoteCardProps) {
   const [quote, setQuote] = useState<StockQuote | null>(initialQuote);
   const [profile, setProfile] = useState<SectorProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialQuote === null);
   const { trackedTickers, addingTicker, addToWatchlist } =
     useWatchlistTracking();
 
   useEffect(() => {
     let cancelled = false;
-    async function load() {
+    const subscription = subscribeMarketData({
+      quoteTickers: [ticker],
+      onQuotes: (quotes) => {
+        if (cancelled) return;
+        setQuote(quotes[0] ?? null);
+        setLoading(false);
+      },
+    });
+
+    async function loadProfile() {
       try {
-        const [quotes, profileRes] = await Promise.all([
-          fetchMarketQuotes([ticker], { reason: "initial" }),
-          fetch(
-            `/api/market/sector-profile?tickers=${encodeURIComponent(ticker)}`,
-          ),
-        ]);
-
-        if (!cancelled) setQuote(quotes[0] ?? null);
-
+        const profileRes = await fetch(
+          `/api/market/sector-profile?tickers=${encodeURIComponent(ticker)}`,
+        );
         if (profileRes.ok) {
           const data = (await profileRes.json()) as {
             profiles?: SectorProfile[];
@@ -84,15 +87,20 @@ export function CompanyQuoteCard({
         }
       } catch {
         // ignore
-      } finally {
-        if (!cancelled) setLoading(false);
       }
     }
-    void load();
+    void loadProfile();
     return () => {
       cancelled = true;
+      subscription.unsubscribe();
     };
   }, [ticker]);
+
+  const quoteIsStale = useMemo(() => {
+    if (!quote?.asOf) return false;
+    const age = Date.now() - new Date(quote.asOf).getTime();
+    return Number.isFinite(age) && age > 30 * 60_000;
+  }, [quote?.asOf]);
 
   const live = useMemo(() => {
     if (!quote) return null;
@@ -100,7 +108,7 @@ export function CompanyQuoteCard({
       timeZone: "America/New_York",
       weekday: "short",
     }).format(new Date());
-    if (weekday === "Sat" || weekday === "Sun") {
+    if (weekday === "Sat" || weekday === "Sun" || quoteIsStale) {
       return {
         price: quote.price,
         change: quote.change,
@@ -110,7 +118,7 @@ export function CompanyQuoteCard({
       };
     }
     return getLivePrice(quote);
-  }, [quote]);
+  }, [quote, quoteIsStale]);
   const isExtendedSession =
     live?.session === "pre_market" || live?.session === "after_hours";
   // Chart meta often omits marketCap — quoteSummary price module fills the gap.
@@ -166,7 +174,9 @@ export function CompanyQuoteCard({
       )
     : null;
   const sessionLabel =
-    quote?.marketState === "REGULAR"
+    quoteIsStale
+      ? "Latest available"
+      : quote?.marketState === "REGULAR"
       ? "Market open"
       : quote?.marketState === "PRE"
         ? "Pre-market"
@@ -183,7 +193,7 @@ export function CompanyQuoteCard({
         timeZoneName: "short",
       })
     : null;
-  const sessionClass = quote?.marketState === "REGULAR" || isExtendedSession
+  const sessionClass = !quoteIsStale && (quote?.marketState === "REGULAR" || isExtendedSession)
     ? " is-session-active"
     : " is-session-closed";
 
@@ -206,10 +216,10 @@ export function CompanyQuoteCard({
           </span>
           <div className="company-quote-copy">
             <div className="company-quote-ticker-row">
-              <h1 className="company-quote-ticker">
+              <h2 className="company-quote-ticker">
                 {ticker}
                 <span className="sr-only">{` ${companyName}`}</span>
-              </h1>
+              </h2>
               <WatchlistTrackControl
                 ticker={ticker}
                 companyName={companyName}
