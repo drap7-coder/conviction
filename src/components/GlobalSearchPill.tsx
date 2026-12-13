@@ -156,9 +156,14 @@ export function GlobalSearchPill() {
           aria-controls="global-search-suggestions"
           role="combobox"
         />
-        <span className="global-search-hint" aria-hidden="true">
+        <button
+          className="global-search-hint"
+          type="submit"
+          disabled={!query.trim()}
+          aria-label="Open quote"
+        >
           Quote
-        </span>
+        </button>
         {showSuggestions && suggestions.length > 0 ? (
           <ul id="global-search-suggestions" className="global-search-suggestions" role="listbox">
             {suggestions.map((suggestion, index) => (
