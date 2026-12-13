@@ -1234,12 +1234,7 @@ a.market-tape-item:focus-visible {
   padding: 0 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
   border-radius: 10px;
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 12%, var(--surface-elevated)),
-      color-mix(in srgb, var(--surface) 88%, white)
-    );
+  background: linear-gradient(135deg, #20252b, #15191e);
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent),
     var(--shadow-sm);
@@ -1263,15 +1258,22 @@ a.market-tape-item:focus-visible {
   min-width: 0;
   border: 0;
   outline: none;
-  background: transparent;
-  color: var(--ink);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  color: #f3f4ef;
+  -webkit-text-fill-color: #f3f4ef;
+  caret-color: var(--accent);
+  color-scheme: dark;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 550;
 }
 
 .global-search-input::placeholder {
-  color: color-mix(in srgb, var(--accent) 38%, var(--muted));
+  color: #9ca5b1;
+  -webkit-text-fill-color: #9ca5b1;
+  opacity: 1;
   font-weight: 500;
 }
 
@@ -1304,7 +1306,7 @@ a.market-tape-item:focus-visible {
 }
 
 .global-search-hint:disabled {
-  opacity: 0.42;
+  opacity: 0.62;
   cursor: default;
 }
 
