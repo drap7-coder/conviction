@@ -1834,3 +1834,84 @@ html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* IQBulls brand accent -------------------------------------------------------
+   Green marks chosen controls, primary actions and section wayfinding. Market
+   gains still carry their own +/- labels, so selection never relies on color. */
+html[data-theme="dark"][data-accent="blue"] {
+  --iqbulls-green: #73e1a6;
+  --iqbulls-green-strong: #49ca87;
+  --iqbulls-green-dim: rgb(115 225 166 / 13%);
+  --iqbulls-green-deep: #18372a;
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(a, button, summary, input, select, textarea):focus-visible {
+  outline-color: var(--iqbulls-green);
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(.bottom-tab-item.active, .bottom-tab-item.active .bottom-tab-icon) {
+  color: var(--iqbulls-green);
+  background: linear-gradient(180deg, var(--iqbulls-green-dim), rgb(115 225 166 / 4%));
+  box-shadow: inset 0 -2px 0 var(--iqbulls-green);
+}
+
+html[data-theme="dark"][data-accent="blue"] .surface-slicer .surface-slicer-pill:is(.is-active, [aria-checked="true"]) {
+  color: var(--iqbulls-green);
+  background: var(--iqbulls-green-dim);
+  border-color: color-mix(in srgb, var(--iqbulls-green) 58%, transparent);
+  box-shadow: inset 0 -2px 0 var(--iqbulls-green);
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(
+  .producer-page-kicker,
+  .pulse-dashboard-intro p,
+  .pulse-producer-page .pulse-home-eyebrow,
+  .portfolio-producer-page .pf-section-eyebrow,
+  .portfolio-producer-page .product-stage-eyebrow
+) {
+  color: var(--iqbulls-green) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(
+  .pulse-producer-page .pulse-ops-rail,
+  .portfolio-producer-page
+) .surface-slicer-pill:is(.is-active, [aria-checked="true"]) {
+  color: #f6fff9 !important;
+  background: linear-gradient(180deg, #244a38 0%, var(--iqbulls-green-deep) 100%) !important;
+  border-color: color-mix(in srgb, var(--iqbulls-green) 65%, #35443d) !important;
+  box-shadow:
+    0 5px 14px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    inset 0 -3px 0 var(--iqbulls-green) !important;
+}
+
+html[data-theme="dark"][data-accent="blue"] .retirement-producer-page .retirement-workspace-tabs a[aria-current="page"] {
+  color: #f6fff9;
+  background: linear-gradient(180deg, #244a38 0%, var(--iqbulls-green-deep) 100%);
+  box-shadow: inset 0 -3px 0 var(--iqbulls-green);
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(
+  .company-producer-page .price-range-tabs button.active,
+  .company-producer-page .watchlist-track.is-tracked,
+  .sentiment-actions button.is-selected
+) {
+  color: var(--iqbulls-green) !important;
+  background: var(--iqbulls-green-dim) !important;
+  border-color: color-mix(in srgb, var(--iqbulls-green) 62%, #3a4740) !important;
+  box-shadow: inset 0 -2px 0 var(--iqbulls-green);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action {
+  color: #10251c;
+  background: linear-gradient(180deg, #83e8b1 0%, var(--iqbulls-green-strong) 100%);
+  border-color: #96edbd;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%);
+}
+
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action:hover,
+html[data-theme="dark"][data-accent="blue"] .portfolio-producer-page .watchlist-empty-action:focus-visible {
+  color: #0d2118;
+  background: linear-gradient(180deg, #99efc0 0%, #5bd493 100%);
+  border-color: #b0f3cd;
+}
