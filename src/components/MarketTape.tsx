@@ -11,14 +11,20 @@ import {
 } from "@/lib/market/client-market-data";
 import type { StockQuote } from "@/lib/market/quotes";
 
-const WORKSPACE_PATHS = new Set([
+const MARKET_TAPE_PATHS = new Set([
+  "/",
   "/crowd",
   "/portfolio",
   "/pulse",
+  "/retirement",
   "/news",
   "/watchlist",
   "/manage",
 ]);
+
+function showsMarketTape(pathname: string): boolean {
+  return MARKET_TAPE_PATHS.has(pathname) || pathname.startsWith("/companies/");
+}
 
 const ANCHOR_ITEMS = [
   { ticker: "DIA", symbol: "DIA" },
@@ -87,7 +93,7 @@ function TapeSequence({
 
 export function MarketTape() {
   const pathname = usePathname();
-  const visible = WORKSPACE_PATHS.has(pathname);
+  const visible = showsMarketTape(pathname);
   const [quotes, setQuotes] = useState<StockQuote[]>([]);
   const [trending, setTrending] = useState<TapeItem[]>([]);
   const [flashes, setFlashes] = useState<Record<string, FlashTone>>({});
