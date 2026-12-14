@@ -173,6 +173,20 @@ export function CompanyQuoteCard({
         quote.fiftyTwoWeekHigh,
       )
     : null;
+  const rangeDescription = rangePercent === null
+    ? "Its position in the 52-week range is not available yet"
+    : rangePercent <= 20
+      ? "It is trading near the low end of its 52-week range"
+      : rangePercent >= 80
+        ? "It is trading near the high end of its 52-week range"
+        : "It is trading near the middle of its 52-week range";
+  const moveDescription = live?.changePercent == null
+    ? `${ticker}'s latest move is not available`
+    : live.changePercent > 0
+      ? `${ticker} is up ${Math.abs(live.changePercent).toFixed(2)}% in the latest session`
+      : live.changePercent < 0
+        ? `${ticker} is down ${Math.abs(live.changePercent).toFixed(2)}% in the latest session`
+        : `${ticker} is unchanged in the latest session`;
   const sessionLabel =
     quoteIsStale
       ? "Latest available"
@@ -342,27 +356,26 @@ export function CompanyQuoteCard({
         </div>
       </header>
 
+      <div className={`company-quote-takeaway${direction ? ` is-${direction}` : ""}`}>
+        <span>In one glance</span>
+        <p>{moveDescription}. {rangeDescription}.</p>
+        <small>{sessionLabel}{quoteTimestamp ? ` · ${quoteTimestamp}` : ""}</small>
+      </div>
+
       <div className="company-quote-chart-surface">
         <PriceTrendCard ticker={ticker} showQuote={false} embedded />
       </div>
 
-      <div className="company-quote-embed">
-        <EmbedCode
-          path={`/embed/quote/${encodeURIComponent(ticker)}`}
-          title={`IQBulls ${ticker} Quote`}
-        />
-      </div>
-
       <div className="company-quote-context" aria-label="Trading context">
         <article>
-          <span>{assetLabel === "Public company" ? "Company market value" : "Fund size"}</span>
+          <span>{assetLabel === "Public company" ? "Company market value" : "Fund assets"}</span>
           <strong className="tnum">
             {loading ? "—" : fmtMarketCap(marketCap)}
           </strong>
           <small>{quote?.exchange ?? "Exchange unavailable"}</small>
         </article>
         <article>
-          <span>Annual dividend rate</span>
+          <span>Dividend yield</span>
           <strong className="tnum">
             {loading ? "—" : formatDividendYield(dividendYield)}
           </strong>
@@ -373,7 +386,7 @@ export function CompanyQuoteCard({
           </small>
         </article>
         <article>
-          <span>Value of shares traded</span>
+          <span>Trading activity</span>
           <strong className="tnum">
             {loading ? "—" : fmtCompactCurrency(quote?.dollarVolume ?? null)}
           </strong>
@@ -397,6 +410,13 @@ export function CompanyQuoteCard({
             />
           </div>
         </article>
+      </div>
+
+      <div className="company-quote-embed">
+        <EmbedCode
+          path={`/embed/quote/${encodeURIComponent(ticker)}`}
+          title={`IQBulls ${ticker} Quote`}
+        />
       </div>
     </section>
   );

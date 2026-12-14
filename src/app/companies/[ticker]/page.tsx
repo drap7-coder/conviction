@@ -17,7 +17,6 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { fetchStockQuotes } from "@/lib/market/quotes";
 import { CompanySeoSnapshot } from "@/components/CompanySeoSnapshot";
-import { SentimentPoll } from "@/components/SentimentPoll";
 import "@/app/dashboard.css";
 
 export async function generateStaticParams() {
@@ -130,11 +129,13 @@ export default async function CompanyPage({
           </Link>
           <span>{assetLabel}</span>
         </div>
-        <p className="producer-page-kicker">Quote · chart · what matters</p>
-        <div className="company-editorial-heading">
-          <h1>{companyName}</h1>
+        <div className="company-quote-hero">
+          <div>
+            <p className="producer-page-kicker">{upperTicker} market brief</p>
+            <h1>{companyName}</h1>
+          </div>
           <p>
-            The latest available price, recent direction and the developments that matter most for <strong>{upperTicker}</strong>.
+            Price, performance and the news behind the move—without the market jargon.
           </p>
         </div>
       </header>
@@ -168,14 +169,16 @@ export default async function CompanyPage({
               />
             </div>
             <RelatedCompanies ticker={upperTicker} sectorName={sectorName} />
-            <CompanySeoSnapshot
-              ticker={upperTicker}
-              name={companyName}
-              sector={sectorName}
-              quote={quote}
-              isMarketInstrument={isMarketInstrument}
-            />
-            <SentimentPoll ticker={upperTicker} />
+            <details className="company-about-disclosure">
+              <summary>About {upperTicker} and this data</summary>
+              <CompanySeoSnapshot
+                ticker={upperTicker}
+                name={companyName}
+                sector={sectorName}
+                quote={quote}
+                isMarketInstrument={isMarketInstrument}
+              />
+            </details>
           </>
         }
       />

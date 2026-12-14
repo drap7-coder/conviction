@@ -508,6 +508,28 @@ html[data-theme="dark"][data-accent="blue"] :is(input, select, textarea) {
   border-color: color-mix(in srgb, var(--luxury-metal) 12%, var(--border));
 }
 
+/* Search fields belong to the dark application shell, not the page beneath
+   them. Keep their surface and text paired even when a page changes card tokens. */
+html[data-theme="dark"][data-accent="blue"] :is(.ask-iqbulls-form input, .ask-iqbulls-followup input) {
+  background: var(--search-input-bg) !important;
+  color: var(--search-input-text) !important;
+  -webkit-text-fill-color: var(--search-input-text);
+  caret-color: var(--iqbulls-green, #73e1a6);
+}
+
+html[data-theme="dark"][data-accent="blue"] :is(.ask-iqbulls-form input, .ask-iqbulls-followup input)::placeholder {
+  color: var(--search-input-placeholder) !important;
+  -webkit-text-fill-color: var(--search-input-placeholder);
+  opacity: 1;
+}
+
+html[data-theme="dark"][data-accent="blue"] .app-header .global-search-input {
+  background: transparent !important;
+  color: var(--search-input-text) !important;
+  -webkit-text-fill-color: var(--search-input-text);
+  caret-color: var(--iqbulls-green, #73e1a6);
+}
+
 html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) :is(.market-data-grid-name strong, .market-panel-header h2, .pulse-index-board-title-row h2) {
   color: var(--ink);
 }
