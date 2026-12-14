@@ -4,10 +4,12 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(path, "utf8");
 
 describe("shared black masthead and market tape", () => {
-  it("shows the market tape across the primary editorial and quote pages", () => {
+  it("uses the richer session deck on Home and the tape on deeper pages", () => {
     const tape = read("src/components/MarketTape.tsx");
+    const frame = read("src/components/AppFrame.tsx");
 
-    expect(tape).toContain('"/"');
+    expect(tape).not.toContain('  "/",');
+    expect(frame).toContain("<HomeSessionStrip />");
     expect(tape).toContain('"/retirement"');
     expect(tape).toContain('pathname.startsWith("/companies/")');
   });

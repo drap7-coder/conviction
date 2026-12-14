@@ -12,7 +12,6 @@ import {
 import type { StockQuote } from "@/lib/market/quotes";
 
 const MARKET_TAPE_PATHS = new Set([
-  "/",
   "/crowd",
   "/portfolio",
   "/pulse",
