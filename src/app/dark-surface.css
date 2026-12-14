@@ -25,6 +25,9 @@ html[data-theme="dark"] {
   --chart-surface: #171a1e;
   --chart-grid: #2e333b;
   --chart-border: #3b414a;
+  --search-input-bg: #14171a;
+  --search-input-text: #f4f6f8;
+  --search-input-placeholder: #9ca5b1;
 }
 html[data-theme="dark"] body {
   background-color: var(--bg);

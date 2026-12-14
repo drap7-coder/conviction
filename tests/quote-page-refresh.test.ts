@@ -25,6 +25,27 @@ describe('quote page refresh', () => {
     const page = source('src/app/companies/[ticker]/page.tsx');
 
     expect(quoteCard).toContain('<h2 className="company-quote-ticker">');
-    expect(page).toContain('Quote · chart · what matters');
+    expect(page).toContain('market brief');
+    expect(page).toContain('without the market jargon');
+  });
+
+  it('keeps global search controls readable on every dark page', () => {
+    const surface = source('src/app/dark-surface.css');
+    const theme = source('src/app/restrained-theme.css');
+
+    expect(surface).toContain('--search-input-text: #f4f6f8');
+    expect(theme).toContain('.ask-iqbulls-form input, .ask-iqbulls-followup input');
+    expect(theme).toContain('background: var(--search-input-bg) !important');
+    expect(theme).toContain('-webkit-text-fill-color: var(--search-input-text)');
+  });
+
+  it('keeps Home section two focused on decisions instead of repeating prices', () => {
+    const meaning = source('src/components/home/GreenlightMeter.tsx');
+
+    expect(meaning).toContain('Borrow carefully; make idle cash work.');
+    expect(meaning).toContain('Check whether growth stocks dominate your mix.');
+    expect(meaning).not.toContain('QQQ ${signed(qqq)} versus SPY');
+    expect(meaning).not.toContain('The oil proxy moved');
+    expect(meaning).not.toContain('The 10-year yield is');
   });
 });

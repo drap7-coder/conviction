@@ -1,16 +1,13 @@
 import Link from 'next/link';
 import type { Brief } from './briefing';
-import { signed } from './briefing';
 import s from './Producer.module.css';
 export function GreenlightMeter({ brief:b }: { brief: Brief }) {
  const rate=b.signals['^TNX'];
- const qqq=b.signals.QQQ.move;
- const spy=b.signals.SPY.move;
  const oil=b.signals.USO.move;
  const items=[
-  ['Borrowing & cash',rate.value === null ? 'Rates remain the number to watch.' : `The 10-year yield is ${rate.value.toFixed(2)}%.`,'Higher Treasury yields can keep mortgage and auto-loan rates elevated, while also supporting better returns on savings accounts and money-market funds.'],
-  ['Your portfolio',qqq === null || spy === null ? 'Growth and broad-market performance are mixed.' : `QQQ ${signed(qqq)} versus SPY ${signed(spy)}.`,b.spread !== null && b.spread < 0 ? `Growth stocks lagged as investors favored safer assets; gold moved ${signed(b.signals.GLD.move)}.` : 'Compare your technology exposure with the rest of your portfolio instead of treating the whole market as one trade.'],
-  ['Cost of living',oil === null ? 'Oil is the inflation signal to watch.' : `The oil proxy moved ${signed(oil)}.` ,oil !== null && oil < 0 ? 'Lower oil prices can ease pressure on gasoline, shipping and airline costs if the move lasts.' : 'Higher oil can work its way into gasoline, shipping and household budgets if the move lasts.'],
+  ['Borrowing & cash',rate.value !== null && rate.value >= 4.5 ? 'Borrow carefully; make idle cash work.' : 'Compare loan costs and savings yields.',rate.value !== null && rate.value >= 4.5 ? 'Expensive financing raises the cost of mortgages, cars and credit, while cash accounts may still offer useful income.' : 'A lower-rate environment can ease new borrowing costs, but it can also reduce what savings accounts and money-market funds pay.'],
+  ['Your portfolio',b.spread !== null && b.spread < 0 ? 'Check whether growth stocks dominate your mix.' : 'Look beyond your biggest winners.','Review how much of your portfolio depends on the same technology and interest-rate story. Diversification matters more than reacting to one market day.'],
+  ['Cost of living',oil === null ? 'Watch energy prices for confirmation.' : oil < 0 ? 'Relief needs to last before budgets feel it.' : 'Prepare for pressure if energy stays elevated.',oil !== null && oil < 0 ? 'Sustained lower energy prices can eventually help gasoline, shipping and airline costs; a one-day move rarely changes household bills.' : 'Persistent energy strength can filter into gasoline, delivery and travel costs, so focus on the trend rather than one session.'],
  ];
  const bullTake = rate.value !== null && rate.value >= 4.5
   ? 'Cash is earning something again, but expensive borrowing still raises the bar for stocks and big purchases.'
