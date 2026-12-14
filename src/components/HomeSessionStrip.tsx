@@ -7,39 +7,19 @@ import { subscribeMarketData } from "@/lib/market/client-market-data";
 import { getLivePrice } from "@/lib/market/live-quote";
 import type { StockQuote } from "@/lib/market/quotes";
 
-const LENSES = {
-  markets: {
-    label: "U.S. markets",
-    tickers: ["DIA", "SPY", "QQQ", "IWM"],
-  },
-  macro: {
-    label: "Rates & commodities",
-    tickers: ["^TNX", "USO", "GLD", "UUP"],
-  },
-  crypto: {
-    label: "Crypto",
-    tickers: ["BTC-USD", "ETH-USD", "SOL-USD", "DOGE-USD"],
-  },
-} as const;
-
-type Lens = keyof typeof LENSES;
+const TICKERS = ["^GSPC", "USO", "BTC-USD"] as const;
 
 const LABELS: Record<string, string> = {
-  DIA: "Dow Jones",
-  SPY: "S&P 500",
-  QQQ: "Nasdaq 100",
-  IWM: "Russell 2000",
-  "^TNX": "U.S. 10-year",
+  "^GSPC": "S&P 500",
   USO: "Crude oil",
-  GLD: "Gold",
-  UUP: "U.S. dollar",
   "BTC-USD": "Bitcoin",
-  "ETH-USD": "Ethereum",
-  "SOL-USD": "Solana",
-  "DOGE-USD": "Dogecoin",
 };
 
-const ALL_TICKERS = Array.from(new Set(Object.values(LENSES).flatMap((lens) => [...lens.tickers])));
+const SYMBOLS: Record<string, string> = {
+  "^GSPC": "SPX",
+  USO: "OIL",
+  "BTC-USD": "BTC",
+};
 
 function formatLevel(ticker: string, value: number | null): string {
   if (value === null) return "—";
@@ -68,13 +48,12 @@ function formatTime(value: string | null | undefined): string {
 
 export function HomeSessionStrip() {
   const pathname = usePathname();
-  const [lens, setLens] = useState<Lens>("markets");
   const [quotes, setQuotes] = useState<StockQuote[]>([]);
 
   useEffect(() => {
     if (pathname !== "/") return;
     const subscription = subscribeMarketData({
-      quoteTickers: ALL_TICKERS,
+      quoteTickers: [...TICKERS],
       onQuotes: setQuotes,
     });
     return () => subscription.unsubscribe();
@@ -87,38 +66,24 @@ export function HomeSessionStrip() {
 
   if (pathname !== "/") return null;
 
-  const active = LENSES[lens];
-  const representative = active.tickers.map((ticker) => quoteMap.get(ticker)).find(Boolean);
-  const representativeLive = representative ? getLivePrice(representative) : null;
-  const sessionLabel = representativeLive?.label
-    ?? (representative?.marketState === "REGULAR" ? "Market open" : "Latest market close");
+  const latestQuote = TICKERS
+    .map((ticker) => quoteMap.get(ticker))
+    .filter((quote): quote is StockQuote => Boolean(quote))
+    .sort((a, b) => new Date(b.asOf ?? 0).getTime() - new Date(a.asOf ?? 0).getTime())[0];
 
   return (
     <section className="home-session-strip" aria-label="Market session snapshot">
       <div className="home-session-strip-head">
         <div>
           <span className="home-session-status-dot" aria-hidden="true" />
-          <strong>{sessionLabel}</strong>
-          <time>{formatTime(representative?.asOf)}</time>
-        </div>
-        <div className="home-session-lenses" role="tablist" aria-label="Market lens">
-          {(Object.keys(LENSES) as Lens[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={lens === key}
-              onClick={() => setLens(key)}
-            >
-              {LENSES[key].label}
-            </button>
-          ))}
+          <strong>Market snapshot</strong>
+          <time>Updated {formatTime(latestQuote?.asOf)}</time>
         </div>
         <Link href="/pulse">Open Pulse</Link>
       </div>
 
-      <div className="home-session-cards" role="tabpanel" aria-label={`${active.label} quotes`}>
-        {active.tickers.map((ticker) => {
+      <div className="home-session-cards" aria-label="Essential market quotes">
+        {TICKERS.map((ticker) => {
           const quote = quoteMap.get(ticker);
           const live = quote ? getLivePrice(quote) : null;
           const move = live?.changePercent ?? null;
@@ -127,7 +92,7 @@ export function HomeSessionStrip() {
             <Link href={`/companies/${encodeURIComponent(ticker)}`} className={`home-session-card is-${tone}`} key={ticker}>
               <div>
                 <span>{LABELS[ticker] ?? ticker}</span>
-                <small>{ticker.replace("-USD", "")}{live?.label ? ` · ${live.label}` : ""}</small>
+                <small>{SYMBOLS[ticker] ?? ticker}{live?.label ? ` · ${live.label}` : ""}</small>
               </div>
               <strong>{formatLevel(ticker, live?.price ?? null)}</strong>
               <p>
