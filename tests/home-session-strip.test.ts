@@ -5,16 +5,18 @@ import { describe, expect, it } from "vitest";
 const source = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
 
 describe("Home session strip", () => {
-  it("replaces the generic Home ticker with switchable market lenses", () => {
+  it("replaces the generic Home ticker with three essential markets", () => {
     const frame = source("src/components/AppFrame.tsx");
     const tape = source("src/components/MarketTape.tsx");
     const strip = source("src/components/HomeSessionStrip.tsx");
 
     expect(frame).toContain("<HomeSessionStrip />");
     expect(tape).not.toContain('  "/",');
-    expect(strip).toContain('label: "U.S. markets"');
-    expect(strip).toContain('label: "Rates & commodities"');
-    expect(strip).toContain('label: "Crypto"');
+    expect(strip).toContain('const TICKERS = ["^GSPC", "USO", "BTC-USD"]');
+    expect(strip).toContain('"^GSPC": "SPX"');
+    expect(strip).toContain('USO: "OIL"');
+    expect(strip).toContain('"BTC-USD": "BTC"');
+    expect(strip).not.toContain("role=\"tab\"");
   });
 
   it("shows levels, changes, sessions, and timestamps", () => {
