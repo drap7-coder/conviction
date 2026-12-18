@@ -23,10 +23,5 @@ export function HomeBullFallback({ themeId }: { themeId: string }) {
         className={s.bullImage}
       />
     </div>
-    <figcaption>
-      <span>{theme.label}</span>
-      <strong>Today’s market, through the IQBulls lens</strong>
-      <small>IQBulls illustration</small>
-    </figcaption>
   </figure>;
 }

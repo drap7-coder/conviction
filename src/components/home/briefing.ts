@@ -23,9 +23,17 @@ export function buildBrief(quotes: StockQuote[], stories: HomeStory[] | null, no
   const divergence = comparable(oil, spy) && oil.move! > 0 && spy.move! < 0;
   const latest = Object.values(signals).map(signal => signal.asOf ? Date.parse(signal.asOf) : NaN).filter(Number.isFinite).sort((a,b) => b-a)[0];
   const snapshotLabel = latest ? `${new Date(latest).toLocaleDateString('en-US', { weekday:'long', timeZone:'America/New_York' })} close · ${new Date(latest).toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'America/New_York' })}` : 'Latest market close';
-  const techLag = comparable(qqq, spy) && qqq.move! < spy.move! - .5;
-  const headline = techLag ? 'Tech stocks pull back as investors turn more cautious.' : divergence ? 'Stocks slip while oil rises, keeping inflation concerns in focus.' : spy.usable && spy.move !== null && spy.move <= -1 ? 'Stocks retreat as investors lean toward safety.' : spy.usable && spy.move !== null && spy.move >= 1 ? 'Stocks advance as investors lean back into risk.' : 'Markets pause as investors weigh rates, growth and inflation.';
-  const heroThemeId = techLag ? 'ai-compute' : divergence ? 'energy-oil' : 'rates-fed';
-  const summary = techLag ? `Growth stocks lagged the broader market, while gold offered a steadier place to hide. The next question is whether high interest rates keep pressuring expensive technology shares.` : divergence ? 'Stocks and oil moved in opposite directions. That can raise concerns about inflation while financial conditions are already tight.' : spread !== null && spread < 0 ? 'Gold outpaced growth stocks, a sign that investors were favoring protection over risk.' : 'The major signals are mixed, so the next move in interest rates may matter more than any single headline.';
+  const ready = spy.usable && spy.move !== null;
+  const headline = !ready ? 'Waiting for the latest S&P 500 quote.'
+    : divergence ? 'Stocks fell as oil rose.'
+    : Math.abs(spy.move!) < 0.1 ? 'The S&P 500 barely moved.'
+    : spy.move! > 0 ? 'The S&P 500 gained ground.' : 'The S&P 500 lost ground.';
+  const gap = comparable(qqq, spy) ? qqq.move! - spy.move! : null;
+  const heroThemeId = divergence ? 'energy-oil' : gap !== null ? 'ai-compute' : 'market';
+  const summary = !ready ? 'Check individual quotes below for their latest update times.'
+    : divergence ? 'Watch fuel costs in the next earnings reports from airlines and delivery companies.'
+    : gap === null ? 'Select a market below to see its price history and last update.'
+    : Math.abs(gap) < 0.1 ? 'The Nasdaq 100 and S&P 500 funds moved almost in step.'
+    : `The tech-heavy Nasdaq 100 fund ${gap > 0 ? 'outperformed' : 'trailed'} the S&P 500 fund by ${Math.abs(gap).toFixed(2)} percentage points.`;
   return { signals, spread, divergence, stories: stories ?? [], date: now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric', timeZone:'America/New_York' }), snapshotLabel, headline, summary, heroThemeId };
 }
