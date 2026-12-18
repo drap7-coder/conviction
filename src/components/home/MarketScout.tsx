@@ -37,7 +37,9 @@ export function MarketScout({ signals, history }: {
       <Link href={'/companies/' + ticker}>Research {ticker} →</Link>
     </div>
     <div className={s.shortcuts}><span>10Y yield · {rate.value === null ? '—' : rate.value.toFixed(2) + '%'} · {stamp(rate.asOf)}</span>
-      <Link href="/pulse?view=movers">Top movers ↗</Link><Link href="/portfolio?view=watchlist">My watchlist ↗</Link>
+      <Link href="/pulse?view=movers">Top movers →</Link>
+      <Link href="/portfolio">My portfolio →</Link>
+      <Link href="/portfolio?view=watchlist">My watchlist →</Link>
     </div>
   </section>;
 }

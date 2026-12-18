@@ -7,8 +7,8 @@ describe('plain-English briefing signal discipline', () => {
  it('falls back without fabricating signals', () => {
   const b=buildBrief([],null,now);
   expect(b.spread).toBeNull(); expect(b.divergence).toBe(false);
-  expect(b.headline).toBe('Markets pause as investors weigh rates, growth and inflation.');
-  expect(b.heroThemeId).toBe('rates-fed');
+  expect(b.headline).toBe('Waiting for the latest S&P 500 quote.');
+  expect(b.heroThemeId).toBe('market');
  });
  it('compares synchronized regular changes in percentage points', () => {
   const b=buildBrief([quote('QQQ',2),quote('GLD',.5),quote('USO',1),quote('SPY',-1)],null,now);
@@ -16,7 +16,13 @@ describe('plain-English briefing signal discipline', () => {
   expect(b.heroThemeId).toBe('energy-oil');
  });
  it('uses neutral language when the broad picture is mixed', () => {
-  expect(buildBrief([quote('QQQ',1),quote('GLD',1)],null,now).headline).toContain('Markets pause');
+  expect(buildBrief([quote('QQQ',1),quote('GLD',1)],null,now).headline).toContain('Waiting');
+ });
+ it('distinguishes relative performance from a decline', () => {
+  const b = buildBrief([quote('SPY', 2), quote('QQQ', 1)], null, now);
+  expect(b.headline).toContain('gained');
+  expect(b.summary).toContain('trailed');
+  expect(buildBrief([quote('SPY', 2, '2026-11-10T16:00:00Z')], null, now).headline).toContain('Waiting');
  });
  it('keeps stale numbers but suppresses conclusions', () => {
   const b=buildBrief([quote('QQQ',2,'2026-11-24T15:59:00Z'),quote('GLD',.5)],null,now);

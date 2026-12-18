@@ -25,8 +25,7 @@ export function HomeLeadMedia({ story }: { story: HomeStory }) {
   return <figure className={s.leadFigure}>
     {story.url ? <a className={s.leadImageLink} href={story.url} target="_blank" rel="noopener noreferrer" aria-label={`Read: ${story.title}`}>{picture}</a> : picture}
     <figcaption>
-      <span>{story.topic}</span>
-      {story.url ? <a href={story.url} target="_blank" rel="noopener noreferrer">{story.title}</a> : <strong>{story.title}</strong>}
+      <strong>{story.topic}</strong>
       <small>{story.publisher ?? 'Original reporting'}</small>
     </figcaption>
   </figure>;

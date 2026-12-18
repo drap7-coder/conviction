@@ -39,13 +39,9 @@ describe('quote page refresh', () => {
     expect(theme).toContain('-webkit-text-fill-color: var(--search-input-text)');
   });
 
-  it('keeps Home section two focused on decisions instead of repeating prices', () => {
-    const meaning = source('src/components/home/GreenlightMeter.tsx');
-
-    expect(meaning).toContain('Borrow carefully; make idle cash work.');
-    expect(meaning).toContain('Check whether growth stocks dominate your mix.');
-    expect(meaning).not.toContain('QQQ ${signed(qqq)} versus SPY');
-    expect(meaning).not.toContain('The oil proxy moved');
-    expect(meaning).not.toContain('The 10-year yield is');
+  it('links directly to personal views from the market explorer', () => {
+    const scout = source('src/components/home/MarketScout.tsx');
+    expect(scout).toContain('href="/portfolio"');
+    expect(scout).toContain('href="/portfolio?view=watchlist"');
   });
 });

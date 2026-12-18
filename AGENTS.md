@@ -10,6 +10,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Cursor Cloud specific instructions
 
+### Home (December 18, 2026 — supersedes earlier Home notes)
+
+One market lead, one interactive MarketScout and sourced headlines. No shell snapshot on Home. Keep personalized analysis in Portfolio.
+
 ### Producer Edition Home (November 26, 2026 — supersedes earlier Home presentation)
 
 Home is a server-rendered producer briefing: Cold Open, Greenlight Meter, Friction, Power Shifts, Scenes to Watch. Reuse five Yahoo quotes and existing narrative news fetchers. Regular-session spreads require fresh, aligned quote timestamps; stale values remain labeled but cannot drive conclusions. Producer implications are conditional diligence prompts, never inferred loan terms, insurance prices or audience demand. Keep header/navigation and Pulse intact. Scoped CSS is used because Tailwind is not installed and no dependencies were authorized.

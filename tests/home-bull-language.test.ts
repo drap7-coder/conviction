@@ -5,17 +5,18 @@ import { describe, expect, it } from 'vitest';
 const source = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
 
 describe('IQBulls design language', () => {
-  it('uses the bull as a plainspoken editorial guide', () => {
-    expect(source('src/components/home/ColdOpen.tsx')).toContain('Bull stance');
-    expect(source('src/components/home/GreenlightMeter.tsx')).toContain("Bull&apos;s Take");
+  it('has a single market explorer and one lead summary', () => {
+    const lead = source('src/components/home/ColdOpen.tsx');
+    expect(lead.match(/<MarketScout/g)).toHaveLength(1);
+    expect(lead.match(/brief.summary/g)).toHaveLength(1);
+    expect(lead).not.toContain('Bull stance');
   });
 
-  it('adds directional and voxel accents without replacing the editorial hierarchy', () => {
+  it('adds directional accents without replacing the editorial hierarchy', () => {
     const scout = source('src/components/home/MarketScout.tsx');
     const styles = source('src/components/home/Producer.module.css');
 
     expect(scout).toContain("aria-pressed");
-    expect(styles).toContain('.pixelBull');
     expect(styles).toContain('.kicker::before');
   });
 });

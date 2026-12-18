@@ -16,7 +16,7 @@ export function HomeHeadlines({ brief }: { brief: Brief }) {
           <h3>{story.title}</h3><span className="sr-only"> (opens in a new tab)</span>
         </a> : <h3 className={s.storyLink}>{story.title}</h3>}
         <details><summary>Why it matters</summary><p className={s.storyContext}>{story.context}</p></details>
-        <p className={s.storyTrigger}><strong>Watch next:</strong> {story.trigger}</p>
+        <p className={s.storyTrigger}>{story.trigger}</p>
         <p className={s.storyMeta}>{story.publisher?.trim() || 'Market source'} · {stamp(story.date)}</p>
       </article>)}
     </div> : <p className={s.newsEmpty}>Recent sourced headlines are temporarily unavailable. Open News to browse the latest reporting.</p>}

@@ -7,7 +7,6 @@ import { MarketTape } from "@/components/MarketTape";
 import { GroupOnboardingPrompt } from "@/components/GroupPanels";
 import { ProductAnalytics } from "@/components/ProductAnalytics";
 import { AskIQBulls } from "@/components/AskIQBulls";
-import { HomeSessionStrip } from "@/components/HomeSessionStrip";
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -17,7 +16,6 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     <>
       <div className="app-shell">
         <AppHeader />
-        <HomeSessionStrip />
         <MarketTape />
         <AskIQBulls />
         {children}
