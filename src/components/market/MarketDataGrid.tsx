@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import type { PulseGlobalMarket } from "@/app/api/market/pulse/route";
 import {
@@ -10,8 +11,6 @@ import {
 } from "@/lib/display/format";
 import {
   buildSparklineGeometry,
-  sparklineStroke,
-  sparklineToneFromChange,
   sparklineValuesFromQuote,
 } from "@/lib/display/sparkline";
 import { companyDetailHref } from "@/lib/market/company-detail-href";
@@ -19,9 +18,9 @@ import { sessionQuoteTone } from "@/components/market/SessionQuoteStack";
 
 export type MarketGridSessionPill = "PM" | "AH" | null;
 
-const SPARK_W = 160;
-const SPARK_H = 54;
-const SPARK_PAD = 3;
+const SPARK_W = 260;
+const SPARK_H = 90;
+const SPARK_PAD = 5;
 
 export function marketGridSessionPill(
   sessionLabel: string | null | undefined,
@@ -64,29 +63,20 @@ function rowLabel(market: PulseGlobalMarket, showSession: boolean): string {
 
 function MarketGridSpark({
   history,
-  changePercent,
-  price,
-  previousClose,
 }: {
   history: PulseGlobalMarket["history"];
-  changePercent: number | null;
-  price: number | null;
-  previousClose: number | null;
 }) {
   const values = sparklineValuesFromQuote({
     sparkline: history,
-    price,
-    previousClose,
-    limit: 28,
+    limit: 15,
   });
   const geometry = values.length >= 2 ? buildSparklineGeometry(values, SPARK_W, SPARK_H, SPARK_PAD) : null;
-  const tone = sparklineToneFromChange(changePercent);
   if (!geometry) {
-    return <span className="market-data-grid-spark is-empty" aria-hidden="true" />;
+    return <span className="pulse-no-history">History unavailable</span>;
   }
   return (
     <svg
-      className={`market-data-grid-spark is-${tone}`}
+      className="market-data-grid-spark"
       viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}
       width={SPARK_W}
       height={SPARK_H}
@@ -95,19 +85,14 @@ function MarketGridSpark({
       focusable="false"
     >
       <path
-        d={`M${SPARK_PAD} ${SPARK_H / 2} H${SPARK_W - SPARK_PAD}`}
-        className="market-data-grid-spark-guide"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
         d={`${geometry.path} L${SPARK_W - SPARK_PAD} ${SPARK_H - SPARK_PAD} L${SPARK_PAD} ${SPARK_H - SPARK_PAD} Z`}
         className="market-data-grid-spark-fill"
-        fill={sparklineStroke(tone)}
+        fill="currentColor"
       />
       <path
         d={geometry.path}
         fill="none"
-        stroke={sparklineStroke(tone)}
+        stroke="currentColor"
         strokeWidth="2.25"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -117,7 +102,7 @@ function MarketGridSpark({
         cx={geometry.lastX}
         cy={geometry.lastY}
         r="3"
-        fill={sparklineStroke(tone)}
+        fill="currentColor"
         className="market-data-grid-spark-point"
       />
     </svg>
@@ -137,90 +122,95 @@ export function MarketDataGrid({
   showSessionMoves?: boolean;
   caption?: string;
 }) {
+  const [details, setDetails] = useState(false);
   if (rows.length === 0) return null;
 
   return (
-    <div className="market-data-grid surface-well is-tactical" role="table" aria-label={caption ?? "Market data"}>
-      <div className="market-data-grid-row is-head" role="row">
-        <span role="columnheader">Name</span>
-        <span role="columnheader" className="market-data-grid-spark-head">
-          Trend
-        </span>
-        <span role="columnheader">Last</span>
-        <span role="columnheader">Net</span>
-        <span role="columnheader">%</span>
-        <span role="columnheader">Sess</span>
-        <span role="columnheader">Prev</span>
+    <div className="pulse-chart-group" data-details={details}>
+      <button type="button" className="pulse-price-toggle" aria-pressed={details}
+        aria-label={`${caption ?? "Market"} price details`} onClick={() => setDetails(!details)}>
+        {details ? "Hide price details −" : "Show price details +"}
+      </button>
+      <div className="market-data-grid surface-well is-tactical" role="table" aria-label={caption ?? "Market data"}>
+        <div className="market-data-grid-row is-head" role="row">
+          <span role="columnheader">Name</span>
+          <span role="columnheader" className="market-data-grid-spark-head">
+            Trend
+          </span>
+          <span role="columnheader">Last</span>
+          <span role="columnheader">Net</span>
+          <span role="columnheader">%</span>
+          <span role="columnheader">Sess</span>
+          <span role="columnheader">Prev</span>
+        </div>
+        {rows.map((market) => {
+          const href = companyDetailHref(market.ticker);
+          const pill = showSessionMoves ? marketGridSessionPill(market.sessionLabel) : null;
+          const noExtendedTrades = Boolean(pill) && (market.extendedNoTrades || !isFiniteNumber(market.extendedPrice));
+          const promote = Boolean(pill) && !noExtendedTrades && isFiniteNumber(market.extendedPrice);
+          const last = noExtendedTrades ? null : promote ? market.extendedPrice ?? null : market.price;
+          const net = noExtendedTrades ? null : promote ? market.extendedChange ?? null : market.regularChange ?? null;
+          const pct = noExtendedTrades ? null : promote
+            ? market.extendedChangePercent ?? null
+            : market.regularChangePercent ?? market.changePercent;
+          const rowTone = toneClass(pct);
+          const prev = marketGridPreviousClose(market);
+          const label = rowLabel(market, showSessionMoves);
+          const cells = (
+            <>
+              <span role="cell" className="market-data-grid-name">
+                <strong>{market.name}</strong>
+                <small className="tnum">{market.ticker}</small>
+              </span>
+              <span role="cell" className="market-data-grid-spark-cell">
+                <MarketGridSpark
+                  history={market.history}
+                />
+              </span>
+              <span role="cell" className="market-data-grid-num tnum">
+                {fmtDollarPrice(last)}
+              </span>
+              <span role="cell" className={`market-data-grid-num tnum ${toneClass(net)}`}>
+                {fmtSignedDollar(net)}
+              </span>
+              <span role="cell" className={`market-data-grid-num tnum ${rowTone}`}>
+                {isFiniteNumber(pct) && <strong>{rowTone === "is-up" ? "↑ Up" : rowTone === "is-down" ? "↓ Down" : "Flat"}</strong>}
+                {fmtPercent(pct, 2)}
+              </span>
+              <span role="cell" className="market-data-grid-sess">
+                {pill ? (
+                  <span
+                    className={`market-data-grid-pill${market.extendedNoTrades ? " is-quiet" : ""}`}
+                    aria-label={pill === "PM" ? "Pre-Market" : "After Hours"}
+                  >
+                    {pill === "PM" ? "Pre-market" : "After hours"}{market.extendedNoTrades ? " · No trades" : ""}
+                  </span>
+                ) : (
+                  <span className="market-data-grid-pill is-idle">—</span>
+                )}
+              </span>
+              <span role="cell" className="market-data-grid-num tnum is-prev">
+                {fmtDollarPrice(prev)}
+              </span>
+            </>
+          );
+          return href ? (
+            <Link
+              key={market.ticker}
+              href={href}
+              className={`market-data-grid-row ${rowTone}`}
+              role="row"
+              aria-label={label}
+            >
+              {cells}
+            </Link>
+          ) : (
+            <div key={market.ticker} className={`market-data-grid-row ${rowTone}`} role="row" aria-label={label}>
+              {cells}
+            </div>
+          );
+        })}
       </div>
-      {rows.map((market) => {
-        const href = companyDetailHref(market.ticker);
-        const pill = showSessionMoves ? marketGridSessionPill(market.sessionLabel) : null;
-        const noExtendedTrades = Boolean(pill) && Boolean(market.extendedNoTrades);
-        const promote = Boolean(pill) && !noExtendedTrades && isFiniteNumber(market.extendedPrice);
-        const last = noExtendedTrades ? null : promote ? market.extendedPrice ?? null : market.price;
-        const net = noExtendedTrades ? null : promote ? market.extendedChange ?? null : market.regularChange ?? null;
-        const pct = noExtendedTrades ? null : promote
-          ? market.extendedChangePercent ?? null
-          : market.regularChangePercent ?? market.changePercent;
-        const rowTone = toneClass(pct);
-        const prev = marketGridPreviousClose(market);
-        const label = rowLabel(market, showSessionMoves);
-        const cells = (
-          <>
-            <span role="cell" className="market-data-grid-name">
-              <strong>{market.name}</strong>
-              <small className="tnum">{market.ticker}</small>
-            </span>
-            <span role="cell" className="market-data-grid-spark-cell">
-              <MarketGridSpark
-                history={market.history}
-                changePercent={pct}
-                price={last}
-                previousClose={prev}
-              />
-            </span>
-            <span role="cell" className="market-data-grid-num tnum">
-              {fmtDollarPrice(last)}
-            </span>
-            <span role="cell" className={`market-data-grid-num tnum ${toneClass(net)}`}>
-              {fmtSignedDollar(net)}
-            </span>
-            <span role="cell" className={`market-data-grid-num tnum ${toneClass(pct)}`}>
-              {fmtPercent(pct, 2)}
-            </span>
-            <span role="cell" className="market-data-grid-sess">
-              {pill ? (
-                <span
-                  className={`market-data-grid-pill${market.extendedNoTrades ? " is-quiet" : ""}`}
-                  aria-label={pill === "PM" ? "Pre-Market" : "After Hours"}
-                >
-                  {market.extendedNoTrades ? `No ${pill}` : pill}
-                </span>
-              ) : (
-                <span className="market-data-grid-pill is-idle">—</span>
-              )}
-            </span>
-            <span role="cell" className="market-data-grid-num tnum is-prev">
-              {fmtDollarPrice(prev)}
-            </span>
-          </>
-        );
-        return href ? (
-          <Link
-            key={market.ticker}
-            href={href}
-            className={`market-data-grid-row ${rowTone}`}
-            role="row"
-            aria-label={label}
-          >
-            {cells}
-          </Link>
-        ) : (
-          <div key={market.ticker} className={`market-data-grid-row ${rowTone}`} role="row" aria-label={label}>
-            {cells}
-          </div>
-        );
-      })}
     </div>
   );
 }

@@ -44,3 +44,57 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pul
 }
 .pulse-page .pulse-ops-rail .surface-slicer-pill { min-height: 44px; }
 .pulse-page .pulse-ops-snapshot { margin-bottom: 18px; }
+
+.pulse-chart-group { min-width: 0; }
+.pulse-price-toggle {
+  display: block;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  color: #9acfff;
+  font: 600 .84rem var(--font-plex-sans), sans-serif;
+  cursor: pointer;
+}
+.pulse-price-toggle:hover { text-decoration: underline; }
+.pulse-no-history { display: grid; place-items: center; height: 90px; font-size: .85rem; color: #b8c9d6; }
+html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-chart-group {
+  & .market-data-grid-spark { height: 90px; }
+  & .market-data-grid-row:not(.is-head) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name session" "spark spark" "percent last" "net net" "previous previous";
+    gap: 8px;
+  }
+  & .market-data-grid-row > :nth-child(5) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: .84rem;
+  }
+  & .market-data-grid-row > :nth-child(5) strong { font: 600 1rem var(--font-plex-sans), sans-serif; }
+  & .market-data-grid-row > :nth-child(3) { font-size: .95rem; justify-content: flex-end; }
+  & .market-data-grid-row > :nth-child(3)::before, & .market-data-grid-pill.is-idle { display: none; }
+  & .market-data-grid-row > :nth-child(4) { justify-content: space-between; }
+  &[data-details="false"] .market-data-grid-row:not(.is-head) {
+    grid-template-areas: "name session" "spark spark" "percent last";
+    & > :is(:nth-child(4), :nth-child(7)) { display: none; }
+  }
+}
+html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-chart-group {
+  & .market-data-grid-name small { color: #b8c9d6 !important; }
+  & .market-data-grid-spark { color: #73c7ff; }
+  & .market-data-grid-row.is-up > :nth-child(5) { color: #77e4b8 !important; }
+  & .market-data-grid-row.is-down > :nth-child(5) { color: #ff948b !important; }
+  & .market-data-grid-pill:not(.is-idle) {
+    background: transparent;
+    color: #c5d3df;
+    border: none;
+    font: 500 .76rem var(--font-plex-sans), sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: normal;
+    max-width: 96px;
+  }
+}
