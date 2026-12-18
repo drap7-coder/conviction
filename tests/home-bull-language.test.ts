@@ -11,10 +11,10 @@ describe('IQBulls design language', () => {
   });
 
   it('adds directional and voxel accents without replacing the editorial hierarchy', () => {
-    const coldOpen = source('src/components/home/ColdOpen.tsx');
+    const scout = source('src/components/home/MarketScout.tsx');
     const styles = source('src/components/home/Producer.module.css');
 
-    expect(coldOpen).toContain("item.move > 0 ? '▲'");
+    expect(scout).toContain("aria-pressed");
     expect(styles).toContain('.pixelBull');
     expect(styles).toContain('.kicker::before');
   });
