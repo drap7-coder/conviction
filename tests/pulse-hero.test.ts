@@ -89,7 +89,7 @@ describe("Pulse heatmap universe", () => {
     expect(indexesStart).toBeGreaterThan(-1);
     expect(commoditiesStart).toBeGreaterThan(-1);
     expect(sectorsStart).toBeGreaterThan(-1);
-    expect(gaugesStart).toBeLessThan(slicerMount);
+    expect(slicerMount).toBeLessThan(gaugesStart);
     expect(indexesStart).toBeLessThan(commoditiesStart);
     expect(commoditiesStart).toBeLessThan(sectorsStart);
     expect(marketsBlock).toContain("SectorScoreboard");

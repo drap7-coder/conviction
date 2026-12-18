@@ -42,10 +42,10 @@ export function MarketScoreboard({
           : title === "International" ? "international"
             : "neutral";
   const boardDescription = boardTone === "indexes" ? "The broad U.S. market"
-    : boardTone === "commodities" ? "Inflation, demand and defense"
-      : boardTone === "sectors" ? "Where money is rotating"
-        : boardTone === "crypto" ? "Always-on risk appetite"
-          : boardTone === "international" ? "The world beyond U.S. stocks"
+    : boardTone === "commodities" ? "Funds tracking raw materials"
+      : boardTone === "sectors" ? "Compare industries across the U.S. market"
+        : boardTone === "crypto" ? "Digital assets trade around the clock"
+          : boardTone === "international" ? "Compare country funds"
             : null;
 
   const boardClass = [
