@@ -34,3 +34,13 @@ html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-wo
 @media (min-width: 601px) {
   html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .market-data-grid:has(> .market-data-grid-row:nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Keep only the view controls pinned while the boards scroll. */
+html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-ops-rail {
+  grid-template-columns: minmax(0, 1fr);
+  top: var(--sticky-header-offset);
+  margin-bottom: 16px;
+  background: var(--bg-paper, #17191c) !important;
+}
+.pulse-page .pulse-ops-rail .surface-slicer-pill { min-height: 44px; }
+.pulse-page .pulse-ops-snapshot { margin-bottom: 18px; }

@@ -66,6 +66,7 @@ function PulseMarketBoardInner() {
     setView(parsePulseView(searchParams.get("view")));
   }, [searchParams]);
 
+  const isMovers = view === "movers";
   const moversTracked = useRef(false);
   useEffect(() => {
     if (view === "movers" && !moversTracked.current) {
@@ -77,6 +78,7 @@ function PulseMarketBoardInner() {
   }, [view]);
 
   useEffect(() => {
+    if (isMovers) return;
     let cancelled = false;
     let controller: AbortController | null = null;
     async function load() {
@@ -116,7 +118,7 @@ function PulseMarketBoardInner() {
       document.removeEventListener("visibilitychange", refreshWhenVisible);
       window.removeEventListener("focus", refreshWhenVisible);
     };
-  }, []);
+  }, [isMovers]);
 
   function selectView(next: PulseView) {
     setView(next);
@@ -142,41 +144,7 @@ function PulseMarketBoardInner() {
       data-view={view}
       aria-label="Pulse market workspace"
     >
-      <header className="pulse-home-section-head pulse-workspace-head">
-        <div>
-          <p className="pulse-home-eyebrow">01 / Current market prices</p>
-          <h2>Market overview</h2>
-          <p className="pulse-workspace-dek">
-            Start broad. Choose another tab when you want to see the day&apos;s
-            biggest moves or a different market.
-          </p>
-        </div>
-      </header>
       <div className="pulse-ops-rail">
-        {data ? (
-          <div className="pulse-ops-snapshot" aria-label="Market operating context">
-            <div className="pulse-ops-session">
-
-              <div>
-                <small>Session</small>
-                <strong>{data.sessionLabel ?? "Regular market"}</strong>
-                {data.fetchedAt ? (
-                  <time className="pulse-ops-updated" dateTime={data.fetchedAt}>
-                    Updated {new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-                  </time>
-                ) : null}
-              </div>
-            </div>
-            {macroCards.map((card) => (
-              <div className={`pulse-ops-stat pulse-ops-stat--${card.id}`} key={card.id}>
-                <small>{card.id === "yield" ? "Borrowing costs · 10Y" : card.id === "vix" ? "Expected volatility · VIX" : card.label}</small>
-                <strong className="tnum">{card.value}</strong>
-                <em>{card.status}</em>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
         <SurfaceSlicer
           label="Pulse market view"
           options={PULSE_VIEWS}
@@ -185,8 +153,30 @@ function PulseMarketBoardInner() {
           className="pulse-view-slicer"
         />
       </div>
+      {data && view === "markets" ? (
+        <div className="pulse-ops-snapshot" aria-label="Market operating context">
+          <div className="pulse-ops-session">
+            <div>
+              <small>Session</small>
+              <strong>{data.sessionLabel ?? "Session unavailable"}</strong>
+              {data.fetchedAt ? (
+                <time className="pulse-ops-updated" dateTime={data.fetchedAt}>
+                  Fetched {new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                </time>
+              ) : null}
+            </div>
+          </div>
+          {macroCards.map((card) => (
+            <div className={`pulse-ops-stat pulse-ops-stat--${card.id}`} key={card.id}>
+              <small>{card.id === "yield" ? "Borrowing costs · 10Y" : card.id === "vix" ? "Expected volatility · VIX" : card.label}</small>
+              <strong className="tnum">{card.value}</strong>
+              <em>{card.status}</em>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
-      {status === "loading" ? (
+      {!isMovers && status === "loading" ? (
         <PageLoadingMotion
           label="Loading pulse"
           compact
@@ -195,7 +185,7 @@ function PulseMarketBoardInner() {
           speed="slow"
         />
       ) : null}
-      {status === "error" || (status === "success" && !data) ? (
+      {!isMovers && (status === "error" || (status === "success" && !data)) ? (
         <div className="market-empty" role="status">
           {data ? "A fresh update is unavailable. Showing the last successful snapshot." : "Market data is temporarily unavailable."}
         </div>
@@ -215,7 +205,7 @@ function PulseMarketBoardInner() {
         </>
       ) : null}
 
-      {view === "movers" && status !== "loading" ? (
+      {view === "movers" ? (
         <section
           id="market-moves"
           className="pulse-market-moves"
@@ -231,15 +221,6 @@ function PulseMarketBoardInner() {
         <InternationalScoreboard markets={internationalMarkets} />
       ) : null}
 
-      <details className="pulse-reading-guide">
-        <summary>How to read Pulse</summary>
-        <div>
-          <p><strong>Start with the name.</strong> Each card shows a company, fund or asset. The line chart gives you a quick view of its available price history.</p>
-          <p><strong>Changes describe a session.</strong> A plus means higher; a minus means lower. Pre-market and after-hours changes compare with the regular close; regular-session changes compare with the previous close.</p>
-          <p><strong>Two useful benchmarks.</strong> VIX reflects expected stock-market volatility, not a prediction of direction. The 10-year Treasury yield is a benchmark for borrowing costs, not an investment return.</p>
-          <p><strong>Keep the timing in mind.</strong> Quotes may be delayed. Markets follows U.S. sessions; crypto trades around the clock, while country funds follow their own listing hours. ETF prices are not index levels or spot commodity prices.</p>
-        </div>
-      </details>
     </section>
   );
 }
