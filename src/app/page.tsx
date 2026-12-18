@@ -20,5 +20,5 @@ export default async function HomePage() {
     return [{ ...headline, id: theme.id, topic: copy.label, context: copy.why, trigger: copy.trigger }];
   }).slice(0, 3);
   const brief = buildBrief(quotes.status === 'fulfilled' ? quotes.value : [], stories, now);
-  return <main className={`${s.page} home-producer-page`}><ColdOpen brief={brief} /><GreenlightMeter brief={brief} /><HomeHeadlines brief={brief} /><footer className={s.footer}>Market data may be delayed. ETF moves are used as simple market proxies, not investment recommendations. Read the linked reporting and consider your own goals, time horizon and risk tolerance. <a href="/pulse">Review the underlying market data</a></footer></main>;
+  return <main className={`${s.page} home-producer-page`}><ColdOpen brief={brief} history={Object.fromEntries(quotes.status === "fulfilled" ? quotes.value.map(q => [q.ticker, q.sparkline]) : [])} /><HomeHeadlines brief={brief} /><GreenlightMeter brief={brief} /><footer className={s.footer}>Market data may be delayed. ETF moves are used as simple market proxies, not investment recommendations. Read the linked reporting and consider your own goals, time horizon and risk tolerance. <a href="/pulse">Review the underlying market data</a></footer></main>;
 }
