@@ -612,7 +612,7 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page:not(.home-page) .market-
 
 @media (max-width: 767px) {
   html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar {
-    background: rgb(255 255 255 / 96%);
+    background: rgb(23 25 28 / 98%) !important;
     border-top-color: color-mix(in srgb, var(--luxury-metal) 22%, var(--border));
     box-shadow: 0 -16px 36px rgb(24 39 62 / 12%);
     backdrop-filter: blur(22px);
@@ -1968,10 +1968,28 @@ html[data-theme="dark"] .pulse-page .pulse-market-moves .pulse-movers-row .sessi
 html[data-theme="dark"] .pulse-page .pulse-market-moves .pulse-movers-row .session-quote-change.is-down,
 html[data-theme="dark"] .pulse-page .pulse-market-moves .pulse-movers-row .session-quote-change.is-down > span { color:#ff948b !important; }
 html[data-theme="dark"] .pulse-page .pulse-market-moves .pulse-movers-row .session-quote-change > span:nth-child(2) { font-size:1.1rem; font-weight:700; }
-.home-producer-page .personal-brief { margin:24px 0; }
+.home-producer-page .personal-brief {
+  --card:#191d21;
+  --quiet:#bdc8d5;
+  --divider:#3c4652;
+  --ink:#f5f5f2;
+  --muted:#bdc8d5;
+  background:#191d21 !important;
+  color:#f5f5f2;
+  margin:24px 0;
+  overflow-wrap:anywhere;
+}
+.home-producer-page .personal-brief a { color:#96d7ff; }
+.home-producer-page .personal-brief :is(.personal-brief-meta,.personal-brief-trust) { flex-wrap:wrap; color:#bdc8d5; }
+.home-producer-page .personal-brief-stories article { background:#191d21 !important; }
+.home-producer-page .personal-brief-stories h3 { font-size:1.15rem; }
+
 .home-producer-page .personal-brief summary { cursor:pointer; padding:10px 0; }
 @media(max-width:640px) {
   .home-producer-page .personal-brief { padding:16px; }
   .home-producer-page .personal-brief-header, .home-producer-page .personal-brief-header-tools { flex-wrap:wrap; }
 }
 html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-ops-rail .pulse-view-slicer { background:#17191c !important; }
+html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item { color:#bdc8d5 !important; }
+html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item.active { color:#77e4b8 !important; }
+html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item .bottom-tab-icon { color:inherit !important; }
