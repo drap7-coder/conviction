@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { DesktopNav } from "@/components/BottomTabBar";
 import AnimatedTitle from "@/components/AnimatedTitle";
@@ -25,7 +26,7 @@ export function AppHeader() {
     <header className="app-header">
       <div className="header-brand-row">
         <Link className="app-brand" href="/" aria-label="IQBulls home">
-          <img alt="" aria-hidden="true" className="app-logo" src="/iqbulls-bull.png" />
+          <Image width={58} height={52} loading="eager" alt="" aria-hidden="true" className="app-logo" src="/iqbulls-bull.png" />
           <AnimatedTitle />
         </Link>
         {showDesktopNav ? <DesktopNav /> : null}

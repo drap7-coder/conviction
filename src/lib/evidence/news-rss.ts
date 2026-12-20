@@ -1,15 +1,12 @@
 // ── Lightweight RSS news fetcher ──
 // Fetches Yahoo Finance RSS by ticker to provide real recent headlines.
-// Falls back to Google News RSS when Yahoo returns off-topic / empty feeds.
 // No API key required. Degrades to empty on fetch/parse errors.
 
 import type { EvidenceEvent } from "./types";
-import { getMarketInstrumentAlias } from "./market-instrument-aliases";
 
 const YAHOO_RSS_BASE = "https://finance.yahoo.com/rss/headline";
 /** Alternate Yahoo feed — stays up when finance.yahoo.com/rss returns 429. */
 const YAHOO_RSS_FALLBACK = "https://feeds.finance.yahoo.com/rss/2.0/headline";
-const GOOGLE_NEWS_RSS = "https://news.google.com/rss/search";
 
 interface RssItem {
   title: string;
@@ -175,15 +172,24 @@ function cleanPublisherSuffix(title: string, publisher: string): string {
   return clean.replace(new RegExp(`\\s[-–—]\\s${escaped}$`, "i"), "").trim();
 }
 
-async function fetchRssXml(url: string): Promise<string | null> {
+// Coalesce concurrent readers without retaining user data or failed promises.
+// The Next data cache shares successful public responses across routes.
+const pendingFeeds = new Map<string, Promise<string | null>>();
+
+function fetchRssXml(url: string) {
+  const pending = pendingFeeds.get(url);
+  if (pending) return pending;
+  const task = loadFeed(url).finally(() => pendingFeeds.delete(url));
+  pendingFeeds.set(url, task);
+  return task;
+}
+
+async function loadFeed(url: string): Promise<string | null> {
   try {
     const response = await fetch(url, {
-      headers: {
-        "User-Agent": "Conviction/1.0 (research tool; nathandrapkin@gmail.com)",
-      },
-      // Avoid caching Yahoo 429s that pin the feed on Google News wrappers.
-      cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
+      headers: { "User-Agent": "IQBulls/1.0 (https://iqbulls.com/about)" },
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3500),
     });
     if (!response.ok) return null;
     return await response.text();
@@ -238,37 +244,9 @@ function itemsToEvents(
   return events;
 }
 
-function googleNewsQuery(
-  ticker: string,
-  companyName?: string | null,
-  options?: { recentDays?: number },
-): string {
-  const alias = getMarketInstrumentAlias(ticker);
-  const base = alias
-    ? alias.searchQuery
-    : (() => {
-      const name = companyName?.trim();
-      if (name && name.toUpperCase() !== ticker.toUpperCase()) {
-        return `"${ticker}" OR "${name}"`;
-      }
-      return `"${ticker}" stock`;
-    })();
-  const recentDays = options?.recentDays;
-  if (recentDays && recentDays > 0) {
-    return `${base} when:${recentDays}d`;
-  }
-  return base;
-}
-
-/**
- * Fetch recent RSS headlines for a ticker.
- * Tries Yahoo Finance first (primary + 429-resistant fallback), then Google News
- * when Yahoo is empty/off-topic upstream.
- */
 export async function fetchRssNews(
   ticker: string,
   limit = 5,
-  companyName?: string | null,
 ): Promise<EvidenceEvent[]> {
   const upper = ticker.toUpperCase();
   const yahooUrls = [
@@ -284,31 +262,5 @@ export async function fetchRssNews(
     }
   }
 
-  const query = googleNewsQuery(upper, companyName);
-  const googleUrl =
-    `${GOOGLE_NEWS_RSS}?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
-  const googleXml = await fetchRssXml(googleUrl);
-  if (!googleXml) return [];
-  const googleItems = parseRssXml(googleXml);
-  return itemsToEvents(googleItems, upper, limit, "Google News RSS");
-}
-
-/**
- * Fetch Google News RSS for a ticker/company (used when Yahoo headlines
- * exist but none are company-relevant).
- * Pass `recentDays` to bias Google toward the last N days (`when:Nd`).
- */
-export async function fetchGoogleNewsRss(
-  ticker: string,
-  limit = 5,
-  companyName?: string | null,
-  options?: { recentDays?: number },
-): Promise<EvidenceEvent[]> {
-  const upper = ticker.toUpperCase();
-  const query = googleNewsQuery(upper, companyName, options);
-  const googleUrl =
-    `${GOOGLE_NEWS_RSS}?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
-  const googleXml = await fetchRssXml(googleUrl);
-  if (!googleXml) return [];
-  return itemsToEvents(parseRssXml(googleXml), upper, limit, "Google News RSS");
+  return [];
 }

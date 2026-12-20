@@ -9,14 +9,12 @@ describe("watch → research → ownership loop", () => {
   it("turns Watchlist into a clear research queue without replacing the movers board", () => {
     const watchlist = read("src/components/Watchlist.tsx");
 
-    expect(read("src/components/market/HomeOverview.tsx")).toContain("<HomeMarketDashboard");
-    expect(read("src/components/market/HomeOverview.tsx")).not.toContain("PersonalDailyBrief");
+    expect(read("src/components/home/Daily.tsx")).toContain("<PersonalDailyBrief");
     const brief = read("src/components/PersonalDailyBrief.tsx");
     expect(brief).toContain("Your daily brief");
     expect(brief).toContain("Read source");
     expect(brief).toContain('<h3><a className="report-title" href={event.sourceUrl}');
     expect(brief).toContain("Why it matters");
-    expect(read("src/components/market/HomeOverview.tsx")).not.toContain("<PersonalDailyBrief");
     expect(read("src/components/market/PulseDashboard.tsx")).not.toContain("PersonalDailyBrief");
     expect(watchlist).toContain("Private sync on");
     expect(watchlist).toContain("MarketMoversBoard");

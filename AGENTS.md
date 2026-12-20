@@ -8,15 +8,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Cursor Cloud specific instructions
+## Current IQBulls workspace
+
+Start from the latest origin/main of drap7-coder/conviction. Check worktree status and preserve outstanding edits before changing branches. A local branch name alone does not establish freshness. Use Node 22 and npm ci. Ship via a pull request with verify passing. Report the merged SHA and the production deployment separately.
+
+Navigation follows src/lib/nav-config.ts. Home, News, Markets (/pulse), Portfolio and Retirement are primary. Crowd stays in Menu. Standalone embeds omit the site frame. Older Home designs are historical and available in Git at fb0d9d1.
 
 ### Home (December 18, 2026 — supersedes earlier Home notes)
 
 Home opens with the attributed WorldDesk followed by a Wall Street lead, one interactive MarketScout and sourced headlines. News carries the expanded desk plus MarketReports. Markets keeps the /pulse URL. No shell snapshot on Home. Home includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
-
-### Producer Edition Home (November 26, 2026 — supersedes earlier Home presentation)
-
-Home is a server-rendered producer briefing: Cold Open, Greenlight Meter, Friction, Power Shifts, Scenes to Watch. Reuse five Yahoo quotes and existing narrative news fetchers. Regular-session spreads require fresh, aligned quote timestamps; stale values remain labeled but cannot drive conclusions. Producer implications are conditional diligence prompts, never inferred loan terms, insurance prices or audience demand. Keep header/navigation and Pulse intact. Scoped CSS is used because Tailwind is not installed and no dependencies were authorized.
 
 ### Retirement destination (November 9, 2026)
 
@@ -30,10 +30,6 @@ Retirement includes an accessible age explorer and a first-year target ratio, ne
 
 Portfolio → Retirement (`?view=retirement`) owns a client-only illustrative planning model. All amounts are today's purchasing power, including inflation-linked savings, spending and outside income. Convert effective nominal returns to monthly real returns. Personal holdings import is optional and requires all prices; never import sample books or overwrite manual savings automatically. The initial-withdrawal target and horizon spending projection are separate, neither a guarantee. Social Security starts at its specified age, pensions/net rent at retirement. Inputs are not persisted or sent to services; do not include them in analytics. Tests cover zero/negative returns, inflation, income timing, depletion and validation.
 
-### Welcoming daily briefing (November 2, 2026)
-
-Home leads with a 60-second plain-language briefing, retains sourced charts and exact session labels, and offers an accessible range control to explore actual SPY history points. A short optional learning reveal explains index breadth; it is educational, never a trading prompt or fabricated daily news. Preserve honest missing data and the distinction between chart history and current quotes. Pulse remains the deeper workspace.
-
 ### Restrained site palette (November 2, 2026 — supersedes prior appearance notes)
 
 All main-site pages use matte charcoal, warm off-white, readable gray and one blue interaction/chart accent. `restrained-theme.css` is the final shared presentation layer. Home inherits these tokens; no decorative grid, neon wash or perpetual light sweep. Preserve actual logos, financial gain/loss/warning colors, chart categories, and community identity colors. Main-site accent personalization is retired; saved theme/accent preferences are discarded before hydration. Embed appearance URLs remain independent. Preserve all Home/Pulse hierarchy and data behavior.
@@ -41,20 +37,6 @@ All main-site pages use matte charcoal, warm off-white, readable gray and one bl
 ### Pulse approachable presentation (November 1, 2026)
 
 Pulse keeps all four views and detailed quotes. `pulse/pulse-readable.css` scopes quieter numeric hierarchy, larger names and supporting labels, and a one-column phone layout to Pulse. The optional reading guide explains session changes, VIX and yield; do not turn Pulse into a second Home. Preserve exact values and gain/loss semantics.
-
-### Home readable signals (October 31, 2026)
-
-Home signal cards lead with neutral plain-language direction, not large percentages. Exact signed changes and sessions remain visible in secondary lines; Treasury yield is explicitly labeled as a rate, never a gain. Preserve the charts and Pulse numeric density.
-
-### Home publication structure (October 31, 2026)
-
-Home uses IQBulls Daily Briefing with a client-updated Eastern date and weekend edition label. The lead describes the available quote session, never an inferred news cause. A grouped Market at a glance preserves the lead SPY chart and three supporting signals. The editorial desk retains original source headlines and labels educational prompts as reading lenses. Preserve conditional oil context and newer Portfolio features.
-
-### Home consumer styling (October 29, 2026)
-
-Home retains the editorial hierarchy, with Pulse-inspired grid/bull overlay, a blue/navy palette and a finite arrival/light-sweep sequence. Reuse the existing bull asset. Motion must stop after arrival and respect reduced-motion; never animate quote values or suggest live connectivity. Gain/loss colors remain semantic.
-
-Home may show a compact USO oil context inside “What changed” only when the oil session move is at least 2% or diverges from SPY by at least 2.5 percentage points. Keep the three standing supporting signals unchanged. Label USO as an ETF proxy rather than spot crude, describe divergence without claiming causation, and link to Pulse for full commodity telemetry.
 
 ### Portfolio Risk X-Ray (October 29, 2026 — supersedes the older Live order)
 
@@ -64,33 +46,7 @@ Place Risk X-Ray after the Concentration ladder and before Book vs Benchmark. It
 
 Place Event HUD directly after Risk X-Ray. It combines published official macro schedules with a short cached Nasdaq earnings window filtered to the current holdings. Every event needs a source, explicit timing, and named exposed holdings when classified. Never guess an earnings date; partial provider coverage must remain visible. Keep the shared earnings request cached and bounded rather than fetching per holding.
 
-### Home editorial perspective (October 28, 2026 — current)
-
-Home now leads with one SPY chart and three supporting signals (QQQ, GLD, 10Y), followed by factual “What changed”, explanatory “Why it matters”, expandable source/timing notes and three sourced headlines. Use scoped `HomeEditorial.module.css`; do not restore the equal-weight six-tile grid, decorative live pips, or Home movers ranking. Keep Pulse, Portfolio and News intact. Snapshot fetch time is not trade time; charts and quotes can differ in session coverage. Product specification and responsive wireframes: `docs/product/home-editorial-redesign.md`. Earlier recovery notes identify the source baseline, not an instruction to undo this redesign.
-
-### Recovery provenance (October 27, 2026)
-
-The complete October 24 UI source is commit `d1c269650835b6fbcf01fb021021d678216c3023`, not the older remote `codex/unified-dark-green` snapshot at `281c836`. PR #433 recovered only that older snapshot. Current Home includes both `HomeMarketDashboard` and `HomeMarketDrivers` (large-cap activity plus sourced headlines), SPY as the explicitly labeled tradable S&P proxy, and intraday chart labels. Preserve the completed Pulse card-wall/movers styling and bull branding. Restoration is additive on current main; retain current CI and no-color-filter safeguards. Fetch current main before work and compare commit IDs, not branch names alone. Do not restore an old checkout or force-reset user work.
-
-### Site appearance (October 17, 2026)
-
-The main site is dark-only, with a shared green-tinted canvas in `dark-surface.css`. Root HTML sets `data-theme="dark"` before hydration; legacy `iqbulls-theme` preferences are discarded. Do not restore the header light/dark toggle. Keep gain/loss colors semantic, avoid color filters over charts or media, and preserve Manage accent personalization. Legacy embed theme URLs remain compatible independently of the main-site appearance.
-
-### Home market command (October 27, 2026 — supersedes October 16 brief-on-Home)
-
-Home owns `HomeMarketDashboard` — the live market situation overview (indexes / cross-asset tiles + macro context). Do **not** mount `HomePersonalBrief` / `PersonalDailyBrief` on Home; personal company intelligence stays on Portfolio → Watchlist. Do not mount `HomeMarketStrip` or a Pulse slicer on Home. Pulse retains the full Markets / Movers / Crypto / Intl workspace. Never replace this separation with two market homes. The October 16 Home-brief and October 14 macro-only paragraphs below are historical, not current instructions.
-
-### Personal daily brief (October 14, 2026)
-
-**Portfolio → Watchlist** owns `PersonalDailyBrief` / `PortfolioPersonalBrief` — holdings-first coverage of saved names. Do **not** mount it on Home or Pulse (those surfaces are public macro only). Watchlist still keeps the movers board + composer under the brief. The brief shows up to three sourced developments from the last 48 hours. Initially check six names (holdings first), then let the user check additional groups of six; keep concurrency at two and cache public news for 15 minutes. Show successful coverage counts, failed names, and the oldest successful fetch time (not a live-news timestamp). Refresh explicitly invalidates selected coverage. Do not represent limited or unavailable coverage as a quiet market. No personal tickers or holdings are sent to analytics.
-
-### Current navigation decision (October 14, 2026)
-
-Primary navigation is **Home**, **Pulse**, **Portfolio**, News, then Menu. **Home** and **Pulse** are public market telemetry only — no personal holdings, watchlist chips, or daily brief. Pulse remains the full Markets / Movers / Crypto / Intl workspace at `/pulse` (linked from Home). **Portfolio** is the isolated personal workspace (Live book / Watchlist brief + movers / Study). Crowd stays under Menu → More (“Campus competition”); `/crowd` remains available and activates Menu. After a first holding is saved through Portfolio onboarding, show a dismissible invitation to Crowd for that visit.
-
-### Home = public macro glance (October 14, 2026)
-
-**Home (`/`)** mounts `HomeMarketStrip` only: VIX/10Y regime gauges, major indexes, commodities, and US sectors from `/api/market/pulse` — never `loadHomeNames`, never `PersonalDailyBrief`, never `PulseYourStocks`. Personal names stay segmented on Portfolio. **Pulse** owns the full Markets / Movers / Crypto / Intl slicer (sticky tape + gauges → indexes → commodities → sectors as `MarketDataGrid`). Open Pulse remains linked from Home. Keep Crowd off Home. Apex `/` remains a real page.
+### Operations
 
 This is a single Next.js 16 (App Router, Turbopack) app named `conviction`. Package manager is **npm**. Standard commands live in `package.json`: `npm run dev` (port 3000), `npm run build`, `npm run typecheck` (`tsc --noEmit` — there is no ESLint/lint script), and `npm run test` / `npm run test:watch` (Vitest).
 

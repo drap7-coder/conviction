@@ -81,14 +81,26 @@ function PulseMarketBoardInner() {
   useEffect(() => {
     if (isMovers) return;
     let cancelled = false;
-    let controller: AbortController | null = null;
+    const controller = new AbortController();
+    let timer: number | undefined;
+    let nextRefresh = 0;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (cancelled || document.hidden) return;
+      const delay = nextRefresh - Date.now();
+      if (delay > 0) {
+        timer = window.setTimeout(schedule, delay);
+        return;
+      }
+      nextRefresh = Date.now() + PULSE_REFRESH_MS;
+      timer = window.setTimeout(schedule, PULSE_REFRESH_MS);
+      void load();
+    }
     async function load() {
-      controller?.abort();
-      controller = new AbortController();
       try {
         const response = await fetch("/api/market/pulse", {
           cache: "no-store",
-          signal: controller.signal,
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
         });
         if (!response.ok) throw new Error("Market data unavailable");
         const payload = (await response.json()) as PulseData;
@@ -105,19 +117,15 @@ function PulseMarketBoardInner() {
         }
       }
     }
-    void load();
-    const interval = window.setInterval(() => void load(), PULSE_REFRESH_MS);
-    const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    document.addEventListener("visibilitychange", refreshWhenVisible);
-    window.addEventListener("focus", refreshWhenVisible);
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    window.addEventListener("focus", schedule);
     return () => {
       cancelled = true;
-      controller?.abort();
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", refreshWhenVisible);
-      window.removeEventListener("focus", refreshWhenVisible);
+      controller.abort();
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+      window.removeEventListener("focus", schedule);
     };
   }, [isMovers]);
 
