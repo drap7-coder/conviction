@@ -211,3 +211,5 @@
 }
 .planner .allocationHeader { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
 .planner .metrics { border-top: 1px solid var(--border); padding-top: 18px; font-variant-numeric: tabular-nums; }
+.stageCopy h2 { font-size:clamp(2rem,4vw,3.6rem); line-height:1.1; overflow-wrap:anywhere; }
+.stageCopy h2 em { font-variant-numeric:tabular-nums; }

@@ -1,24 +1,40 @@
-import { Daily } from './Daily';
 import Link from 'next/link';
+import type { StockHistoryPoint } from '@/lib/market/quotes';
+import { Daily } from './Daily';
 import { featuredReport, stamp, type Brief } from './briefing';
 import { MarketScout } from './MarketScout';
-import type { StockHistoryPoint } from '@/lib/market/quotes';
+import { Activity } from './Activity';
 import { HomeLeadMedia } from './HomeLeadMedia';
 import { HomeBullFallback } from './HomeBullFallback';
 import s from './Producer.module.css';
+
 export function ColdOpen({ brief, history }: { brief: Brief; history: Record<string, StockHistoryPoint[]> }) {
-  const leadVisual = featuredReport(brief);
-  return <section className={s.bigPicture} aria-labelledby="big-picture-heading">
-    <div className={s.dateline}><span>IQBulls Daily</span><time>{brief.signals.SPY.usable ? `SPY · ${stamp(brief.signals.SPY.asOf)}` : brief.date}</time></div>
-    <div className={s.leadGrid}>
-      <div className={s.leadCopy}>
-        <h1 id="big-picture-heading" className={s.headline}>{brief.headline}</h1>
-        <p className={s.lede}>{brief.summary}</p>
-      </div>
-      {leadVisual ? <HomeLeadMedia story={leadVisual} /> : <HomeBullFallback themeId={brief.heroThemeId} />}
+  const story = featuredReport(brief);
+  return <>
+    <header className={s.dateline}>
+      <span>IQBulls Daily</span>
+      <time>{brief.date}</time>
+    </header>
+    <div className={s.front}>
+      <article className={s.lead}>
+        <div className={s.kicker}>{story ? story.topic : 'Market briefing'}</div>
+        {story ? <>
+          <h1><a href={story.url!} target="_blank" rel="noopener noreferrer">{story.title}</a></h1>
+          <p className={s.byline}>{story.publisher || 'Source report'} · {stamp(story.date)}</p>
+          <HomeLeadMedia story={story} />
+          <p className={s.deck}><b>Outlook</b> {story.trigger}</p>
+        </> : <>
+          <h1>{brief.headline}</h1>
+          <HomeBullFallback themeId={brief.heroThemeId} />
+        </>}
+      </article>
+      <aside className={s.desk} aria-label="Market snapshot">
+        <div className={s.sectionHead}><h2>Markets</h2><Link href="/pulse">Open Pulse →</Link></div>
+        <p className={s.summary}>{story && <strong>{brief.headline} </strong>}{brief.summary}</p>
+        <MarketScout signals={brief.signals} history={history} />
+      </aside>
     </div>
+    <Activity />
     <Daily />
-    <MarketScout signals={brief.signals} history={history} />
-    <div className={s.freshness}><span>ETF proxies · Quotes may be delayed</span><Link href="/pulse">All markets →</Link></div>
-  </section>;
+  </>;
 }
