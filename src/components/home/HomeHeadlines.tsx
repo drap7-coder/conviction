@@ -13,7 +13,7 @@ export function HomeHeadlines({ brief }: { brief: Brief }) {
     {stories.length ? <div className={s.watchGrid}>
       {stories.map((story) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
         <p className={s.storyTopic}>{story.topic}</p>
-        {story.url ? <a className={s.storyLink} href={story.url} target="_blank" rel="noopener noreferrer">
+        {story.url ? <a className={`${s.storyLink} report-title`} href={story.url} target="_blank" rel="noopener noreferrer">
           <h3>{story.title}</h3><span className="sr-only"> (opens in a new tab)</span>
         </a> : <h3 className={s.storyLink}>{story.title}</h3>}
         <details><summary>Why it matters</summary><p className={s.storyContext}>{story.context}</p></details>

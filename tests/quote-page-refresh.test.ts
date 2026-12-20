@@ -25,8 +25,12 @@ describe('quote page refresh', () => {
     const page = source('src/app/companies/[ticker]/page.tsx');
 
     expect(quoteCard).toContain('<h2 className="company-quote-ticker">');
-    expect(page).toContain('market brief');
-    expect(page).toContain('without the market jargon');
+    expect(page).toContain('<h1>{companyName}</h1>');
+    const chart = source('src/app/components/PriceTrendCard.tsx');
+    expect(chart).toContain('className="quote-probe"');
+    expect(chart).toContain('Period low');
+    expect(chart).toContain('Period high');
+    expect(chart).toContain('aria-pressed={averages}');
   });
 
   it('keeps global search controls readable on every dark page', () => {

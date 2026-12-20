@@ -1,5 +1,6 @@
 "use client";
 
+import { editorialFocalPoint } from "@/lib/market/editorial-photo";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type {
@@ -88,18 +89,6 @@ function formatMove(value: number | null): string {
 
 function publisherLabel(headline: MarketNarrativeHeadline): string {
   return headline.publisher?.trim() || "Market source";
-}
-
-function editorialFocalPoint(themeId: string): string {
-  const focalPoints: Record<string, string> = {
-    "ai-compute": "50% 42%",
-    "rates-fed": "50% 36%",
-    "energy-oil": "50% 48%",
-    "crypto-liquidity": "50% 44%",
-    "trade-supply": "50% 46%",
-    "consumer-demand": "50% 40%",
-  };
-  return focalPoints[themeId] ?? "50% 42%";
 }
 
 function buildMoreFeed(

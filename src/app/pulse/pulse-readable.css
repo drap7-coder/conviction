@@ -38,7 +38,7 @@ html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-wo
 /* Keep only the view controls pinned while the boards scroll. */
 html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-ops-rail {
   grid-template-columns: minmax(0, 1fr);
-  top: var(--sticky-header-offset);
+  top: calc(var(--shared-header-height) + 45px);
   margin-bottom: 16px;
   background: var(--bg-paper, #17191c) !important;
 }
@@ -84,9 +84,9 @@ html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-ch
 }
 html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-chart-group {
   & .market-data-grid-name small { color: #b8c9d6 !important; }
-  & .market-data-grid-spark { color: #73c7ff; }
-  & .market-data-grid-row.is-up > :nth-child(5) { color: #77e4b8 !important; }
-  & .market-data-grid-row.is-down > :nth-child(5) { color: #ff948b !important; }
+  & .market-data-grid-spark { color: #56acff; }
+  & .market-data-grid-row.is-up > :nth-child(5) { color: var(--mint) !important; }
+  & .market-data-grid-row.is-down > :nth-child(5) { color: var(--coral) !important; }
   & .market-data-grid-pill:not(.is-idle) {
     background: transparent;
     color: #c5d3df;
@@ -105,14 +105,14 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pul
 .sector-read summary::marker { content:""; }
 .sector-read summary::before,.sector-read summary::after { display:none; content:none; }
 .sector-read summary::-webkit-details-marker { display:none; }
-.sector-read summary strong { color:#f5f5f2; }
+.sector-read summary strong { color:var(--paper); }
 .sector-read summary b,.sector-read li a { color:#92cfff; }
 .sector-read summary b::after { content:" ＋"; }
 .sector-read[open] summary b::after { content:" −"; }
 .breadth-track { display:flex; height:8px; overflow:hidden; border-radius:3px; }
 .breadth-track i { background:#8996a2; }
-.breadth-track i:first-child { background:#73e1af; }
-.breadth-track i:last-child { background:#ff9288; }
+.breadth-track i:first-child { background:var(--mint); }
+.breadth-track i:last-child { background:var(--coral); }
 .sector-read ol { padding:0; }
 .sector-read li { grid-template-columns:minmax(140px,1fr) 2fr 66px; min-height:44px; border-top:1px solid #30373b; }
 .sector-read li strong { text-align:right; }

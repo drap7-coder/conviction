@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { Pause, Play } from "lucide-react";
+import { fmtDollarPrice } from "@/lib/display/format";
+import { buildSparklineGeometry } from "@/lib/display/sparkline";
 import { getLivePrice } from "@/lib/market/live-quote";
 import { companyDetailHref } from "@/lib/market/company-detail-href";
 import {
@@ -11,24 +13,13 @@ import {
 } from "@/lib/market/client-market-data";
 import type { StockQuote } from "@/lib/market/quotes";
 
-const MARKET_TAPE_PATHS = new Set([
-  "/crowd",
-  "/portfolio",
-  "/retirement",
-  "/news",
-  "/watchlist",
-  "/manage",
-]);
-
-function showsMarketTape(pathname: string): boolean {
-  return MARKET_TAPE_PATHS.has(pathname) || pathname.startsWith("/companies/");
-}
-
 const ANCHOR_ITEMS = [
   { ticker: "DIA", symbol: "DIA" },
   { ticker: "SPY", symbol: "SPY" },
   { ticker: "QQQ", symbol: "QQQ" },
   { ticker: "GLD", symbol: "GLD" },
+  { ticker: "IWM", symbol: "IWM" },
+  { ticker: "USO", symbol: "USO" },
   { ticker: "BTC-USD", symbol: "BTC" },
 ] as const;
 
@@ -60,11 +51,13 @@ function TapeSequence({
   hidden?: boolean;
 }) {
   return (
-    <div className="market-tape-seq" aria-hidden={hidden || undefined} inert={hidden || undefined}>
+    <div className="market-tape-seq" aria-hidden={hidden || undefined}>
       {items.map((item, index) => {
         const quote = quoteMap.get(item.ticker);
         const live = quote ? getLivePrice(quote) : null;
         const changePercent = live?.changePercent ?? quote?.changePercent ?? null;
+        const points = quote?.sparkline?.map(p => p.close).filter(Number.isFinite).slice(-24) ?? [];
+        const trend = points.length > 1 ? buildSparklineGeometry(points, 54, 22, 2) : null;
         const sessionCode = live?.label === "Pre-Market" ? "PRE" : live?.label === "After Hours" ? "AH" : null;
         const tone = changePercent === null ? "quiet" : changePercent > 0 ? "up" : changePercent < 0 ? "down" : "quiet";
         const flash = flashes[item.ticker];
@@ -75,9 +68,16 @@ function TapeSequence({
           <Link
             className={className}
             href={href}
+            prefetch={false}
+            tabIndex={hidden ? -1 : undefined}
+            title={`${quote?.name || item.symbol} · Quotes may be delayed`}
             key={`${hidden ? "dup" : "live"}-${item.ticker}-${index}`}
           >
             <span className="market-tape-symbol">{item.symbol}</span>
+            {trend && <svg className="tape-spark" width="54" height="22" aria-hidden="true">
+              <path d={trend.path} stroke="currentColor" strokeWidth="1.65" fill="none" strokeLinejoin="round" />
+            </svg>}
+            <span className="tape-price">{fmtDollarPrice(live?.price ?? quote?.price ?? null)}</span>
             <span className={`market-tape-change is-${tone}`}>
               {loading ? "—" : formatChange(changePercent)}
             </span>
@@ -90,8 +90,19 @@ function TapeSequence({
 }
 
 export function MarketTape() {
-  const pathname = usePathname();
-  const visible = showsMarketTape(pathname);
+  const [paused, setPaused] = useState(false);
+  const viewport = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    try { setPaused(localStorage.getItem("iqbulls-tape-paused") === "1"); } catch { /* Storage optional. */ }
+  }, []);
+  function toggle() {
+    const el = viewport.current;
+    const transform = el?.firstElementChild && getComputedStyle(el.firstElementChild).transform;
+    const offset = transform && transform !== "none" ? -new DOMMatrix(transform).m41 : 0;
+    setPaused(!paused);
+    try { localStorage.setItem("iqbulls-tape-paused", paused ? "0" : "1"); } catch { /* Keep in memory. */ }
+    requestAnimationFrame(() => { if (el) el.scrollLeft = paused ? 0 : offset; });
+  }
   const [quotes, setQuotes] = useState<StockQuote[]>([]);
   const [trending, setTrending] = useState<TapeItem[]>([]);
   const [flashes, setFlashes] = useState<Record<string, FlashTone>>({});
@@ -100,7 +111,6 @@ export function MarketTape() {
   const flashTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (!visible) return;
 
     function applyQuotes(nextQuotes: StockQuote[]) {
       const nextFlashes: Record<string, FlashTone> = {};
@@ -160,7 +170,7 @@ export function MarketTape() {
       subscription.unsubscribe();
       if (flashTimer.current !== undefined) window.clearTimeout(flashTimer.current);
     };
-  }, [visible]);
+  }, []);
 
   const quoteMap = useMemo(
     () => new Map(quotes.map((quote) => [quote.ticker.toUpperCase(), quote] as const)),
@@ -172,13 +182,17 @@ export function MarketTape() {
     [trending],
   );
 
-  if (!visible) return null;
-
   return (
-    <section className={`market-tape${loading ? " is-loading" : ""}`} aria-label="Market tape" aria-busy={loading}>
-      <div className="market-tape-track">
-        <TapeSequence items={items} quoteMap={quoteMap} flashes={flashes} loading={loading} />
-        <TapeSequence items={items} quoteMap={quoteMap} flashes={flashes} loading={loading} hidden />
+    <section className={`market-tape${loading ? " is-loading" : ""}`} aria-label="Market tape" aria-busy={loading} data-paused={paused}>
+      <button className="tape-toggle" onClick={toggle} type="button"
+        aria-label={paused ? "Resume market ticker" : "Pause market ticker"}>
+        {paused ? <Play size={15} /> : <Pause size={15} />}
+      </button>
+      <div ref={viewport} className="tape-viewport">
+        <div className="market-tape-track">
+          <TapeSequence items={items} quoteMap={quoteMap} flashes={flashes} loading={loading} />
+          <TapeSequence items={items} quoteMap={quoteMap} flashes={flashes} loading={loading} hidden />
+        </div>
       </div>
     </section>
   );

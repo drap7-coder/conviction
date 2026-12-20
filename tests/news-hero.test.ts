@@ -191,3 +191,14 @@ describe("orderNewsBriefThemes", () => {
     expect(ordered.map((item) => item.id)).toEqual(["energy-oil", "rates-fed"]);
   });
 });
+
+it("prefers a usable photo only among similarly recent reports from the same source tier", () => {
+  const lead = headline({title:"Lead"});
+  const photo = headline({title:"Photo", imageUrl:"https://example.com/market.jpg", date:"2026-08-24T09:00:00Z"});
+  const pick = (other: MarketNarrativeHeadline) => pickHomepageHeadline(theme({
+    id:"test", score:10, headline:lead, headlines:[lead,other],
+  }));
+  expect(pick(photo)).toEqual(photo);
+  expect(pick({...photo, date:"2026-08-23T10:00:00Z"})).toEqual(lead);
+  expect(pick({...photo, publisher:"Local source"})).toEqual(lead);
+});
