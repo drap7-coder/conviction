@@ -23,3 +23,9 @@ html[data-theme=dark] .daily-edition .personal-brief-stories article {padding:18
 .daily-edition .personal-brief .personal-brief-coverage {font-size:.9rem}
 .daily-edition .personal-brief-stories article[data-read=true] h3 a {color:#a3b6cb}
 @media(max-width:600px){.daily-edition .personal-brief-header {align-items:start}.daily-edition .personal-brief-header-tools{justify-content:space-between;width:100%}}
+.daily-edition .brief-focus {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:12px 0;margin-bottom:12px;border-block:1px solid #34465b;color:#c2cfde;font-size:.92rem;line-height:1.45}
+.daily-edition .brief-focus label {display:flex;align-items:center;gap:12px;color:var(--paper);font-weight:600}
+html[data-theme=dark] .daily-edition .brief-focus select {color-scheme:dark;font:inherit;color:#d4eaff!important;background-color:#172a3e!important;border:1px solid #476487;padding:0 10px;border-radius:8px;min-height:44px;max-width:60vw}
+.daily-edition .brief-focus span {flex:1 1 260px}
+
+.daily-edition .brief-focus span:empty {display:none}

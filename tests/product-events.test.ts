@@ -27,6 +27,14 @@ describe("product milestone collection", () => {
     expect((await POST(request({ event: "portfolio_created", shares: 10, ticker: "AAPL" }))).status).toBe(204);
     expect(count).toHaveBeenCalledExactlyOnceWith("portfolio_created");
   });
+  it("accepts only recent integer cohort days for morning milestones", async () => {
+    const day = Math.floor(Date.now() / 86400000);
+    for (const cohort of [undefined, day-8, day+2, day+0.1, "AAPL"]) {
+      expect((await POST(request({ event: "morning_start", cohort }))).status).toBe(400);
+    }
+    expect((await POST(request({ event: "morning_start", cohort: day, ticker: "AAPL" }))).status).toBe(204);
+    expect(count).toHaveBeenCalledExactlyOnceWith("morning_start", day);
+  });
   it("reports storage failure without pretending collection succeeded", async () => {
     count.mockRejectedValueOnce(new Error("offline"));
     expect((await POST(request({ event: "search_submitted" }))).status).toBe(503);
