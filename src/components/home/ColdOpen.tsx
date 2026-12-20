@@ -1,3 +1,4 @@
+import { StoryLens } from "@/components/StoryLens";
 import type { Dispatch } from '@/lib/world-desk';
 import { WorldDesk } from './WorldDesk';
 import Link from 'next/link';
@@ -25,6 +26,7 @@ export function ColdOpen({ brief, history, rows }: { rows: Dispatch[]; brief: Br
         {story ? <>
           <h2><a className="report-title" href={story.url!} target="_blank" rel="noopener noreferrer">{story.title}</a></h2>
           <p className={s.byline}>{story.publisher || 'Source report'} · {stamp(story.date)}</p>
+          <StoryLens text={story.title} />
           <HomeLeadMedia story={story} />
           <p className={s.deck}><b>Outlook</b> {story.trigger}</p>
         </> : <>

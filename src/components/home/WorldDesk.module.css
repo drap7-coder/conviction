@@ -25,3 +25,4 @@
 }
 .desk {scroll-margin-top:150px}
 .list + .filters {margin-top:16px}
+.desk article h3 a:is(:hover,:focus-visible) {color:var(--sky,#94caff)}

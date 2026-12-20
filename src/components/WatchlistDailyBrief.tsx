@@ -1,5 +1,6 @@
 "use client";
 
+import { StoryLens } from "@/components/StoryLens";
 import Link from "next/link";
 import { getLivePrice } from "@/lib/market/live-quote";
 import type { StockQuote } from "@/lib/market/types";
@@ -294,8 +295,7 @@ export function WatchlistDailyBrief({
       ? `${String(index + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`
       : String(index + 1).padStart(2, "0");
     return (
-      <Link
-        href={`/companies/${encodeURIComponent(item.ticker)}`}
+      <article
         key={`${item.ticker}-${item.kind}`}
         className={[
           "for-you-feed-card",
@@ -303,7 +303,7 @@ export function WatchlistDailyBrief({
           featured ? "is-lead" : "",
           index === 2 ? "is-alt" : "",
         ].filter(Boolean).join(" ")}
-        aria-label={`Open ${item.ticker} company brief`}
+        aria-label={`${item.ticker} company brief`}
       >
         <div className="for-you-feed-card-top">
           <div className="for-you-feed-tags">
@@ -318,7 +318,10 @@ export function WatchlistDailyBrief({
           <strong>{item.ticker}</strong>
           <span>{item.companyName}</span>
         </div>
-        <h3>{item.headline}</h3>
+        <h3><Link href={`/companies/${encodeURIComponent(item.ticker)}`}>{item.headline}</Link></h3>
+        {item.kind !== "Conviction change" && item.occurredAt && (
+          <StoryLens text={item.headline} ticker={item.ticker} sources={0} />
+        )}
         <div className="for-you-feed-reason">
           <span>Why it matters</span>
           <p>{item.why}</p>
@@ -337,9 +340,9 @@ export function WatchlistDailyBrief({
           <div>
             <time>{formatAge(item.occurredAt)}</time>
           </div>
-          <em>Open company brief <span aria-hidden="true">→</span></em>
+          <Link href={`/companies/${encodeURIComponent(item.ticker)}`}>Open company brief →</Link>
         </footer>
-      </Link>
+      </article>
     );
   }
 

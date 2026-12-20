@@ -1,3 +1,4 @@
+import { StoryLens } from "@/components/StoryLens";
 import type { NewsDriver } from "@/lib/evidence/news-driver";
 import {
   buildMoveDriverView,
@@ -71,6 +72,7 @@ export function NewsDriverBrief({
       badge={view.badge}
       hideMeta={compact}
     >
+      <StoryLens text={view.conclusion} ticker={ticker} sources={view.conclusionUrl ? 1 : 0} />
       {!compact && view.headlines.length > 0 ? (
         <ol className="signal-block-list" aria-label={`${ticker} related headlines`}>
           {view.headlines.map((item) => (
@@ -82,6 +84,7 @@ export function NewsDriverBrief({
               ) : (
                 item.headline
               )}
+              <StoryLens text={item.headline} ticker={ticker} sources={item.url ? 1 : 0} />
             </li>
           ))}
         </ol>

@@ -1,3 +1,4 @@
+import { StoryLens } from "@/components/StoryLens";
 import type { Brief } from './briefing';
 import { featuredReport, stamp } from './briefing';
 import s from './Producer.module.css';
@@ -16,6 +17,7 @@ export function HomeHeadlines({ brief }: { brief: Brief }) {
         {story.url ? <a className={`${s.storyLink} report-title`} href={story.url} target="_blank" rel="noopener noreferrer">
           <h3>{story.title}</h3><span className="sr-only"> (opens in a new tab)</span>
         </a> : <h3 className={s.storyLink}>{story.title}</h3>}
+        <StoryLens text={story.title} sources={story.url ? 1 : 0} />
         <details><summary>Why it matters</summary><p className={s.storyContext}>{story.context}</p></details>
         <p className={s.storyTrigger}>{story.trigger}</p>
         <p className={s.storyMeta}>{story.publisher?.trim() || 'Market source'} · {stamp(story.date)}</p>
