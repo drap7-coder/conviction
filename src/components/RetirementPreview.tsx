@@ -8,13 +8,16 @@ const modes = { monthlySavings:'Save more', retirementAge:'Retire later', annual
 const coverage = (plan:RetirementScenario,end:number) => plan.depletedAge === null
   ? `Spending covered through age ${end}` : `First spending gap near age ${ageLabel(plan.depletedAge)}`;
 
-export function RetirementPreview({input, base, sample, update}: {
+export function RetirementPreview({input, base, sample, update, selectedAge, onAgeChange}: {
+  selectedAge:number|null; onAgeChange:(age:number)=>void;
   input:RetirementInputs; base:RetirementScenario; sample:boolean; update:(key:Mode, value:string)=>void;
 }) {
   const [trial,setTrial] = useState<Trial | null>(null);
   const id = useId();
   const {key,amount,limits,next} = previewInputs(input,trial);
   const result = key ? projectRetirement(next) : base;
+  const age = Math.max(input.currentAge, Math.min(input.endAge, selectedAge ?? next.retirementAge));
+  const balance = result.points[age-input.currentAge].balance;
   const delta = result.projected - base.projected;
   const difference = key === 'annualSpending'
     ? `${usd(input.annualSpending-next.annualSpending)} less spending per year`
@@ -46,9 +49,16 @@ export function RetirementPreview({input, base, sample, update}: {
           <path d={`M${x(next.retirementAge)} 8V144`} stroke="#90d1fc" strokeDasharray="3 4"/>
           <polyline points={line} fill="none" stroke="#68c7ff" strokeWidth="3" strokeLinejoin="round"/>
           {key && <polyline points={path(base)} fill="none" stroke="#d0d6e0" strokeDasharray="5 5" strokeWidth="1.8"/>}
-          <circle cx={x(next.retirementAge)} cy={y(result.projected)} r="5" fill="#102337" stroke="#bbebff" strokeWidth="3"/>
+          <path d={`M${x(age)} ${y(balance)}V144`} stroke="#bbebff" strokeWidth="1.5"/>
+          <circle cx={x(age)} cy={y(balance)} r="5" fill="#102337" stroke="#bbebff" strokeWidth="3"/>
         </svg>
-        <div className={s.axis}><span>Age {input.currentAge}</span><span>Retire at {next.retirementAge}</span><span>Age {input.endAge}</span></div>
+        <label className={s.scrub}>
+          <input type="range" min={input.currentAge} max={input.endAge} value={age}
+            aria-label="Explore balance by age" aria-valuetext={`Age ${age}, ${usd(balance)}`}
+            onChange={event=>onAgeChange(Number(event.target.value))}/>
+          <span>{key ? 'Preview' : 'Balance'} at {age} · {usd(balance)}</span>
+        </label>
+        <div className={s.axis}><span>Age {input.currentAge}</span><span>Age {input.endAge}</span></div>
       </div>
     </div>
     <div className={s.options} role="group" aria-label="Preview a change">

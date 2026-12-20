@@ -130,3 +130,21 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pul
   }
   html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-index-board .market-data-grid-row:not(.is-head) { padding:12px; }
 }
+
+/* Fit the four index funds in two rows on phones. Expanded quotes keep their full width. */
+@media (max-width: 600px) {
+  html[data-theme="dark"] .pulse-page.pulse-approachable .pulse-index-board.pulse-board-tone-indexes .pulse-chart-group[data-details="false"] {
+    & .market-data-grid {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:8px}
+    & .market-data-grid-row:not(.is-head) {
+      grid-template-columns:minmax(0,1fr);
+      grid-template-areas:"name" "session" "spark" "percent" "last";
+      gap:3px;
+      padding:10px;
+    }
+    & .market-data-grid-sess {justify-self:start}
+    & .market-data-grid-name strong {font-size:.94rem}
+    & .market-data-grid-spark, & .pulse-no-history {height:52px}
+    & .market-data-grid-row > :nth-child(3) {justify-content:flex-start;font-size:.85rem}
+    & .market-data-grid-row > :nth-child(5) strong {font-size:.88rem}
+  }
+}
