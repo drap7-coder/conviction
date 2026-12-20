@@ -50,7 +50,7 @@ export function MarketPanel({ ticker }: MarketPanelProps) {
 
   return (
     <div className="market-panel-opening">
-      <PriceTrendCard
+      <PriceTrendCard embedded
         ticker={ticker}
         history={history}
         status={status}

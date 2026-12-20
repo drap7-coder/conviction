@@ -5,7 +5,7 @@ import { useEffect, useState, useCallback, useRef, useMemo, type ReactNode } fro
 import { fetchJsonWithTimeout } from "@/app/components/evidence-request";
 import type { WatchlistEntry } from "@/lib/watchlist/types";
 import type { StockQuote } from "@/lib/market/types";
-import { getExtendedSessionQuote, getLivePrice } from "@/lib/market/live-quote";
+import { getExtendedSessionQuote, getLivePrice, quoteTime } from "@/lib/market/live-quote";
 import { shortenCompanyName } from "@/lib/display/company-name";
 import { CompanyTypeahead } from "@/components/CompanyTypeahead";
 import { TickerCaptureActions } from "@/components/TickerCaptureActions";
@@ -230,7 +230,9 @@ export default function Watchlist({
           if (!authenticatedRef.current) scheduleBrowserWatchlistWrite(nextEntries);
           if (!value) setAddInput("");
 
-          if (data.initialSync?.skipped) {
+          if (mode === "view") {
+            setAddMessage({type:"success", text:`${data.added.ticker} added to your watchlist.`});
+          } else if (data.initialSync?.skipped) {
             setAddMessage({ type: "info", text: data.initialSync.reason });
           } else if (data.initialSync?.failed) {
             setAddMessage({
@@ -358,7 +360,7 @@ export default function Watchlist({
         <span className="list-compose-eyebrow">Compose</span>
         <strong className="list-compose-title">Track a company</strong>
         <span className="data-manager-compose-hint">
-          Type a ticker or company — mic sits in the field.
+Search by name or symbol.
         </span>
       </div>
       <div className="watchlist-add list-compose-fields">
@@ -490,7 +492,7 @@ export default function Watchlist({
             <span className="data-manager-eyebrow">Watchlist</span>
             <h2 id="manage-watchlist-title">Names you follow</h2>
             <p className="data-manager-lede">
-              Names you follow day to day. Add above, remove here.
+              Remove a name to stop following it.
             </p>
           </div>
           <span className="data-manager-count">
@@ -576,6 +578,7 @@ export default function Watchlist({
 
   return (
     <div className="watchlist-daily">
+      {error && <p role="alert">{error}</p>}
       <p className="personal-brief-persistence">{entries.length} watched name{entries.length === 1 ? "" : "s"} · {persistenceLabel}</p>
 
       {loading ? (
@@ -588,20 +591,28 @@ export default function Watchlist({
         />
       ) : null}
 
-      {!loading && entries.length === 0 && !children ? (
-        <section className="watchlist-empty-state surface-shell" aria-labelledby="watchlist-empty-title">
-          <span className="pf-section-eyebrow">Watchlist</span>
-          <h2 id="watchlist-empty-title">Build your market shortlist.</h2>
-          <p>
-            Add the companies you want to follow. Their live moves and daily context will appear here.
-          </p>
-          <Link href="/manage?view=watchlist" className="watchlist-empty-action">
-            Add your first company
-          </Link>
-        </section>
-      ) : null}
-
-      {loading || entries.length > 0 || children ? (
+      {!loading && !children && <div className="watchlist-inline">
+        {entries.length===0 && <h2 className="watchlist-empty-state">Follow your first company</h2>}
+        {composeBar}
+        <nav className="brief-destinations" aria-label="Watchlist tools">
+          <Link href="/for-you">Your daily brief →</Link>
+          {entries.length>0 && <Link href="/manage?view=watchlist">Manage list →</Link>}
+        </nav>
+      </div>}
+      {!children && entries.length > 0 && entries.length <= 4 ? (
+        <div className="short-list">{entries.map(entry=>{
+          const quote = quotes[entry.ticker];
+          const live = quote && getLivePrice(quote);
+          const asOf = live && quoteTime(quote,live);
+          const pct = live?.changePercent;
+          return <Link key={entry.ticker} href={`/companies/${encodeURIComponent(entry.ticker)}`}>
+            <strong>{entry.ticker}</strong>
+            <span>{live?.price != null ? live.price.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:live.price<1?4:2}) : "—"}</span>
+            <b className={pct==null || !pct ? "" : pct>0 ? "gain" : "loss"}>{pct==null?"—":(pct>0?"+":"")+pct.toFixed(2)+"%"}</b>
+            <small>{live?.label ?? (live?.session==="regular"?"Regular":"Last close")} · {asOf ? new Date(asOf).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/New_York"})+" ET":"Time unavailable"}</small>
+          </Link>;
+        })}</div>
+      ) : entries.length > 4 || children ? (
         <>
           <SurfaceSlicer
             label="Watchlist performance"
@@ -612,11 +623,6 @@ export default function Watchlist({
           />
           <MarketMoversBoard
             title="Today’s move"
-            headerAction={(
-              <Link href="/manage?view=watchlist" className="data-edit-pill">
-                Edit watchlist
-              </Link>
-            )}
             sessionLabel={watchlistSessionLabel}
             top={watchlistTop}
             bottom={watchlistBottom}

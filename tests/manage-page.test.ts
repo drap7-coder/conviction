@@ -73,13 +73,13 @@ describe("data management workspace", () => {
     expect(manager).toContain("data-manager-empty-hint");
   });
 
-  it("keeps main Watchlist and Portfolio pages read-first with Manage deep links", () => {
+  it("keeps inline watchlist entry and Manage deep links", () => {
     const watchlist = read("src/components/Watchlist.tsx");
     const portfolio = read("src/components/Portfolio.tsx");
     const holdingCard = read("src/components/PortfolioHoldingCard.tsx");
 
     expect(watchlist).toContain('href="/manage?view=watchlist"');
-    expect(watchlist).toContain("Build your market shortlist.");
+    expect(watchlist).toContain("Follow your first company");
     expect(watchlist).toContain("watchlist-empty-state");
     expect(watchlist).toContain('if (mode === "manage")');
     expect(watchlist).toContain("LogoDisplay");
@@ -102,7 +102,8 @@ describe("data management workspace", () => {
     expect(holdingCard).toContain("barColor");
     expect(holdingCard).not.toContain("allocationBand");
     expect(holdingCard).not.toContain("pf-holding-badge");
-    expect(watchlist).toContain("headerAction={(");
+    expect(watchlist).toContain('aria-label="Watchlist tools"');
+    expect(watchlist).toContain("short-list");
     expect(watchlist).not.toContain('className="data-page-actions"');
     expect(portfolio).not.toContain('className="pf-values-positions-header-actions"');
     expect(portfolio).not.toContain('className="data-page-actions"');

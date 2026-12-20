@@ -13,7 +13,9 @@ import {
   type BriefCoverage,
   type BriefNews,
 } from "@/lib/watchlist/brief-coverage";
-import { recordBriefDay, trackProductEvent } from "@/lib/product-analytics";
+import { useBriefReading } from "./useBriefReading";
+import { storyId } from "@/lib/watchlist/reading";
+import { trackProductEvent } from "@/lib/product-analytics";
 
 type BriefView = "narrative" | "quant";
 
@@ -80,10 +82,6 @@ export function PersonalDailyBrief({
       .then((coverage) => {
         if (controller.signal.aborted) return;
         setResult({ key, ...coverage });
-        if (coverage.stories.length) {
-          trackProductEvent("daily_brief_viewed");
-          recordBriefDay();
-        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -100,6 +98,8 @@ export function PersonalDailyBrief({
   }, [key, ready, retry]);
 
   const current = result?.key === key ? result : null;
+  const reading = useBriefReading(view === "narrative" ? current?.stories : undefined);
+  const unseen = reading.ordered.filter(reading.fresh).length;
   const busy = !ready || (covered.length > 0 && !current);
   const emptyScope =
     ready && names.length === 0 && !portfolioError && !watchlistError;
@@ -115,9 +115,12 @@ export function PersonalDailyBrief({
     <section className="personal-brief" aria-labelledby="personal-brief-heading" aria-busy={busy}>
       <header className="personal-brief-header">
         <div>
-          <span className="personal-brief-eyebrow">YOUR COMPANIES</span>
+          <span className="personal-brief-eyebrow">Holdings &amp; watchlist</span>
           <h2 id="personal-brief-heading">Your daily brief</h2>
-          <p>Recent reporting on your holdings and watchlist.</p>
+          <p role="status">{reading.returning && current?.stories.length
+            ? unseen ? `${unseen} new to you since your last brief` : "You’ve seen these reports. No new items in this selection."
+            : "Your holdings first, then the companies you follow."}</p>
+          {reading.localOnly && <small>Reading history unavailable on this browser.</small>}
         </div>
         <div className="personal-brief-header-tools">
           {names.length > 0 ? (
@@ -141,7 +144,7 @@ export function PersonalDailyBrief({
             </div>
           ) : null}
           {names.length > 0 ? (
-            <Link href="/manage?view=watchlist" className="personal-brief-edit">
+            <Link href="/portfolio?view=watchlist" className="personal-brief-edit">
               Edit companies →
             </Link>
           ) : null}
@@ -160,7 +163,7 @@ export function PersonalDailyBrief({
             <h3>Start with a company you care about.</h3>
             <p>Your brief starts with the first name. No account required.</p>
             <Link
-              href="/manage?view=watchlist"
+              href="/portfolio?view=watchlist"
               className="brief-link"
               onClick={() => trackProductEvent("brief_setup_started")}
             >
@@ -188,12 +191,16 @@ export function PersonalDailyBrief({
                 ) : null}
               </div>
               {current?.stories.length ? (
-                <div className="personal-brief-stories">
-                  {current.stories.map(({ ticker, held: isHeld, event }, index) => (
-                    <article key={ticker} className={index === 0 ? "is-lead" : undefined}>
+                <div className="personal-brief-stories" ref={reading.list}>
+                  {reading.ordered.map((story, index) => {
+                    const {ticker, held:isHeld, event} = story;
+                    const id = storyId(story);
+                    const read = reading.read.includes(id);
+                    return (
+                    <article key={id} data-report={id} data-read={read} className={index === 0 ? "is-lead" : undefined}>
                       <div className="personal-brief-meta">
                         <span className="personal-brief-index">
-                          {String(index + 1).padStart(2, "0")} / Report
+                          {read ? "Read" : reading.returning && reading.fresh(story) ? "New" : "Report"}
                         </span>
                         <span>{ticker}</span>
                         <span>{isHeld ? "You own" : "You watch"}</span>
@@ -214,7 +221,7 @@ export function PersonalDailyBrief({
                           <time dateTime={event.date}>
                             {new Date(event.date).toLocaleDateString("en-US", {
                               month: "short",
-                              day: "numeric",
+                              day: "numeric", hour:"numeric", minute:"2-digit", timeZoneName:"short",
                             })}
                           </time>
                         </span>
@@ -232,9 +239,12 @@ export function PersonalDailyBrief({
                         >
                           Research {ticker} →
                         </Link>
+                        <button className="read-action" type="button" aria-pressed={read} onClick={()=>reading.toggle(id)}>
+                          {read ? "✓ Read · Undo" : "Mark as read"}
+                        </button>
                       </footer>
                     </article>
-                  ))}
+                  )})}
                 </div>
               ) : (
                 <div className="personal-brief-empty">
@@ -283,7 +293,7 @@ export function PersonalDailyBrief({
                   <summary>Coverage details</summary>
                   <p>Checked: {current?.checked.join(", ") || "None"}.</p>
                   <p>
-                    Holdings are checked first, then watched companies, in groups of six. Only three
+                    Seen and read reports are remembered on this browser. Holdings are checked first, then watched companies, in groups of six. Only three
                     recent reports are shown. Coverage is cached for up to 15 minutes; the time above
                     is the oldest successful fetch in this brief, not a live-news timestamp. News may
                     be delayed or incomplete.

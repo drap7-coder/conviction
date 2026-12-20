@@ -13,10 +13,10 @@ export function campusNodeStatusPill(
 ): { label: string; tone: "active" | "syncing" | "idle" } {
   const nodes = Math.max(0, Math.floor(pickCount));
   if (nodes >= minMembers) {
-    return { label: "ACTIVE SYNDICATE", tone: "active" };
+    return { label: "Ranked", tone: "active" };
   }
   if (nodes <= 0) {
-    return { label: `SYNCING: 0/${minMembers} NODES`, tone: "idle" };
+    return { label: `0 of ${minMembers} picks`, tone: "idle" };
   }
-  return { label: `SYNCING: ${nodes}/${minMembers} NODES`, tone: "syncing" };
+  return { label: `${nodes} of ${minMembers} picks`, tone: "syncing" };
 }

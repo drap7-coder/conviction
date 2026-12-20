@@ -10,7 +10,7 @@ describe("Pulse API stays lean and cached", () => {
     const route = read("src/app/api/market/pulse/route.ts");
 
     expect(route).toContain("unstable_cache");
-    expect(route).toContain("market-pulse-v3");
+    expect(route).toContain("market-pulse-v4");
     expect(route).toContain("s-maxage=60");
     expect(route).toContain("export const revalidate = 300");
     expect(route).not.toContain("force-dynamic");

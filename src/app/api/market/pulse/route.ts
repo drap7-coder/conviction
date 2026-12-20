@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_cache } from "next/cache";
 import { fetchStockQuotes } from "@/lib/market/quotes";
-import { easternSessionCacheKey, getExtendedSessionQuote, getLivePrice } from "@/lib/market/live-quote";
+import { quoteTime, easternSessionCacheKey, getExtendedSessionQuote, getLivePrice } from "@/lib/market/live-quote";
 import { SECTORS } from "@/lib/market/industries";
 
 /**
@@ -126,6 +126,8 @@ export interface PulseData {
   globalMarkets: PulseGlobalMarket[];
   /** Pre-Market / After Hours when any tracked US quote is in extended hours. */
   sessionLabel: string | null;
+  quoteAsOf?: string | null;
+  regularOpen?: boolean;
   fetchedAt: string;
 }
 
@@ -229,7 +231,11 @@ async function buildPulsePayload(): Promise<Omit<PulseData, "fetchedAt">> {
     };
   });
 
+  const reference = quoteMap.get("SPY");
+  const active = reference && getLivePrice(reference);
   return {
+    quoteAsOf: reference && active ? quoteTime(reference,active) : null,
+    regularOpen: active?.session === "regular",
     indicators,
     sectors,
     globalMarkets,
@@ -239,7 +245,7 @@ async function buildPulsePayload(): Promise<Omit<PulseData, "fetchedAt">> {
 
 const loadPulse = unstable_cache(
   async (_sessionKey: string) => buildPulsePayload(),
-  ["market-pulse-v3"],
+  ["market-pulse-v4"],
   { revalidate: 300 },
 );
 

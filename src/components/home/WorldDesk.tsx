@@ -26,7 +26,7 @@ export function WorldReport({row,lead=false,compare=false}:{row:Dispatch;lead?:b
       <div className={s.links}>
         <a href={primary.url} target="_blank" rel="noopener noreferrer">{primary.host} ↗</a>
         {others.length>0 && <details open={compare}><summary>Compare {row.sources.length} sources</summary>
-          {row.sources.map(source=><a key={source.host} href={source.url} target="_blank" rel="noopener noreferrer">{source.host} ↗</a>)}
+          {(compare ? others : row.sources).map(source=><a key={source.host} href={source.url} target="_blank" rel="noopener noreferrer">{source.host} ↗</a>)}
         </details>}
         <a href={row.page}>Original summary</a>
       </div>
@@ -52,17 +52,18 @@ export function WorldDesk({rows}:{rows:Dispatch[]}) {
     chosen.add(row.text);
     picks.push(row);
   };
-  take(rows.find(row=>row.image) ?? rows[0]);
-  take(rows[0]);
-  for(const row of rows) if(!picks.some(p=>p.topic===row.topic)) take(row);
-  rows.filter(row=>row.image).forEach(take);
+  take(rows.find(row=>row.day===rows[0]?.day && row.image) ?? rows[0]);
+
+  for(const row of [...rows].sort((a,b)=>Number(!!b.image)-Number(!!a.image))) if(!picks.some(p=>p.topic===row.topic)) take(row);
+  if (!picks.some(row=>row.image)) take(rows.find(row=>row.image));
+  for (const row of rows) if (picks.filter(p=>p.topic===row.topic).length<2) take(row);
   rows.forEach(take);
   return <section className={s.desk} aria-label="World briefing">
     {!rows.length && <p>World reports are temporarily unavailable.</p>}
     <div className={s.front}>{picks.slice(0,3).map((row,i)=><WorldReport key={row.text} row={row} lead={!i}/>)}</div>
     {picks.length>3 && <><div className={s.head}><h2>In focus</h2></div>
       <div className={s.more}>{picks.slice(3,6).map(row=><WorldReport key={row.text} row={row}/>)}</div></>}
-    <div className={s.head}><Link href="/news">Explore all coverage →</Link><Link href="/finance">Markets &amp; your stocks →</Link></div>
+    <div className={s.head}><Link href="/news">Explore all coverage →</Link><Link href="/finance">Market brief →</Link></div>
     <Credits/>
   </section>;
 }

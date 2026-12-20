@@ -1,3 +1,4 @@
+import "@/app/companies/[ticker]/research.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LogoDisplay } from "@/app/components/LogoDisplay";
@@ -60,12 +61,12 @@ export default async function SectorPage({
     description: `Market performance, holdings, and recent news for the ${sector.name} sector (${sector.ticker}).`,
   };
   const breadcrumbs = breadcrumbJsonLd([
-    { name: "Pulse", path: "/pulse" },
+    { name: "Markets", path: "/pulse" },
     { name: `${sector.name} sector`, path },
   ]);
 
   return (
-    <main>
+    <main className="sector-workspace company-producer-page">
       <script
         type="application/ld+json"
         suppressHydrationWarning
@@ -78,8 +79,8 @@ export default async function SectorPage({
       />
       <div className="detail-header">
         <div className="detail-nav">
-          <Link href="/" className="detail-back">
-            ← Industries
+          <Link href="/pulse" className="detail-back">
+            ← Markets
           </Link>
           <span className="demo-badge">S&P sector</span>
         </div>

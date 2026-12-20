@@ -2144,8 +2144,46 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quot
   }
 }
 
-/* Keep market prompts available without a second toolbar. */
-.ask-drawer > summary {display:flex;align-items:center;gap:7px;justify-content:center;width:fit-content;min-height:40px;margin-left:auto;cursor:pointer;color:var(--sky);font-size:.85rem}
-.ask-drawer > summary::after {content:"+"}
-.ask-drawer[open] > summary::after {content:"−"}
-.ask-drawer:not([open]) {margin-bottom:-8px}
+/* One search row. Ask expands below the ticker without shifting the nav. */
+#ask-questions[hidden], #ask-launcher:empty {display:none!important}
+.app-header .header-search {display:flex;align-items:center;gap:6px;max-width:255px;flex-basis:245px}
+.header-search .global-search-dock {min-width:0;flex:1;width:auto}
+#ask-launcher .ask-launch {display:flex;gap:4px;align-items:center;justify-content:center;border:0;background:transparent;color:var(--sky);min-height:42px;cursor:pointer;padding:0 3px;font:600 .85rem var(--font-plex-sans),sans-serif}
+@media(max-width:1100px){
+  #ask-launcher .ask-launch {font-size:0;gap:0;min-width:34px}
+  .app-header .header-search {flex-basis:170px;min-width:115px}
+  .header-search .global-search-hint {display:none}
+}
+@media(max-width:640px){.app-header .header-search{max-width:166px}}
+.brief-destinations {display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:10px 0;margin:8px 0;border-block:1px solid #334051}
+.brief-destinations a {display:flex;align-items:center;min-height:40px;font-size:.93rem;color:var(--sky);text-decoration:none}
+.brief-destinations a:hover {text-decoration:underline}
+.short-list a {display:grid;grid-template-columns:1fr auto auto;gap:4px 14px;padding:16px 0;border-bottom:1px solid #384553;text-decoration:none;font-variant-numeric:tabular-nums;color:var(--paper)}
+.short-list small {grid-column:1/-1;color:var(--silver)}
+.short-list .gain {color:var(--mint)}
+.short-list .loss {color:var(--coral)}
+.watchlist-inline .watchlist-empty-state {font:500 1.6rem Georgia,serif;margin:10px 0;background:none;border:0;padding:0}
+.watchlist-inline .list-compose-copy {display:none}
+html[data-theme=dark] .app-shell :is(.data-manage-page,.watchlist-inline,.crowd-page,.sector-workspace) {
+  color:var(--paper);
+  & :is(.surface-shell,.surface-slicer,.workspace-view-context,.technical-state-card,.technical-state-stat,.data-manager-count,.list-compose,.data-manager-empty,.product-stage,.data-manager-compose,.data-manage-deck,.data-manager-row,.data-manager-holding,.dashboard-card,.dashboard-card-open-label) {
+    background:#17212d!important; color:var(--paper)!important; border-color:#344357!important; box-shadow:none!important
+  }
+  & :is(h1,h2,h3,h4,.detail-ticker,.list-compose-title,.data-manager-confirm,.data-manager-section-head strong,.data-manager-empty strong,.surface-slicer-pill,.workspace-view-context strong,.technical-state-stat strong) {color:var(--paper)!important}
+  & :is(.data-manager-lede,.data-manager-compose-hint,.data-manager-empty span,.detail-name,.workspace-view-context p,.technical-state-card p,.technical-state-card small,.technical-state-stat span) {color:#bdcbdc!important}
+  & :is(select,input:not([type=range])) {background:#0f1721!important;color:var(--paper)!important;border-color:#425268!important;color-scheme:dark}
+  & .surface-slicer-pill.is-active {background:#234463!important;color:#ebf7ff!important}
+  & .data-manager-action {color:var(--sky)}
+  & .data-manager-action.is-danger {color:#ffa595}
+  & .data-manager-compose {overflow:visible}
+}
+.sector-workspace .price-chart {position:relative}
+.app-shell:has(.retirement-producer-page,.general-edition) .market-tape {opacity:.89}
+html[data-theme=dark] .app-shell {
+ & .data-manage-backlinks a, & .crowd-page .h2h-status {background:#1c3044!important;color:#b4ddff!important;border-color:#354e68!important}
+ & :is(.crowd-page,.data-manage-page) :is(.h2h-school-select-label,.h2h-side-name,.h2h-vs,.data-manager-eyebrow,.list-compose-eyebrow,.h2h-picks,.h2h-spread-label) {color:#afc9e1!important}
+ & .crowd-page :is(.community-pick-card a,.community-pick-card button:not([disabled])) {color:#b3dcff}
+ & .sector-workspace :is(.price-trend-quote strong,.price-chart-legend,.price-range-tabs button,.detail-back,.technical-state-card .state-title,.technical-state-card .state-signal) {color:var(--paper)!important}
+ & .sector-workspace .price-trend-top {gap:10px;padding:10px 0}
+ & .sector-workspace .price-range-tabs button.active {background:#244363!important}
+}

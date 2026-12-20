@@ -56,8 +56,7 @@ export default async function SignInPage({
         </p>
 
         <p className={styles.detail}>
-          Google confirms who you are. IQBulls stores your account, watchlist, and portfolio
-          privately in Neon.
+          Your watchlist and holdings sync across devices. Home preferences and reading history stay in this browser.
         </p>
 
         {hasError ? (

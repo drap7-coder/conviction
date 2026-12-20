@@ -32,6 +32,7 @@ export function AppHeader() {
         {showDesktopNav ? <DesktopNav /> : null}
         <div className="header-search">
           <GlobalSearchPill />
+          <span id="ask-launcher" />
         </div>
       </div>
     </header>

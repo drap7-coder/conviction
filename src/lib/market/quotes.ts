@@ -27,6 +27,7 @@ export interface StockQuote {
   postMarketChangePercent: number | null;
   source: "yahoo-chart";
   /** Provider quote time when available (ISO). */
+  extendedAsOf?: string | null;
   asOf: string | null;
   /** Intraday sparkline points (up to ~42) extracted from the same chart response */
   sparkline: StockHistoryPoint[];
@@ -73,6 +74,8 @@ interface YahooChartResult {
     currency?: string;
     marketState?: string;
     regularMarketTime?: number;
+    preMarketTime?: number;
+    postMarketTime?: number;
     preMarketPrice?: number;
     preMarketChange?: number;
     preMarketChangePercent?: number;
@@ -138,7 +141,7 @@ function lastPriceWithinPeriod(result: YahooChartResult | undefined, period: Tra
     const timestamp = timestamps[index];
     if (timestamp < period.start || timestamp >= period.end) continue;
     const close = toFiniteNumber(closes[index]);
-    if (close !== null) return close;
+    if (close !== null) return {price:close, time:timestamp};
   }
   return null;
 }
@@ -210,7 +213,12 @@ function buildQuote(ticker: string, result?: YahooChartResult): StockQuote {
   // exchange periods whenever they are available.
   const marketState = resolveMarketState(result?.meta?.marketState, periods);
   const derivedPreMarketPrice = lastPriceWithinPeriod(result, periods?.pre);
-  const preMarketPrice = toFiniteNumber(result?.meta?.preMarketPrice) ?? derivedPreMarketPrice;
+  const preMarketTime = toFiniteNumber(result?.meta?.preMarketTime);
+  const preMarketRaw = toFiniteNumber(result?.meta?.preMarketPrice);
+  const prePrint = preMarketTime && preMarketRaw != null && (!periods || isWithinPeriod(preMarketTime,periods.pre)) &&
+    preMarketTime >= (derivedPreMarketPrice?.time ?? 0)
+    ? {time:preMarketTime, price:preMarketRaw} : derivedPreMarketPrice;
+  const preMarketPrice = prePrint?.price ?? null;
   const derivedPreMarketMove = calculateExtendedHoursMove(preMarketPrice, price);
   const preMarketChange = toFiniteNumber(result?.meta?.preMarketChange) ??
     derivedPreMarketMove.change;
@@ -219,7 +227,12 @@ function buildQuote(ticker: string, result?: YahooChartResult): StockQuote {
 
   // After-hours
   const derivedPostMarketPrice = lastPriceWithinPeriod(result, periods?.post);
-  const postMarketPrice = toFiniteNumber(result?.meta?.postMarketPrice) ?? derivedPostMarketPrice;
+  const postMarketTime = toFiniteNumber(result?.meta?.postMarketTime);
+  const postMarketRaw = toFiniteNumber(result?.meta?.postMarketPrice);
+  const postPrint = postMarketTime && postMarketRaw != null && (!periods || isWithinPeriod(postMarketTime,periods.post)) &&
+    postMarketTime >= (derivedPostMarketPrice?.time ?? 0)
+    ? {time:postMarketTime, price:postMarketRaw} : derivedPostMarketPrice;
+  const postMarketPrice = postPrint?.price ?? null;
   const derivedPostMarketMove = calculateExtendedHoursMove(postMarketPrice, price);
   const postMarketChange = toFiniteNumber(result?.meta?.postMarketChange) ??
     derivedPostMarketMove.change;
@@ -269,6 +282,8 @@ function buildQuote(ticker: string, result?: YahooChartResult): StockQuote {
     postMarketChange,
     postMarketChangePercent,
     source: "yahoo-chart",
+    extendedAsOf: marketState === "PRE" && prePrint ? new Date(prePrint.time * 1000).toISOString()
+      : marketState === "POST" && postPrint ? new Date(postPrint.time * 1000).toISOString() : null,
     asOf: (() => {
       const epoch = toFiniteNumber(result?.meta?.regularMarketTime);
       return epoch !== null ? new Date(epoch * 1000).toISOString() : null;

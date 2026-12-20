@@ -75,3 +75,8 @@ details.lens {
     animation:none !important;
   }
 }
+
+.lens > summary.toggle {display:inline-flex;width:auto;min-height:36px;gap:8px}
+.lens[data-framing=Unrated] .name svg,.toggle .label:empty {display:none}
+.lens[data-framing=Unrated] > summary.toggle {font-weight:400;color:#acbfd1}
+.lens .panel .track {display:block;width:min(100%,230px);margin:10px 0 16px}

@@ -32,7 +32,7 @@ export function MarketScout({ signals, history }: {
     })}</div>
     <div className={s.readout}>
       <strong>{ticker} {price === null ? '—' : '$' + price.toFixed(2)}</strong>
-      <small>{point ? 'Chart' : 'Regular'} · {stamp(point?.date ?? active.asOf)}</small>
+      <small>{point ? 'Chart' : active.session ?? 'Regular'} · {stamp(point?.date ?? active.asOf)}</small>
     </div>
     {chart ? <>
       <div className={s.plot}>

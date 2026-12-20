@@ -113,7 +113,7 @@ function SideTelemetry({
         <em>({formatReturn(group.avgReturnPct ?? 0)})</em>
       </span>
       <span className="h2h-picks tnum">
-        {group.pickCount} {group.pickCount === 1 ? "node" : "nodes"} · avg book
+        {group.pickCount} {group.pickCount === 1 ? "pick" : "picks"} · average balance
       </span>
     </div>
   );
@@ -236,7 +236,7 @@ export function HeadToHeadMatchCard({
             statusLabel === "ACTIVE SYNDICATE" || statusLabel === "Live" ? " is-live" : ""
           }`}
         >
-          {statusLabel || "ACTIVE SYNDICATE"}
+          {statusLabel?.startsWith("SYNCING") ? "Waiting for picks" : "Campus matchup"}
         </span>
       </div>
 

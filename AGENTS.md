@@ -16,7 +16,7 @@ Navigation follows src/lib/nav-config.ts. Home, News, Markets (/pulse), Portfoli
 
 ### Home (December 18, 2026 — supersedes earlier Home notes)
 
-Home opens with the general edition at / and the financial edition at /finance. News has a date-ordered feed and World, Finance, Official and Compare sections. Markets keeps the /pulse URL. Finance includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
+Home opens with the general edition at / and Finance at /finance and For You at /for-you. For You owns PersonalDailyBrief, reading history and opt-in guest setup. Default edition is browser-local. News has Latest, World, Business and Compare, with an official sources filter. Markets keeps the /pulse URL. Portfolio owns position analysis. Plus is a pricing survey only.
 
 ### Retirement destination (November 9, 2026)
 

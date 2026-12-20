@@ -167,10 +167,10 @@ function PulseMarketBoardInner() {
           <div className="pulse-ops-session">
             <div>
               <small>Session</small>
-              <strong>{data.sessionLabel ?? "Session unavailable"}</strong>
-              {data.fetchedAt ? (
-                <time className="pulse-ops-updated" dateTime={data.fetchedAt}>
-                  Fetched {new Date(data.fetchedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+              <strong>{data.sessionLabel ?? (data.regularOpen ? "Regular" : "Last close")}</strong>
+              {data.quoteAsOf ? (
+                <time className="pulse-ops-updated" dateTime={data.quoteAsOf}>
+                  SPY · {new Date(data.quoteAsOf).toLocaleString("en-US", {timeZone:"America/New_York", month:"short", day:"numeric",hour:"numeric", minute:"2-digit"})} ET
                 </time>
               ) : null}
             </div>

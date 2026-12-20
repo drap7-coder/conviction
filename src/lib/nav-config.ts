@@ -25,7 +25,7 @@ export const navPages: NavPage[] = [
     icon: Home,
     tone: "amber",
     group: "daily",
-    blurb: "General and Finance editions.",
+    blurb: "General, Finance and For You.",
   },
   {
     href: "/news",
@@ -41,7 +41,7 @@ export const navPages: NavPage[] = [
     icon: BarChart3,
     tone: "teal",
     group: "daily",
-    blurb: "Macro regime, indexes, commodities, and sector leadership.",
+    blurb: "Indexes, sectors, movers and global markets.",
   },
   {
     href: "/crowd",
@@ -57,7 +57,7 @@ export const navPages: NavPage[] = [
     icon: Briefcase,
     tone: "blue",
     group: "daily",
-    blurb: "Your book, watchlist brief, allocation, and Study.",
+    blurb: "Holdings, watchlist and practice portfolios.",
   },
   {
     href: "/retirement",
@@ -114,7 +114,7 @@ export const navTabs = primaryNavTabs;
 
 export function isNavPathActive(pathname: string, href: string): boolean {
   // `/` must not match every route via startsWith.
-  if (href === "/") return pathname === "/" || pathname === "/finance";
+  if (href === "/") return pathname === "/" || pathname === "/finance" || pathname === "/for-you";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

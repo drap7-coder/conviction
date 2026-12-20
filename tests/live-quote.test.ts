@@ -24,7 +24,7 @@ function quote(overrides: Partial<LiveQuoteInput>): LiveQuoteInput {
 
 describe("getLivePrice", () => {
   it("partitions cached payloads when the ET session changes", () => {
-    expect(easternSessionCacheKey(new Date("2026-09-08T07:59:00Z"))).toContain("after_hours");
+    expect(easternSessionCacheKey(new Date("2026-09-08T07:59:00Z"))).toContain("closed");
     expect(easternSessionCacheKey(new Date("2026-09-08T08:01:00Z"))).toContain("pre_market");
   });
   it("calculates the after-hours move from the regular close", () => {
@@ -40,23 +40,6 @@ describe("getLivePrice", () => {
     expect(live.changePercent).toBeCloseTo(1);
   });
 
-  it("shows the completed regular close as context during the after-hours window", () => {
-    const live = getLivePrice(quote({
-      marketState: "CLOSED",
-      price: 102.62,
-      change: -2.83,
-      changePercent: -2.68,
-      postMarketPrice: 103.79,
-      postMarketChange: -2.83,
-      postMarketChangePercent: -2.68,
-    }), new Date("2026-07-23T22:00:00Z"));
-
-    expect(live.label).toBe("After Hours");
-    expect(live.session).toBe("after_hours");
-    expect(live.change).toBeCloseTo(1.17);
-    expect(live.changePercent).toBeCloseTo(1.14, 2);
-  });
-
   it("calculates the pre-market move from the prior regular close", () => {
     const live = getLivePrice(quote({
       marketState: "PRE",
@@ -68,22 +51,6 @@ describe("getLivePrice", () => {
     expect(live.label).toBe("Pre-Market");
     expect(live.change).toBeCloseTo(-2);
     expect(live.changePercent).toBeCloseTo(-2);
-  });
-
-  it("uses a pre print during the ET pre window even when Yahoo has not flipped to PRE", () => {
-    const live = getLivePrice(quote({
-      marketState: "CLOSED",
-      price: 100,
-      change: -1,
-      changePercent: -1,
-      preMarketPrice: 101.25,
-    }), new Date("2026-07-23T12:00:00Z"));
-
-    expect(live.label).toBe("Pre-Market");
-    expect(live.session).toBe("pre_market");
-    expect(live.price).toBe(101.25);
-    expect(live.change).toBeCloseTo(1.25);
-    expect(live.changePercent).toBeCloseTo(1.25);
   });
 
   it("ignores a stale PRE state during the regular session", () => {
@@ -99,48 +66,21 @@ describe("getLivePrice", () => {
     expect(live.session).toBe("regular");
     expect(live.price).toBe(101);
   });
-  it("keeps showing the last after-hours print overnight past 8pm ET", () => {
-    const live = getLivePrice(quote({
-      marketState: "CLOSED",
-      price: 422.6,
-      postMarketPrice: 421.22,
-    }), new Date("2026-08-28T01:30:00Z")); // Thu 9:30pm ET
-
-    expect(live.label).toBe("After Hours");
-    expect(live.session).toBe("after_hours");
-    expect(live.price).toBe(421.22);
-    expect(live.change).toBeCloseTo(-1.38);
+  it.each(["2026-08-28T01:30:00Z", "2026-08-31T00:30:00Z", "2026-08-31T05:00:00Z"])(
+    "uses the regular close outside exchange hours at %s", iso => {
+      const q = quote({marketState:"POST", postMarketPrice:105});
+      expect(getLivePrice(q,new Date(iso))).toMatchObject({price:100, label:null, session:"closed"});
+      expect(getExtendedSessionQuote(q,new Date(iso)).price).toBeNull();
+    });
+  it("rejects previous-session prints, closed exchanges and untimed provider quotes", () => {
+    const now = new Date("2026-07-23T22:00:00Z");
+    for (const q of [quote({marketState:"CLOSED", postMarketPrice:101}),
+      quote({marketState:"POST",postMarketPrice:101,extendedAsOf:null}),
+      quote({marketState:"POST",postMarketPrice:101,extendedAsOf:"2026-07-22T21:00:00Z"})])
+      expect(getLivePrice(q,now).price).toBe(100);
+    expect(getLivePrice(quote({marketState:"PRE",preMarketPrice:99,extendedAsOf:"2026-07-23T11:55:00Z"}),
+      new Date("2026-07-23T12:00:00Z")).price).toBe(99);
   });
-
-  it("keeps Friday after-hours through the weekend (Yahoo leaves the last print up)", () => {
-    const live = getLivePrice(quote({
-      marketState: "CLOSED",
-      price: 201.86,
-      change: 2.09,
-      changePercent: 1.05,
-      postMarketPrice: 204.35,
-    }), new Date("2026-08-31T00:30:00Z")); // Sun 8:30pm ET
-
-    expect(live.label).toBe("After Hours");
-    expect(live.session).toBe("after_hours");
-    expect(live.price).toBe(204.35);
-    expect(live.change).toBeCloseTo(2.49);
-    expect(live.changePercent).toBeCloseTo(1.23, 1);
-  });
-
-  it("keeps Friday after-hours into Monday before pre-market", () => {
-    const live = getLivePrice(quote({
-      marketState: "CLOSED",
-      price: 422.6,
-      postMarketPrice: 421.22,
-    }), new Date("2026-08-31T05:00:00Z")); // Mon 1:00am ET
-
-    expect(live.label).toBe("After Hours");
-    expect(live.session).toBe("after_hours");
-    expect(live.price).toBe(421.22);
-    expect(live.change).toBeCloseTo(-1.38);
-  });
-
   it("falls back to the regular close on the weekend when there is no post print", () => {
     const live = getLivePrice(quote({
       marketState: "CLOSED",
@@ -190,31 +130,6 @@ describe("getExtendedSessionQuote", () => {
     }), new Date("2026-07-23T15:00:00Z"));
 
     expect(extended.sessionLabel).toBeNull();
-    expect(extended.noTrades).toBe(false);
-  });
-
-  it("keeps After Hours overnight when a post print exists", () => {
-    const extended = getExtendedSessionQuote(quote({
-      marketState: "CLOSED",
-      price: 422.6,
-      postMarketPrice: 421.22,
-    }), new Date("2026-08-28T02:00:00Z")); // Thu 10pm ET
-
-    expect(extended.sessionLabel).toBe("After Hours");
-    expect(extended.price).toBe(421.22);
-    expect(extended.noTrades).toBe(false);
-  });
-
-  it("keeps After Hours on the weekend when a Friday post print exists", () => {
-    const extended = getExtendedSessionQuote(quote({
-      marketState: "CLOSED",
-      price: 201.86,
-      postMarketPrice: 204.35,
-    }), new Date("2026-08-31T00:30:00Z")); // Sun 8:30pm ET
-
-    expect(extended.sessionLabel).toBe("After Hours");
-    expect(extended.price).toBe(204.35);
-    expect(extended.change).toBeCloseTo(2.49);
     expect(extended.noTrades).toBe(false);
   });
 

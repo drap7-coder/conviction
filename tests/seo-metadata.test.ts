@@ -20,11 +20,11 @@ describe("SEO metadata", () => {
     expect(SITE_TITLE).not.toContain("Ownership Signals");
     // Benefit-led SERP blurb — outcomes, not a feature inventory.
     expect(SITE_DESCRIPTION.toLowerCase()).toContain("free");
-    expect(SITE_DESCRIPTION).toContain("Pulse");
+    expect(SITE_DESCRIPTION).toContain("markets");
     expect(SITE_DESCRIPTION).toContain("watchlist");
     expect(SITE_DESCRIPTION).toContain("portfolio");
     expect(SITE_DESCRIPTION).not.toContain("smart-money");
-    expect(SITE_DESCRIPTION).toContain("Crowd");
+    expect(SITE_DESCRIPTION).toContain("daily brief");
     expect(SITE_DESCRIPTION).not.toMatch(/organized around you/i);
     expect(SITE_DESCRIPTION).not.toContain("Evidence Detection");
     expect(SITE_DESCRIPTION).not.toContain("Ownership Signals");

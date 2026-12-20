@@ -253,7 +253,7 @@ type PortfolioView = "live" | "watchlist" | "sandbox" | "study";
 const PORTFOLIO_VIEWS: SurfaceSlicerOption[] = [
   { id: "live", label: "Holdings" },
   { id: "watchlist", label: "Watchlist" },
-  { id: "sandbox", label: "Sandbox" },
+  { id: "sandbox", label: "Practice" },
 ];
 
 function parsePortfolioView(searchParams: URLSearchParams): PortfolioView {
@@ -763,9 +763,7 @@ export default function Portfolio() {
         className="pf-view-slicer"
       />
 
-      {view === "sandbox" ? (
-        <WorkspaceViewContext kicker="Personal lab" title="Test the idea before the money" detail="Move allocations, compare risk, and ask IQ what changed in your fictional $100,000 portfolio." tone="sandbox" />
-      ) : view === "study" ? (
+      {view === "study" ? (
         <WorkspaceViewContext kicker="Study mode" title="Learn the shape of a portfolio" detail="Explore proven allocation templates, what each sleeve does, and what can break the approach." tone="study" />
       ) : null}
 

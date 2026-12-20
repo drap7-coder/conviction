@@ -78,7 +78,7 @@ describe("market-data CPU architecture", () => {
     expect(quotes).toContain("unstable_cache");
     expect(trending).toContain("unstable_cache");
     expect(trending).toContain("easternSessionCacheKey");
-    expect(quotes).toContain("s-maxage=300");
+    expect(quotes).toContain("s-maxage=60");
     expect(trending).toContain("s-maxage=300");
   });
 

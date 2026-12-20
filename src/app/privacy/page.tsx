@@ -19,10 +19,12 @@ export default function PrivacyPage() {
           IQBulls collects only what it needs to sign you in, sync the lists you choose,
           and run the product.
         </p>
-        <span className={styles.updated}>Effective October 8, 2026</span>
+        <span className={styles.updated}>Updated December 20, 2026</span>
       </header>
 
       <section className={styles.section}>
+        <h2>What stays on this device</h2>
+        <p>Your default edition and recent seen and read story identifiers are stored in this browser. They are not synced to your account. Clearing site data removes them and any guest lists stored here.</p>
         <h2>What we collect</h2>
         <ul>
           <li>

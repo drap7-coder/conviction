@@ -1,10 +1,8 @@
 import { StoryLens } from "@/components/StoryLens";
 import Link from 'next/link';
 import type { StockHistoryPoint } from '@/lib/market/quotes';
-import { Daily } from './Daily';
 import { featuredReport, stamp, type Brief } from './briefing';
 import { MarketScout } from './MarketScout';
-import { Activity } from './Activity';
 import { HomeLeadMedia } from './HomeLeadMedia';
 import { HomeBullFallback } from './HomeBullFallback';
 import s from './Producer.module.css';
@@ -32,7 +30,10 @@ export function ColdOpen({ brief, history }: { brief: Brief; history: Record<str
         <MarketScout signals={brief.signals} history={history} />
       </aside>
     </div>
-    <Activity />
-    <Daily />
+    <nav className="brief-destinations" aria-label="More market tools">
+      <Link href="/for-you">Your daily brief →</Link>
+      <Link href="/pulse?view=movers">Movers →</Link>
+      <Link href="/portfolio">Portfolio →</Link>
+    </nav>
   </>;
 }

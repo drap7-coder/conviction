@@ -8,8 +8,8 @@ export const revalidate = 900;
 
 export default async function HomePage() {
   const rows = await withPhotos(await worldDesk());
-  return <main className={s.page}>
+  return <main className={s.page+" general-edition"}>
     <Edition />
-    <WorldDesk rows={rows.slice(0,8)} />
+    <WorldDesk rows={rows} />
   </main>;
 }

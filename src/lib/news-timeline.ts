@@ -21,3 +21,19 @@ export function timeline(rows:Dispatch[], official:Official, themes:Pick<MarketN
     return true;
   });
 }
+
+// World listings have a UTC day but no publication time. Interleave them
+// within that date, preserving exact timestamp order for all timed stories.
+export function mixByDay(items:Entry[]) {
+  const days = new Map<number,Entry[]>();
+  for (const item of items) {
+    const day = Math.floor(item.date / 86400000);
+    if (!days.has(day)) days.set(day,[]);
+    days.get(day)!.push(item);
+  }
+  return [...days.values()].flatMap(group=>{
+    const timed = group.filter(item=>item.type!=="World");
+    group.filter(item=>item.type==="World").forEach((item,i)=>timed.splice(2+3*i,0,item));
+    return timed;
+  });
+}

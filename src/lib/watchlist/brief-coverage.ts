@@ -51,7 +51,7 @@ export function createBriefLoader(
       }
       await Promise.all([worker(), worker()]);
       if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-      return { stories: selectBriefStories(stories, now()), checked, failed, fetchedAt: times.length ? Math.min(...times) : null };
+      return { stories: selectBriefStories(stories, now(), stories.length), checked, failed, fetchedAt: times.length ? Math.min(...times) : null };
     },
   };
 }

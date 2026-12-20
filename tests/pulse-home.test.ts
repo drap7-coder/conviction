@@ -49,7 +49,8 @@ describe("Home personal intelligence", () => {
     expect(read("src/app/page.tsx")).toContain("<WorldDesk");
     expect(home).toContain("<MarketScout");
     expect(read("src/app/page.tsx")).not.toContain("fetchStockQuotes");
-    expect(home).toContain("<Daily");
+    expect(home).not.toContain("<Activity");
+    expect(read("src/app/for-you/page.tsx")).toContain("<Daily");
     expect(read("src/components/market/MarketDataGrid.tsx")).toContain("MarketGridSpark");
     expect(read("src/components/market/MarketDataGrid.tsx")).toContain("buildSparklineGeometry");
     expect(read("src/app/globals.css")).toContain("market-data-grid-spark");

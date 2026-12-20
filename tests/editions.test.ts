@@ -24,3 +24,11 @@ it('accepts a publisher image and rejects insecure or lookalike origins', () => 
   expect(preview('https://otherexample.com/a.jpg')).toBeUndefined();
   expect(preview('https://example.com.bad.org/a.jpg')).toBeUndefined();
 });
+
+import { mixByDay } from "../src/lib/news-timeline";
+it("includes world listings within their UTC day and preserves timed article order", () => {
+  const day = Date.parse("2026-12-12");
+  const article = {title:"Title",url:"https://example.com",source:"Publisher",type:"Finance" as const};
+  const feed = mixByDay([3,2,1,0,-1].map(n=>({...article,date:day+n,type:n===0?"World":"Finance"})));
+  expect(feed.map(item=>item.date-day)).toEqual([3,2,0,1,-1]);
+});
