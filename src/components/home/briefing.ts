@@ -5,6 +5,9 @@ export const SYMBOLS = ['SPY', 'QQQ', 'GLD', '^TNX', 'USO'];
 export type Signal = { ticker: string; value: number | null; move: number | null; asOf: string | null; usable: boolean };
 export type HomeStory = MarketNarrativeHeadline & { id: string; topic: string; context: string; trigger: string };
 export type Brief = { signals: Record<string, Signal>; spread: number | null; divergence: boolean; headline: string; summary: string; heroThemeId: string; stories: HomeStory[]; date: string; snapshotLabel: string };
+export function featuredReport(brief: Brief) {
+  return brief.stories.find(story => story.id === brief.heroThemeId && story.imageUrl && story.url);
+}
 export const signed = (n: number | null) => n === null ? 'Unavailable' : `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
 export const stamp = (iso: string | null) => iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : 'Quote time unavailable';
 export function buildBrief(quotes: StockQuote[], stories: HomeStory[] | null, now: Date): Brief {

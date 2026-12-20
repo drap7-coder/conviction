@@ -1,5 +1,6 @@
 "use client";
 
+import { SavingsComparison } from './Scenarios';
 import { useState } from 'react';
 import { usePortfolioData } from '@/components/PortfolioData';
 import { getLivePrice } from '@/lib/market/live-quote';
@@ -117,6 +118,7 @@ export function RetirementPlanner({ suggestedReturns }: { suggestedReturns?: Par
             <p>{base.depletedAge !== null ? `The model cannot cover all planned spending from about age ${base.depletedAge.toFixed(1)}.` : `The model covers planned spending through age ${input.endAge}, ending with ${money(base.endingBalance)}.`}</p>
             {base.gap > 0 ? <><p>{base.extraMonthly === null ? 'There is no accumulation period left in this scenario. Try changing spending, income or retirement timing.' : `${money(base.extraMonthly)} more per month would close the savings-target gap under these assumptions. It does not guarantee funding through age ${input.endAge}.`}</p><div className={styles.leverGrid} aria-label="Ways to improve the projection">{leverScenarios.map(lever => <article key={lever.label}><span>{lever.label}</span><strong>{lever.scenario.gap > 0 ? `${money(lever.scenario.gap)} gap` : 'Savings target covered'}</strong><small>{lever.detail}{lever.scenario.depletedAge !== null ? ` · short near ${lever.scenario.depletedAge.toFixed(0)}` : ` · modeled through ${input.endAge}`}</small></article>)}</div></> : null}
           </section>
+          <SavingsComparison input={input} projected={base.projected}/>
           <figure className={styles.card}><p className={styles.stepLabel}>Step 3</p><h3>Explore the journey</h3><p className={styles.note}>Move through time to see how your balance could change.</p>
             <div className={styles.axis}><span>Balance · $0 at bottom</span><span>Scale up to {money(maxBalance)}</span></div>
             <svg className={styles.chart} viewBox="0 0 800 250" role="img" aria-label={`Three illustrative savings paths from age ${input.currentAge} to ${input.endAge}. Full values are in the scenario table and yearly breakdown below.`}>

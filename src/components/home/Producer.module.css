@@ -96,3 +96,6 @@
   .picks strong { font-size:.9rem; }
   .shortcuts span { width:100%; }
 }
+.page .watchGrid { grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+.page .leadImageLink { aspect-ratio:16/9; }
+.page .leadFigure figcaption a { font:600 1rem/1.35 var(--font-plex-sans),sans-serif; }

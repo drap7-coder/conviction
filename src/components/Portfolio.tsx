@@ -34,6 +34,7 @@ import { ConcentrationNotice } from "@/components/ConcentrationNotice";
 import { PortfolioManager } from "@/components/PortfolioManager";
 import SectorDonut from "@/components/SectorDonut";
 import { PortfolioBenchmarkChart } from "@/components/PortfolioBenchmarkChart";
+import { Concentration } from "./Scenarios";
 import { PortfolioRiskXRay } from "@/components/PortfolioRiskXRay";
 import { PortfolioEventHud } from "@/components/PortfolioEventHud";
 import { ProductStage } from "@/components/ProductStage";
@@ -845,6 +846,7 @@ export default function Portfolio() {
         ) : null}
         {sectorMixCard}
         {allocationPanel}
+        {!calcFailed && <Concentration items={bookHoldings} />}
         <PortfolioRiskXRay result={riskXRay} />
         <PortfolioEventHud tickers={positions.map((position) => position.ticker)} risk={riskXRay} />
         <PortfolioBenchmarkChart

@@ -7,7 +7,7 @@ import s from './Producer.module.css';
 
 export function HomeLeadMedia({ story }: { story: HomeStory }) {
   const [failed, setFailed] = useState(false);
-  if (!story.imageUrl || failed) return null;
+  if (!story.imageUrl) return null;
 
   const picture = (
     <Image
@@ -23,9 +23,10 @@ export function HomeLeadMedia({ story }: { story: HomeStory }) {
   );
 
   return <figure className={s.leadFigure}>
-    {story.url ? <a className={s.leadImageLink} href={story.url} target="_blank" rel="noopener noreferrer" aria-label={`Read: ${story.title}`}>{picture}</a> : picture}
+    {!failed && story.url && <a className={s.leadImageLink} href={story.url} target="_blank" rel="noopener noreferrer" aria-label={`Read: ${story.title}`}>{picture}</a>}
     <figcaption>
-      <strong>{story.topic}</strong>
+      <span>Related reporting · {story.topic}</span>
+      <a href={story.url ?? undefined} target="_blank" rel="noopener noreferrer">{story.title} ↗</a>
       <small>{story.publisher ?? 'Original reporting'}</small>
     </figcaption>
   </figure>;

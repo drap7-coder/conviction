@@ -1,3 +1,4 @@
+import { Membership } from '@/components/home/Daily';
 import { fetchStockQuotes } from '@/lib/market/quotes';
 import { fetchMarketNarrativePulse } from '@/lib/market/market-narratives';
 import { selectPulseHomeStories } from '@/lib/market/pulse-home';
@@ -24,6 +25,7 @@ export default async function HomePage() {
     <main className={`${s.page} home-producer-page`}>
       <ColdOpen brief={brief} history={history} />
       <HomeHeadlines brief={brief} />
+      <Membership />
       <footer className={s.footer}>ETF moves approximate broader markets. This briefing is for information only.</footer>
     </main>
   );
