@@ -13,14 +13,19 @@ export function readFraming(text: string): Reading {
   const plain = text.match(reporting) ?? [];
   const cues = [...new Set([...down, ...up])].slice(0, 4);
   if (text.trim().split(/\s+/).length < 4)
-    return {label:'Unrated', cues, reason:'Too little text to judge the wording.'};
+    return {label:'Unrated', cues, reason:'Too short to judge the tone.'};
   if (down.length && up.length)
-    return {label:'Unrated', cues, reason:'The wording points in both directions. A single label would hide that mix.'};
+    return {label:'Unrated', cues, reason:'This mixes praise and criticism.'};
   const qualifier = text.match(uncertain)?.[0];
-  if (qualifier)
-    return {label:'Unrated', cues: [...new Set([...cues, qualifier.trim()])], reason:'Questions, quotes, predictions and negations need more context to interpret.'};
-  if (down.length) return {label:'Critical', cues, reason:'These words can emphasize damage, conflict or a setback.'};
-  if (up.length) return {label:'Favorable', cues, reason:'These words can emphasize strength, progress or a gain.'};
-  if (plain.length) return {label:'Descriptive', cues:[...new Set(plain)].slice(0,3), reason:'These words describe an action or attribution. The scan found no matching praise or criticism.'};
-  return {label:'Unrated', cues:[], reason:'There are too few recognizable wording cues to place this on the scale.'};
+  if (qualifier) {
+    const reason = text.includes('?') ? 'A question can suggest a view without stating it.'
+      : /[“”"‘']/.test(qualifier) && !/n['’]t/i.test(qualifier) ? 'Quoted words may reflect someone else’s view.'
+      : 'This wording needs more context to judge the tone.';
+    const words = /[a-z]/i.test(qualifier) ? [...cues, qualifier.trim()] : cues;
+    return {label:'Unrated', cues: [...new Set(words)], reason};
+  }
+  if (down.length) return {label:'Critical', cues, reason:'The wording draws attention to a setback or criticism.'};
+  if (up.length) return {label:'Favorable', cues, reason:'The wording emphasizes a gain or a positive outcome.'};
+  if (plain.length) return {label:'Descriptive', cues:[...new Set(plain)].slice(0,3), reason:'The wording reports an action or names a source.'};
+  return {label:'Unrated', cues:[], reason:'No clear tone stands out.'};
 }
