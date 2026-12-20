@@ -9,6 +9,7 @@ import type { StockQuote } from "@/lib/market/types";
 import type { WatchlistEntry } from "@/lib/watchlist/types";
 
 export interface CompanyEvidenceHeadline {
+  publisher?: string | null;
   headline: string;
   url: string | null;
   date: string;

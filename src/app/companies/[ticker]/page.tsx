@@ -18,6 +18,7 @@ import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { fetchStockQuotes } from "@/lib/market/quotes";
 import { CompanySeoSnapshot } from "@/components/CompanySeoSnapshot";
 import "@/app/dashboard.css";
+import "./research.css";
 
 export async function generateStaticParams() {
   return listSeoTickers().map((ticker) => ({ ticker }));
@@ -39,7 +40,6 @@ export async function generateMetadata({
       index: false,
     });
   const companyName = resolvedCompany.companyName ?? upperTicker;
-  const isMarketInstrument = resolvedCompany.source === "market_instrument";
 
   const title = `${companyName} Price, Chart & Market Overview (${upperTicker}) | IQBulls`;
   const description = `View the latest ${companyName} (${upperTicker}) price, market-session movement, chart, volatility context, key metrics and recent news on IQBulls.`;
@@ -76,14 +76,14 @@ export default async function CompanyPage({
   const assetLabel = marketInstrument
     ? marketInstrument.kind === "crypto"
       ? "Cryptocurrency"
-      : `${marketInstrument.tag} ETF`
+      : marketInstrument.tag === "ETF" ? "ETF" : `${marketInstrument.tag} ETF`
     : "Public company";
   const instrumentContext = marketInstrument?.tag === "Commodity"
-    ? "Watch real interest rates, the U.S. dollar, central-bank demand and safe-haven buying—these forces often matter more here than company earnings."
+    ? "Compare the commodity price with the fund. Holdings and contract changes can make their returns differ."
     : marketInstrument?.kind === "crypto"
       ? "Watch liquidity, risk appetite and regulatory developments. This asset does not report company earnings."
       : marketInstrument
-        ? "Follow the market forces behind this fund rather than company filings or quarterly earnings."
+        ? "Check the largest holdings and their weights to see which moves can have the most impact."
         : null;
 
   const path = `/companies/${encodeURIComponent(upperTicker)}`;
@@ -104,7 +104,7 @@ export default async function CompanyPage({
     },
   };
   const breadcrumbs = breadcrumbJsonLd([
-    { name: "Pulse", path: "/pulse" },
+    { name: "Markets", path: "/pulse" },
     { name: companyName, path },
   ]);
 
@@ -123,7 +123,7 @@ export default async function CompanyPage({
       />
 
       <header className="quote-mast">
-        <Link href="/pulse" className="detail-back">← Pulse</Link>
+        <Link href="/pulse" className="detail-back">← Markets</Link>
         <h1>{companyName}</h1>
         <Link href="/portfolio?view=watchlist">My watchlist →</Link>
       </header>
@@ -133,6 +133,7 @@ export default async function CompanyPage({
           <>
             <div className="company-overview-stack">
               <CompanyQuoteCard
+                key={upperTicker}
                 ticker={upperTicker}
                 companyName={companyName}
                 sectorName={sectorName}
@@ -148,6 +149,7 @@ export default async function CompanyPage({
               </section>
             ) : null}
             <div className="company-catalyst-stack">
+              <h2 className="quote-news-title">{upperTicker} in the news</h2>
               <CompanyEvidenceCard
                 key={upperTicker}
                 ticker={upperTicker}
