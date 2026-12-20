@@ -12,13 +12,19 @@ export const revalidate = 300;
 export default async function HomePage() {
   const [quotes, news] = await Promise.allSettled([fetchStockQuotes(SYMBOLS), fetchMarketNarrativePulse(new Map())]);
   const now = new Date();
-  const themes = news.status === 'fulfilled' ? selectPulseHomeStories(news.value.themes, now.getTime()).todaysBrief : [];
+  const edition = selectPulseHomeStories(news.status === 'fulfilled' ? news.value.themes : [], now.getTime());
+  const themes = edition.worthUnderstanding ? [...edition.todaysBrief, edition.worthUnderstanding] : edition.todaysBrief;
+  const seen = new Set<string>();
   const stories = themes.flatMap(theme => {
     const headline = pickHomepageHeadline(theme);
-    if (!headline) return [];
+    if (!headline?.url || !Number.isFinite(Date.parse(headline.date))) return [];
+    const key = headline.title.trim().toLowerCase();
+    if (seen.has(key) || seen.has(headline.url)) return [];
+    seen.add(key);
+    seen.add(headline.url);
     const copy = HOME_EDITORIAL_THEMES[theme.id] ?? { label: theme.label, why: 'Read the source before connecting this story to an investment decision.', trigger: 'Watch for confirmation in company guidance or market prices.' };
     return [{ ...headline, id: theme.id, topic: copy.label, context: copy.why, trigger: copy.trigger }];
-  }).slice(0, 3);
+  });
   const brief = buildBrief(quotes.status === 'fulfilled' ? quotes.value : [], stories, now);
   const history = Object.fromEntries(quotes.status === 'fulfilled' ? quotes.value.map(q => [q.ticker, q.sparkline]) : []);
   return (

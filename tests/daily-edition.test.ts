@@ -11,10 +11,12 @@ it("only counts cohorts on the first, next and seventh UTC days", () => {
 });
 
 it("requires the photo and link to belong to the same matching report", () => {
-  const item = {id:"market",url:"https://example.com/report",imageUrl:"https://example.com/photo"} as HomeStory;
-  const brief = buildBrief([], [{...item,id:"other"},{...item,url:null},{...item,imageUrl:null}], new Date());
+  const item = {id:"market",date:"2026-12-18",url:"https://example.com/report",imageUrl:"https://example.com/photo"} as HomeStory;
+  const brief = buildBrief([], [{...item,url:null},{...item,imageUrl:null}], new Date());
   expect(featuredReport(brief)).toBeUndefined();
-  expect(featuredReport({...brief,stories:[...brief.stories,item]})).toBe(item);
+  const other = {...item,id:"other"};
+  expect(featuredReport({...brief,stories:[other]})).toBe(other);
+  expect(featuredReport({...brief,stories:[other,item]})).toBe(item);
 });
 
 it("does not restore a rejected sales headline when it is the only item", () => {

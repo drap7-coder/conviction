@@ -858,20 +858,13 @@ export default function Portfolio() {
         </>
       ) : (
         <section className="pf-empty-prompt" aria-labelledby="portfolio-empty-title">
-          <span className="pf-empty-mark" aria-hidden="true">
-            <img src="/icon.png" alt="" />
-          </span>
-          <div className="pf-empty-copy">
-            <span className="pf-section-eyebrow">Your market home base</span>
-            <h2 id="portfolio-empty-title">Start with one holding.</h2>
-            <p>Add a company and the shares you own. See your value, today’s move, and portfolio mix as soon as it saves.</p>
-          </div>
+          <h2 id="portfolio-empty-title" className="sr-only">Set up your portfolio</h2>
           <div className="pf-empty-actions">
             <button type="button" className="pf-empty-action" onClick={() => goStudy()}>
               <span className="pf-empty-action-icon" aria-hidden="true">◎</span>
               <span>
                 <strong>Explore a template</strong>
-                <small>See how proven portfolio shapes behave.</small>
+                <small>Compare sample allocations before adding holdings.</small>
               </span>
               <span aria-hidden="true">→</span>
             </button>

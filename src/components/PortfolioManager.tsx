@@ -282,7 +282,7 @@ export function PortfolioManager({ onboarding = false, onFirstHoldingSaved }: { 
         aria-label="Add a portfolio holding"
       >
         <div className="list-compose-copy">
-          <span className="list-compose-eyebrow">Two quick details</span>
+          {!onboarding && <span className="list-compose-eyebrow">Two quick details</span>}
           <strong className="list-compose-title">{positions.length === 0 ? "Your first holding" : "Add a holding"}</strong>
           <span className="data-manager-compose-hint">
             Search a company, then enter how many shares you own.

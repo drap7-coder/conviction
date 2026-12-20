@@ -98,3 +98,35 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pul
     max-width: 96px;
   }
 }
+
+.sector-read { margin:0 0 18px; border-block:1px solid #404952; font-size:.86rem; color:#c6d0da; font-variant-numeric:tabular-nums; }
+.sector-read summary,.sector-read li { display:grid; grid-template-columns:auto minmax(80px,1fr) auto auto; align-items:center; gap:16px; min-height:52px; padding:6px 10px; }
+.sector-read summary { cursor:pointer; list-style:none; }
+.sector-read summary::marker { content:""; }
+.sector-read summary::before,.sector-read summary::after { display:none; content:none; }
+.sector-read summary::-webkit-details-marker { display:none; }
+.sector-read summary strong { color:#f5f5f2; }
+.sector-read summary b,.sector-read li a { color:#92cfff; }
+.sector-read summary b::after { content:" ＋"; }
+.sector-read[open] summary b::after { content:" −"; }
+.breadth-track { display:flex; height:8px; overflow:hidden; border-radius:3px; }
+.breadth-track i { background:#8996a2; }
+.breadth-track i:first-child { background:#73e1af; }
+.breadth-track i:last-child { background:#ff9288; }
+.sector-read ol { padding:0; }
+.sector-read li { grid-template-columns:minmax(140px,1fr) 2fr 66px; min-height:44px; border-top:1px solid #30373b; }
+.sector-read li strong { text-align:right; }
+.sector-read li span { position:relative; height:22px; background:linear-gradient(90deg,transparent 49.8%,#78848d 50%,transparent 50.2%); }
+.sector-read li i { position:absolute; top:4px; height:14px; }
+@media(max-width:700px) {
+  .sector-read summary { grid-template-columns:1fr auto; gap:6px; padding:12px 0; }
+  .breadth-track { grid-area:3/1/4/3; }
+  .sector-read summary b { grid-area:1/2/3/3; }
+  .sector-read li { padding-inline:0; gap:4px; font-size:.78rem; }
+}
+@media(min-width:1060px) {
+  html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-index-board .market-data-grid:has(> .market-data-grid-row:nth-child(5):last-child) {
+    grid-template-columns:repeat(4,minmax(0,1fr)); padding:0; gap:10px;
+  }
+  html[data-theme="dark"] .pulse-page.pulse-approachable:not(.home-page) .pulse-index-board .market-data-grid-row:not(.is-head) { padding:12px; }
+}

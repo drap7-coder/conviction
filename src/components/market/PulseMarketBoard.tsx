@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { PulseData, PulseGlobalMarket, PulseSector } from "@/app/api/market/pulse/route";
+import { SectorBreadth } from "./SectorBreadth";
 import { PageLoadingMotion } from "@/components/PageLoadingMotion";
 import { SurfaceSlicer, type SurfaceSlicerOption } from "@/components/SurfaceSlicer";
 import { MarketMovesPanel } from "@/components/market/MarketMovesPanel";
@@ -193,6 +194,7 @@ function PulseMarketBoardInner() {
 
       {data && view === "markets" ? (
         <>
+          <SectorBreadth sectors={data.sectors ?? []} />
           <IndexScoreboard
             markets={majorIndexes}
             sessionLabel={data.sessionLabel}

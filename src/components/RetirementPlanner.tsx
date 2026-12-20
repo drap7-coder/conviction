@@ -84,15 +84,15 @@ export function RetirementPlanner({ suggestedReturns }: { suggestedReturns?: Par
     <section className={styles.journeyStage} aria-label="Retirement journey overview">
       <div className={styles.stageGlow} aria-hidden="true" />
       <div className={styles.stageCopy}>
-        <p className={styles.stageLabel}><span /> Your private planning sandbox</p>
-        <h2 id="retirement-title">See the years<br /><em>ahead.</em></h2>
-        <p>Set a few basics. See the tradeoffs, then shape a path that feels workable.</p>
+        <p className={styles.stageLabel}><span /> {isSampleBaseline ? 'Example plan' : 'Your assumptions'}</p>
+        <h2 id="retirement-title">{base ? <>At age {input.retirementAge}<br /><em>{money(base.projected)}</em></> : "Check your plan"}</h2>
+        <p>{base ? `Projected savings with ${money(input.monthlySavings)} a month and a ${input.preReturn}% annual return before retirement.` : "Review the inputs below to see a projection."}</p>
         <nav className={styles.jumpLinks} aria-label="Planning sections"><a href="#retirement-start">Start your plan <span aria-hidden="true">↓</span></a></nav>
         <p className={styles.stagePrivacy}>Illustrative only · Today&apos;s dollars · Nothing is saved</p>
       </div>
       <div className={styles.futureOrb} aria-hidden="true">
         <div className={styles.orbitOne} /><div className={styles.orbitTwo} />
-        <div className={styles.orbCore}><span>Projected at {Number.isFinite(input.retirementAge) ? input.retirementAge : '—'}</span><strong>{base ? money(base.projected) : '—'}</strong><small>in today&apos;s dollars</small></div>
+        <div className={styles.orbCore}><span>Savings target</span><strong>{base ? money(base.target) : '—'}</strong><small>in today&apos;s dollars</small></div>
       </div>
       <div className={styles.missionStrip}>
         <div><span>Now</span><strong>{Number.isFinite(input.currentAge) ? input.currentAge : '—'}</strong><small>Build</small></div>

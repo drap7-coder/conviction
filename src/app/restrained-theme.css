@@ -1993,3 +1993,32 @@ html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pul
 html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item { color:#bdc8d5 !important; }
 html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item.active { color:#77e4b8 !important; }
 html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item .bottom-tab-icon { color:inherit !important; }
+
+/* A shared publication heading and quieter research tools across destinations. */
+html[data-theme="dark"][data-accent="blue"] :is(.edition-mast,.pulse-dashboard-intro) h1 {
+  font: 500 clamp(2rem,3vw,2.6rem)/1.12 Georgia,serif;
+  letter-spacing:-.04em;
+}
+html[data-theme="dark"][data-accent="blue"] .portfolio-page .portfolio-cost-toggle {
+  color:#9ed6ff !important;
+  background:#1c2833 !important;
+  border-color:#455566 !important;
+  min-height:44px;
+}
+html[data-theme="dark"][data-accent="blue"] .app-shell .ask-iqbulls {
+  border:none !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  padding-block:8px;
+}
+@media(max-width:740px) {
+  html[data-theme="dark"] .app-shell .ask-iqbulls:not(:focus-within) .ask-iqbulls-prompts { display:none; }
+  html[data-theme="dark"][data-accent="blue"] .page-slot :is(.pulse-producer-page,.producer-workspace-page) {
+    width:100%; padding-inline:4px;
+  }
+}
+.news-producer-page .pulse-news-filter-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.reading-order { display:flex; gap:14px; }
+.reading-order button { min-height:44px; font:600 .92rem var(--font-plex-sans),sans-serif; border:0; border-bottom:2px solid transparent; padding:0; background:none; color:#bfccd8; cursor:pointer; }
+.reading-order button[aria-pressed=true] { color:#f6f4ee; border-color:#7edfc2; }
+.portfolio-page .pf-empty-prompt .list-compose-copy .data-manager-compose-hint { color:#c6d0da; }

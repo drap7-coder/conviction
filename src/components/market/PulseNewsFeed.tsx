@@ -113,7 +113,7 @@ function buildMoreFeed(
   const items: FeedItem[] = [];
   const maxRounds = filter === "all" ? 3 : 9;
 
-  for (let round = 1; round <= maxRounds; round += 1) {
+  for (let round = 0; round <= maxRounds; round += 1) {
     const roundItems = eligible
       .map((theme) => ({ theme, headline: theme.headlines[round] }))
       .filter(
@@ -308,6 +308,7 @@ export function PulseNewsFeed({
   /** Split Brief vs Headlines when the parent owns a ViewSwitcher. */
   section?: "all" | "brief" | "headlines";
 }) {
+  const [latest, setLatest] = useState(false);
   const [activeTheme, setActiveTheme] = useState<ThemeFilter>("all");
   const [expanded, setExpanded] = useState(false);
   const rankedThemes = useMemo(
@@ -334,7 +335,7 @@ export function PulseNewsFeed({
 
   useEffect(() => {
     setExpanded(false);
-  }, [activeTheme]);
+  }, [activeTheme, latest]);
 
   if (status === "unavailable" || rankedThemes.length === 0) {
     return (
@@ -347,28 +348,35 @@ export function PulseNewsFeed({
   }
 
   const seen = new Set<string>();
-  if (section !== "headlines") {
+  if (section !== "headlines" && !latest) {
     visibleThemes.forEach((theme,index) => {
       const picture = pickHeroHeadline(theme);
       const story = index === 0 || usableHeadlineImage(picture?.imageUrl) ? picture ?? primaryHeadline(theme) : primaryHeadline(theme);
       if (story) seen.add(story.title.trim().toLowerCase());
     });
   }
-  const distinct = moreItems.filter(item => {
+  const feed = latest ? moreItems
+    .filter(item => item.url && Number.isFinite(Date.parse(item.date)))
+    .toSorted((a, b) => Date.parse(b.date) - Date.parse(a.date)) : moreItems;
+  const distinct = feed.filter(item => {
     const key = item.title.trim().toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
   const visibleItems = distinct.slice(0, expanded ? distinct.length : 8);
-  const showBrief = section === "all" || section === "brief";
+  const showBrief = !latest && (section === "all" || section === "brief");
   const showHeadlines = section === "all" || section === "headlines";
 
   return (
     <section className="pulse-news-feed" aria-label="Market news">
       <div className="pulse-news-filter-bar">
+        {section === "all" && <div className="reading-order" role="group" aria-label="Story order">
+          <button aria-pressed={!latest} onClick={()=>setLatest(false)}>Top stories</button>
+          <button aria-pressed={latest} onClick={()=>setLatest(true)}>Latest</button>
+        </div>}
         <label className="pulse-news-theme-menu">
-          <span>Browse by topic</span>
+          <span className="sr-only">Browse by topic</span>
           <select
             value={activeTheme}
             onChange={(event) => {
@@ -387,6 +395,7 @@ export function PulseNewsFeed({
         </label>
       </div>
 
+      {latest && distinct.length === 0 && <p role="status">No dated reports for this topic.</p>}
       <div className="pulse-news-brief-grid" role="feed" aria-busy="false">
           {showBrief
             ? visibleThemes.map((theme, index) => (
