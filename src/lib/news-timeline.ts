@@ -1,0 +1,23 @@
+import type { Dispatch } from './world-desk';
+import type { officialNews } from './official-news';
+import type { MarketNarrativeTheme } from './market/market-narratives';
+
+export type Official = Awaited<ReturnType<typeof officialNews>>;
+type Entry = {date:number; title:string; url:string; source:string; image?:string|null; type:'World'|'Finance'|'Official'; row?:Dispatch};
+
+export function timeline(rows:Dispatch[], official:Official, themes:Pick<MarketNarrativeTheme,'headline'|'headlines'|'label'>[]) {
+  const stories:Entry[] = rows.map(row=>({date:Date.parse(row.day), title:row.text,url:row.sources[0].url,source:row.sources[0].host,type:'World',row}));
+  for (const item of official.items) stories.push({...item,type:'Official'});
+  for(const theme of themes) for(const story of theme.headline ? [theme.headline,...theme.headlines] : theme.headlines) {
+    if (!story.url || !/^https?:\/\//i.test(story.url)) continue;
+    stories.push({title:story.title,url:story.url,date:Date.parse(story.date),image:story.imageUrl,source:story.publisher || theme.label,type:'Finance'});
+  }
+  const seen = new Set<string>();
+  return stories.filter(item=>Number.isFinite(item.date)).sort((a,b)=>b.date-a.date).filter(item=>{
+    const title=item.title.trim().toLowerCase();
+    if(!title || seen.has(title) || seen.has(item.url)) return false;
+    seen.add(title);
+    seen.add(item.url);
+    return true;
+  });
+}

@@ -2143,3 +2143,9 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quot
     & .company-quote-chart-surface { padding:8px; }
   }
 }
+
+/* Keep market prompts available without a second toolbar. */
+.ask-drawer > summary {display:flex;align-items:center;gap:7px;justify-content:center;width:fit-content;min-height:40px;margin-left:auto;cursor:pointer;color:var(--sky);font-size:.85rem}
+.ask-drawer > summary::after {content:"+"}
+.ask-drawer[open] > summary::after {content:"−"}
+.ask-drawer:not([open]) {margin-bottom:-8px}

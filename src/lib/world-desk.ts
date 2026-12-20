@@ -7,6 +7,7 @@ const publishers = new Set((
 ).split(' '));
 
 export type Dispatch = {
+  image?: string;
   day: string;
   topic: string;
   text: string;

@@ -45,9 +45,10 @@ describe("Home personal intelligence", () => {
   it("keeps the market command on Home and market tables on Pulse", () => {
     const home = read("src/components/home/ColdOpen.tsx");
     const pulse = read("src/components/market/PulseDashboard.tsx");
-    const page = read("src/app/page.tsx");
-    expect(home).toContain("<WorldDesk");
-    expect(home.indexOf("<WorldDesk")).toBeLessThan(home.indexOf("<MarketScout"));
+    const page = read("src/app/finance/page.tsx");
+    expect(read("src/app/page.tsx")).toContain("<WorldDesk");
+    expect(home).toContain("<MarketScout");
+    expect(read("src/app/page.tsx")).not.toContain("fetchStockQuotes");
     expect(home).toContain("<Daily");
     expect(read("src/components/market/MarketDataGrid.tsx")).toContain("MarketGridSpark");
     expect(read("src/components/market/MarketDataGrid.tsx")).toContain("buildSparklineGeometry");
