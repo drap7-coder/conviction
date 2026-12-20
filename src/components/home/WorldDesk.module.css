@@ -23,3 +23,5 @@
 .front,.list {grid-template-columns:1fr}
 .front article:first-child h3 {font-size:1.48rem}
 }
+.desk {scroll-margin-top:150px}
+.list + .filters {margin-top:16px}

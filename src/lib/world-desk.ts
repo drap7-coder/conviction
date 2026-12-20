@@ -3,7 +3,7 @@ const publishers = new Set((
   'theguardian.com cbc.ca abc.net.au npr.org nytimes.com washingtonpost.com wsj.com bloomberg.com ' +
   'cnn.com cnbc.com abcnews.go.com nbcnews.com cbsnews.com pbs.org politico.com ft.com ' +
   'un.org who.int nasa.gov noaa.gov usgs.gov nature.com science.org espn.com nhk.or.jp ' +
-  'scmp.com timesofindia.indiatimes.com thehindu.com straitstimes.com euronews.com sky.com'
+  'scmp.com timesofindia.indiatimes.com thehindu.com straitstimes.com euronews.com sky.com channelnewsasia.com kyivpost.com tbsnews.net ynetnews.com english.alarabiya.net'
 ).split(' '));
 
 export type Dispatch = {
@@ -18,6 +18,7 @@ export function parseDay(raw: string, day: string, page: string): Dispatch[] {
   let topic = '';
   const results: Dispatch[] = [];
   for (const line of raw.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
+    if (line.trim().startsWith("'''")) topic = '';
     const heading = /^'''([\w ,&-]+)'''/.exec(line.trim());
     if (heading) topic = heading[1];
     if (!topic || !line.startsWith('*')) continue;
@@ -39,17 +40,30 @@ export function parseDay(raw: string, day: string, page: string): Dispatch[] {
 export function selectDispatches(rows: Dispatch[]) {
   const seen = new Set<string>();
   const topics = new Set<string>();
+  const ordered: Dispatch[] = [];
   const first: Dispatch[] = [], rest: Dispatch[] = [];
   // Prefer wider coverage within a date, preserving contributor order on ties.
   const ranked = [...rows].sort((a,b) => b.day.localeCompare(a.day) || b.sources.length - a.sources.length);
   for (const row of ranked) {
-    const keys = [row.text.toLowerCase(), ...row.sources.map(s => s.url.split(/[?#]/)[0])];
+    const keys = [row.text.toLowerCase(), ...row.sources.map(source => {
+      const url = new URL(source.url);
+      url.hash = '';
+      for (const key of [...url.searchParams.keys()]) {
+        if (/^(utm_|fbclid$|gclid$)/i.test(key)) url.searchParams.delete(key);
+      }
+      return url.href;
+    })];
     if (keys.some(key => seen.has(key))) continue;
     keys.forEach(key => seen.add(key));
+    if (first.length && first[0].day !== row.day) {
+      ordered.push(...first, ...rest);
+      first.length = rest.length = 0;
+      topics.clear();
+    }
     (topics.has(row.topic) ? rest : first).push(row);
     topics.add(row.topic);
   }
-  return [...first, ...rest];
+  return [...ordered, ...first, ...rest];
 }
 
 export async function worldDesk(now = Date.now()) {

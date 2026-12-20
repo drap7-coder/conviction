@@ -30,7 +30,7 @@ export default async function HomePage() {
   const history = Object.fromEntries(quotes.status === 'fulfilled' ? quotes.value.map(q => [q.ticker, q.sparkline]) : []);
   return (
     <main className={`${s.page} home-producer-page`}>
-      <ColdOpen rows={world.status === 'fulfilled' ? world.value : []} brief={brief} history={history} />
+      <ColdOpen rows={world.status === 'fulfilled' ? world.value.slice(0, 3) : []} brief={brief} history={history} />
       <HomeHeadlines brief={brief} />
       <Membership />
       <footer className={s.footer}>ETF moves approximate broader markets. This briefing is for information only.</footer>

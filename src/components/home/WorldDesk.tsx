@@ -28,20 +28,27 @@ function Report({ row }: { row: Dispatch }) {
 
 export function WorldDesk({rows, compact = false}: { rows: Dispatch[]; compact?: boolean }) {
   const [topic,setTopic] = useState('');
+  const [expanded,setExpanded] = useState(false);
   const topics = Array.from(new Set(rows.map(row => row.topic)));
-  const filtered = rows.filter(row => !topic || row.topic === topic);
-  const list = compact ? rows.slice(0,3) : filtered;
+  const active = topics.includes(topic) ? topic : '';
+  const filtered = rows.filter(row => !active || row.topic === active);
+  const list = compact ? rows.slice(0,3) : expanded ? filtered : filtered.slice(0,6);
   if (!rows.length) return <p className={s.note}>World coverage is temporarily unavailable. <a href="https://en.wikipedia.org/wiki/Portal:Current_events">Browse Current Events ↗</a></p>;
   return <section className={s.desk} aria-label="World briefing">
     <div className={s.head}><h2>Across the world</h2>
-      <div className={s.links}><a href="#wall-street">Wall Street ↓</a>{compact && <Link href="/news">All news →</Link>}</div>
+      <div className={s.links}>{!compact && <a href="#official">Official releases ↓</a>}<a href="#wall-street">Wall Street ↓</a>{compact && <Link href="/news">All news →</Link>}</div>
     </div>
     {!compact && <div className={s.filters}>{['',...topics].map(t =>
-      <button key={t} aria-pressed={topic===t} onClick={()=>setTopic(t)}>{t || 'All reports'}</button>)}</div>}
+      <button key={t} aria-pressed={active===t} onClick={()=>{setTopic(t); setExpanded(false);}}>{t || 'All reports'}</button>)}</div>}
     <div className={compact ? s.front : s.list}>{list.map(row => <Report row={row} key={row.sources[0].url} />)}</div>
+    {!compact && filtered.length > 6 && <div className={s.filters}>
+      <button aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+        {expanded ? 'Show fewer reports' : `Show ${filtered.length - 6} more reports`}
+      </button>
+    </div>}
     <div className={s.note}>Summaries adapted from Wikipedia Current Events contributors under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
       <details><summary>How we select stories</summary>
-        We review the latest three UTC calendar dates automatically, showing one item per topic before repeats. Dates refer to the event listing.
+        We review the latest three UTC calendar dates automatically, showing newer dates first and one item per topic before repeats within each date. Dates refer to the event listing.
         We link to selected outlets cited by contributors. Outlets can share a wire report. Multiple links do not establish independent verification.
         Market questions are from IQBulls and imply no causal connection. For updates or corrections, follow the original summary and its revision history.
       </details>
