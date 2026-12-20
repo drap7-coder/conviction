@@ -9,17 +9,19 @@ import s from './Producer.module.css';
 
 const markets = [['SPY','S&P 500'],['QQQ','Nasdaq 100'],['GLD','Gold'],['USO','Oil']] as const;
 
-export function MarketScout({ signals, history }: {
+export function MarketScout({ signals, history, compact = false }: {
+  compact?: boolean;
   signals: Record<string, Signal>;
   history: Record<string, StockHistoryPoint[]>;
 }) {
   const [ticker, select] = useState('SPY');
   const [index, inspect] = useState<number | null>(null);
-  const chart = homeChart(history[ticker] ?? []);
+  const chart = signals[ticker].usable ? homeChart(history[ticker] ?? []) : null;
   const active = signals[ticker];
+  const extended = chart && active.asOf && Date.parse(chart.last) > Date.parse(active.asOf);
   const rate = signals['^TNX'];
   const point = index === null ? undefined : chart?.points[index];
-  const price = point?.close ?? active.value;
+  const price = point?.close ?? (active.usable ? active.value : null);
   return <section aria-label="Explore market ETFs">
     <div className={s.picks}>{markets.map(([symbol, label]) => {
       const item = signals[symbol];
@@ -55,8 +57,9 @@ export function MarketScout({ signals, history }: {
           }} onPointerLeave={e=>{ if (e.pointerType === "mouse") inspect(null); }} />
       </div>
       <div className={s.range}><span>Low ${chart.low.toFixed(2)}</span><span>High ${chart.high.toFixed(2)}</span></div>
-      <small>Chart through {stamp(chart.last)} · ETF quotes may be delayed</small>
+      <small>{extended ? 'Extended trading through' : 'Chart through'} {stamp(chart.last)} · Quotes may be delayed</small>
     </> : <p>Price history unavailable</p>}
+    {!compact && <>
     <div className={s.range}><span>10Y Treasury {rate.usable && rate.value !== null ? rate.value.toFixed(2)+'%' : '—'}</span>
       <Link href={'/companies/'+ticker}>Research {ticker} →</Link></div>
     <div className={s.shortcuts}>
@@ -64,5 +67,6 @@ export function MarketScout({ signals, history }: {
       <Link href="/portfolio">My portfolio</Link>
       <Link href="/portfolio?view=watchlist">My watchlist</Link>
     </div>
+    </>}
   </section>;
 }
