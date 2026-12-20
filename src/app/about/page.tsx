@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { pageMetadata } from "@/lib/seo";
 import {
   PRODUCT_ABOUT_LEDE,
@@ -19,7 +20,7 @@ export default function AboutPage() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <img
+        <Image
           className={styles.brandMark}
           src="/iqbulls-bull.png"
           alt=""

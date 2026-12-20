@@ -613,7 +613,7 @@ html[data-theme="dark"] .pulse-page:not(.home-page) .pulse-market-glance::after 
   right: clamp(18px, 4vw, 48px);
   width: clamp(175px, 24vw, 285px);
   aspect-ratio: 1128 / 700;
-  background: url("/iqbulls-bull.png") center / contain no-repeat;
+  background: url("/_next/image?url=%2Fiqbulls-bull.png&w=384&q=75") center / contain no-repeat;
   opacity: .14;
   pointer-events: none;
   content: "";
@@ -704,7 +704,7 @@ html[data-theme="dark"] .pulse-page:not(.home-page) .pulse-index-board > .market
   right: 12px;
   width: 58px;
   aspect-ratio: 1128 / 700;
-  background: url("/iqbulls-bull.png") center / contain no-repeat;
+  background: url("/_next/image?url=%2Fiqbulls-bull.png&w=128&q=75") center / contain no-repeat;
   opacity: .075;
   transform: translateY(-50%);
   pointer-events: none;

@@ -4,7 +4,7 @@ import {
   isUsableArticleImage,
   resolveArticleImageUrl,
 } from "@/lib/evidence/article-image";
-import { fetchGoogleNewsRss, fetchRssNews } from "@/lib/evidence/news-rss";
+import { fetchRssNews } from "@/lib/evidence/news-rss";
 
 const CACHE_SECONDS = 5 * 60;
 /** Drop stories older than this from News themes — RSS can keep wire pieces for days. */
@@ -25,7 +25,6 @@ export type NarrativeHeatmapGroup =
 export interface NarrativeThemeConfig {
   id: string;
   label: string;
-  query: string;
   newsTicker: string;
   /** Which Pulse heatmap shell owns this narrative. */
   heatmapGroup: NarrativeHeatmapGroup;
@@ -37,7 +36,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "ai-compute",
     label: "AI + Compute",
-    query: "Nvidia",
     newsTicker: "NVDA",
     heatmapGroup: "Major Index",
     assets: [
@@ -50,7 +48,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "rates-fed",
     label: "Rates + Style",
-    query: "Federal Reserve",
     newsTicker: "TLT",
     heatmapGroup: "Themes",
     assets: [
@@ -63,7 +60,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "energy-oil",
     label: "Energy + Metals",
-    query: "oil",
     newsTicker: "USO",
     heatmapGroup: "Commodity",
     assets: [
@@ -77,7 +73,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "crypto-liquidity",
     label: "Crypto + Liquidity",
-    query: "Bitcoin",
     newsTicker: "BTC-USD",
     heatmapGroup: "Crypto",
     assets: [
@@ -89,7 +84,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "trade-supply",
     label: "Trade + Global",
-    query: "tariffs",
     newsTicker: "MCHI",
     heatmapGroup: "International",
     assets: [
@@ -102,7 +96,6 @@ export const MARKET_NARRATIVE_THEMES: NarrativeThemeConfig[] = [
   {
     id: "consumer-demand",
     label: "Sector Leadership",
-    query: "inflation",
     newsTicker: "XLY",
     heatmapGroup: "Industries",
     assets: [
@@ -391,14 +384,7 @@ async function fetchTheme(
   assets: NarrativeAssetMove[],
   now: Date,
 ): Promise<MarketNarrativeTheme> {
-  // Yahoo by ticker + Google by ticker/theme query for broader, more relevant coverage.
-  const [yahooHeadlines, googleTickerHeadlines, googleThemeHeadlines] = await Promise.all([
-    fetchRssNews(config.newsTicker, 10).catch(() => []),
-    fetchGoogleNewsRss(config.newsTicker, 10, config.query, { recentDays: NEWS_THEME_MAX_AGE_DAYS }).catch(() => []),
-    fetchGoogleNewsRss(config.newsTicker, 8, config.label, { recentDays: NEWS_THEME_MAX_AGE_DAYS }).catch(() => []),
-  ]);
-
-  const pool = [...yahooHeadlines, ...googleTickerHeadlines, ...googleThemeHeadlines];
+  const pool = await fetchRssNews(config.newsTicker, 20).catch(() => []);
   const headlines = dedupeNarrativeHeadlines(
     rankHeadlines(
       pool
@@ -559,6 +545,6 @@ export async function fetchMarketNarrativePulse(
     themes,
     fetchedAt: bucketedNow.toISOString(),
     methodology:
-      "Ranks broad market narratives by news coverage (Yahoo + Google RSS), headline relevance, and linked-asset price reaction.",
+      "Ranks broad market narratives by news coverage (Yahoo Finance RSS), headline relevance, and linked-asset price reaction.",
   };
 }

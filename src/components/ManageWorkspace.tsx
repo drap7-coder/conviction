@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GuestModeBanner } from "@/app/components/GuestModeBanner";
 import Watchlist from "@/components/Watchlist";
@@ -113,7 +114,7 @@ function ManageWorkspaceInner({
             variant="manage"
             aria-label="Manage workspace"
             mark={
-              <img
+              <Image
                 className="product-stage-brand-mark"
                 src="/iqbulls-bull.png"
                 alt=""

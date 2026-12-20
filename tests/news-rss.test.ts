@@ -171,3 +171,27 @@ describe("RSS news metadata", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("public feed efficiency", () => {
+  it("shares simultaneous requests but releases the in-flight entry", async () => {
+    const xml = "<rss><item><title>Report</title><link>https://example.org/story</link></item></rss>";
+    const request = vi.fn(async () => new Response(xml));
+    vi.stubGlobal("fetch", request);
+    const [a,b] = await Promise.all([fetchRssNews("spy"), fetchRssNews("SPY")]);
+    expect(a).toEqual(b);
+    expect(a).toHaveLength(1);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({next:{revalidate:300}}));
+    await fetchRssNews("SPY");
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops after the two Yahoo endpoints and retries on a later request", async () => {
+    const request = vi.fn(async (_url: string) => new Response(null,{status:429}));
+    vi.stubGlobal("fetch", request);
+    expect(await fetchRssNews("NVDA")).toEqual([]);
+    expect(request.mock.calls.map(([url]) => new URL(url).hostname)).toEqual(["finance.yahoo.com","feeds.finance.yahoo.com"]);
+    await fetchRssNews("NVDA");
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+});
