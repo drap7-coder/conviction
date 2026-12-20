@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchRssNews } from "@/lib/evidence/news-rss";
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -50,7 +51,7 @@ describe("RSS news metadata", () => {
 
   it("falls back to enclosure, thumbnail, then the first description image", async () => {
     const enclosureXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Oil jumps</title>
         <link>https://example.com/oil</link>
         <enclosure url="https://media.example.com/oil.png" type="image/png" />
@@ -60,7 +61,7 @@ describe("RSS news metadata", () => {
     expect((await fetchRssNews("USO", 1))[0]?.metadata?.imageUrl).toBe("https://media.example.com/oil.png");
 
     const thumbXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Bitcoin rally</title>
         <link>https://example.com/btc</link>
         <media:thumbnail url="https://media.example.com/btc-thumb.webp" />
@@ -70,7 +71,7 @@ describe("RSS news metadata", () => {
     expect((await fetchRssNews("BTC-USD", 1))[0]?.metadata?.imageUrl).toBe("https://media.example.com/btc-thumb.webp");
 
     const plainThumbXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Silver climbs</title>
         <link>https://example.com/silver</link>
         <thumbnail url="https://media.example.com/silver.jpg" />
@@ -80,7 +81,7 @@ describe("RSS news metadata", () => {
     expect((await fetchRssNews("SLV", 1))[0]?.metadata?.imageUrl).toBe("https://media.example.com/silver.jpg");
 
     const descXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Tariffs widen</title>
         <link>https://example.com/trade</link>
         <description><![CDATA[Story <img src="https://media.example.com/trade.jpg?w=800&amp;h=450" alt="Trade"> body]]></description>
@@ -90,7 +91,7 @@ describe("RSS news metadata", () => {
     expect((await fetchRssNews("MCHI", 1))[0]?.metadata?.imageUrl).toBe("https://media.example.com/trade.jpg?w=800&h=450");
 
     const itunesXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Fed holds</title>
         <link>https://example.com/fed-audio</link>
         <itunes:image href="https://media.example.com/fed-cover.jpg" />
@@ -100,7 +101,7 @@ describe("RSS news metadata", () => {
     expect((await fetchRssNews("TLT", 1))[0]?.metadata?.imageUrl).toBe("https://media.example.com/fed-cover.jpg");
 
     const groupXml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Chips rally</title>
         <link>https://example.com/chips</link>
         <media:group>
@@ -115,7 +116,7 @@ describe("RSS news metadata", () => {
 
   it("omits imageUrl when the feed has no usable photo", async () => {
     const xml = `
-      <rss><channel><item>
+      <rss><channel><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>
         <title>Rates hold</title>
         <link>https://example.com/fed</link>
         <enclosure url="https://example.com/briefing.mp3" type="audio/mpeg" />
@@ -174,7 +175,7 @@ describe("RSS news metadata", () => {
 
 describe("public feed efficiency", () => {
   it("shares simultaneous requests but releases the in-flight entry", async () => {
-    const xml = "<rss><item><title>Report</title><link>https://example.org/story</link></item></rss>";
+    const xml = "<rss><item><pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate><title>Report</title><link>https://example.org/story</link></item></rss>";
     const request = vi.fn(async () => new Response(xml));
     vi.stubGlobal("fetch", request);
     const [a,b] = await Promise.all([fetchRssNews("spy"), fetchRssNews("SPY")]);
@@ -194,4 +195,17 @@ describe("public feed efficiency", () => {
     await fetchRssNews("NVDA");
     expect(request).toHaveBeenCalledTimes(4);
   });
+});
+
+it("skips undated and invalid entries without hiding a valid copy", async () => {
+  const item = (date: string, link: string) =>
+    `<item><title>Report</title><link>${link}</link>${date}</item>`;
+  const good = "<pubDate>Mon, 10 Aug 2026 20:40:37 +0000</pubDate>";
+  const url = "https://example.org/valid";
+  const xml = item("",url) + item("<pubDate>unknown</pubDate>",url) +
+    item(good,"javascript:void(0)") + item(good,url);
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  const events = await fetchRssNews("SPY");
+  expect(events).toHaveLength(1);
+  expect(events[0]).toMatchObject({ date: "2026-08-10T20:40:37.000Z", sourceUrl:url });
 });

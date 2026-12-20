@@ -9,17 +9,6 @@ const YAHOO_RSS_BASE = "https://finance.yahoo.com/rss/headline";
 /** Alternate Yahoo feed — stays up when finance.yahoo.com/rss returns 429. */
 const YAHOO_RSS_FALLBACK = "https://feeds.finance.yahoo.com/rss/2.0/headline";
 
-function parseRssDate(dateStr: string): string {
-  // Yahoo RSS format: "Fri, 10 Jul 2026 14:30:00 +0000"
-  try {
-    const d = new Date(dateStr);
-    if (!isNaN(d.getTime())) return d.toISOString();
-  } catch {
-    // fall through
-  }
-  return new Date().toISOString();
-}
-
 function publisherFromItem(item: RssItem, sourceLabel: string): string {
   const source = stripHtml(item.source).trim();
   if (source) return source;
@@ -71,11 +60,15 @@ function itemsToEvents(
   for (const item of items) {
     if (events.length >= limit) break;
 
+    // Never present undated or malformed items as newly published.
+    const published = Date.parse(item.pubDate);
+    const url = URL.parse(item.link);
+    if (!Number.isFinite(published) || !url || !["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
     const dedupKey = item.title.toLowerCase().slice(0, 80);
     if (seen.has(dedupKey)) continue;
     seen.add(dedupKey);
 
-    const date = parseRssDate(item.pubDate);
+    const date = new Date(published).toISOString();
     const description = stripHtml(item.description).slice(0, 300);
     const publisher = publisherFromItem(item, sourceLabel);
 
@@ -118,9 +111,8 @@ export async function fetchRssNews(
     const yahooXml = await fetchRssXml(yahooUrl);
     if (!yahooXml) continue;
     const yahooItems = parseRssXml(yahooXml);
-    if (yahooItems.length > 0) {
-      return itemsToEvents(yahooItems, upper, limit, "Yahoo Finance RSS");
-    }
+    const events = itemsToEvents(yahooItems, upper, limit, "Yahoo Finance RSS");
+    if (events.length) return events;
   }
 
   return [];
