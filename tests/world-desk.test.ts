@@ -25,3 +25,10 @@ describe('world desk', () => {
     expect(selectDispatches(rows)).toEqual([rows[0],rows[2],rows[1]]);
   });
 });
+
+it('retains article IDs, ignores campaign tags and keeps older topics below new reports', () => {
+  const rows = ['1','2','2&utm_source=share','3'].map(id => parse(id+' '+ title+' [https://www.channelnewsasia.com/story?id='+id+']')[0]);
+  rows[3].day = '2026-12-18';
+  rows[3].topic = 'Business';
+  expect(selectDispatches(rows)).toEqual([rows[0], rows[1], rows[3]]);
+});
