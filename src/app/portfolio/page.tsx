@@ -23,7 +23,7 @@ export async function generateMetadata({
     title: isWatchlist ? "Watchlist" : "Portfolio",
     description: isWatchlist
       ? "Follow the tickers that matter with today’s dollar and percent moves — open any name for quote, chart, and context."
-      : "See today’s P&L, sector mix, and concentration on your live book — then switch to Watchlist or Study templates without leaving Portfolio.",
+      : "See today’s P&L, sector mix, and concentration on your live book — then switch to Watchlist or Practice without leaving Portfolio.",
     path: isWatchlist ? "/portfolio?view=watchlist" : "/portfolio",
     index: mode !== "study",
   });

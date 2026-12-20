@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { easternSessionCacheKey } from "@/lib/market/live-quote";
 import { unstable_cache } from "next/cache";
 import { fetchStockQuotes } from "@/lib/market/quotes";
 
@@ -16,7 +17,7 @@ function normalizeTickers(tickers: string[]): string[] {
 }
 
 const loadQuotes = unstable_cache(
-  async (tickersKey: string) => {
+  async (tickersKey: string, _sessionKey: string) => {
     const tickers = tickersKey.split(",").filter(Boolean);
     const chunkSize = 30;
     const quotes = [];
@@ -26,7 +27,7 @@ const loadQuotes = unstable_cache(
     }
     return quotes;
   },
-  ["market-quotes-v1"],
+  ["market-quotes-v2"],
   { revalidate: 300 },
 );
 
@@ -43,13 +44,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const quotes = await loadQuotes(tickers.join(","));
+  const quotes = await loadQuotes(tickers.join(","), easternSessionCacheKey());
 
   return NextResponse.json(
     { quotes, fetchedAt: new Date().toISOString() },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=60",
       },
     },
   );

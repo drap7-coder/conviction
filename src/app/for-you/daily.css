@@ -1,0 +1,25 @@
+.daily-edition .personal-brief {padding:0; margin:0; border:none; background:transparent}
+.daily-edition .personal-brief-stories article[data-read=true] h3 a {color:#b6c6da}
+.daily-edition .personal-brief-stories h3 a {font:500 clamp(1.27rem,2.2vw,1.8rem)/1.23 Georgia,serif;letter-spacing:-.02em}
+.daily-edition .personal-brief-stories footer {display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center}
+.daily-edition .read-action {background:transparent;min-height:42px;color:var(--sky);border:0;font-size:.9rem;cursor:pointer;padding:0}
+.daily-edition .read-action[aria-pressed=true] {color:var(--silver)}
+.daily-edition .personal-brief-meta {flex-wrap:wrap}
+.daily-edition .personal-brief-header h2 {font:500 2rem/1.1 Georgia,serif}
+html[data-theme=dark] .daily-edition .personal-brief {--ink:var(--paper);--muted:#c2cfde;--quiet:#b3c5d8;background:none!important;margin:0;padding:14px 0;border:0}
+.daily-edition .personal-brief-header {align-items:center;gap:12px;margin-bottom:12px}
+.daily-edition .personal-brief-header-tools {display:flex;align-items:center;gap:14px}
+.daily-edition .personal-brief-stories {gap:14px;margin-top:15px}
+html[data-theme=dark] .daily-edition .personal-brief-stories article {padding:18px;background:#151f2b!important;border:1px solid #34465b;border-radius:12px}
+.daily-edition .personal-brief-stories article.is-lead {border-top:2px solid #7dc5ff}
+.daily-edition .personal-brief-stories h3 .report-title {color:var(--paper);text-decoration:none}
+.daily-edition .personal-brief-stories h3 .report-title:hover {text-decoration:underline;text-underline-offset:3px}
+.daily-edition .personal-brief-stories details {margin:2px 0}
+.daily-edition .personal-brief-stories footer {margin-top:auto;border-top:1px solid #344351;padding-top:12px}
+.daily-edition .personal-brief-stories footer > span {margin-top:8px}
+.daily-edition .personal-brief a,.daily-edition .personal-brief-edit {color:var(--sky)}
+.daily-edition .personal-brief-trust {display:flex;justify-content:space-between;gap:4px;font-size:.83rem}
+.daily-edition .personal-brief-actions button {background:#172a3e;border:1px solid #364f67;color:#aad9ff;min-height:42px;padding:0 12px;border-radius:8px}
+.daily-edition .personal-brief .personal-brief-coverage {font-size:.9rem}
+.daily-edition .personal-brief-stories article[data-read=true] h3 a {color:#a3b6cb}
+@media(max-width:600px){.daily-edition .personal-brief-header {align-items:start}.daily-edition .personal-brief-header-tools{justify-content:space-between;width:100%}}

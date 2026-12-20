@@ -3,6 +3,9 @@
  * Accepts either StockQuote from @/lib/market/quotes or @/lib/market/types.
  */
 export interface LiveQuoteInput {
+  ticker?: string;
+  asOf?: string | null;
+  extendedAsOf?: string | null;
   marketState: string | null;
   price: number | null;
   change: number | null;
@@ -48,16 +51,10 @@ export function easternClockSession(now: Date): MarketSession {
   const weekday = value("weekday");
   const minutes = Number(value("hour")) * 60 + Number(value("minute"));
 
-  // Weekends: no regular session. Keep the Friday post window conceptually open
-  // so callers can still surface the last AH print (Yahoo leaves it up).
-  if (weekday === "Sat" || weekday === "Sun") return "after_hours";
-
+  if (weekday === "Sat" || weekday === "Sun") return "closed";
   if (minutes >= 4 * 60 && minutes < 9 * 60 + 30) return "pre_market";
   if (minutes >= 9 * 60 + 30 && minutes < 16 * 60) return "regular";
-  // After the close (incl. overnight past 8pm ET and Mon 12:00–4:00am): keep
-  // the last post print visible until pre starts — Yahoo keeps After Hours up
-  // through the weekend into Monday morning.
-  if (minutes >= 16 * 60 || minutes < 4 * 60) return "after_hours";
+  if (minutes >= 16 * 60 && minutes < 20 * 60) return "after_hours";
   return "closed";
 }
 
@@ -82,153 +79,45 @@ export function getMarketSession(marketState: string | null): MarketSession {
   return "closed";
 }
 
-/**
- * Given a quote-like object, return the best currently-live
- * price/change/changePercent and a human-readable label
- * ("Pre-Market" or "After Hours").
- *
- * Logic:
- * - `marketState === "PRE"`  → use preMarket* fields (fall back to regular)
- * - `marketState === "POST"` or `"POSTPOST"` → use postMarket* fields (fall back to regular)
- * - Otherwise → use the regular price/change/changePercent fields
- */
-export function getLivePrice(quote: LiveQuoteInput, now = new Date()): LivePrice {
-  const state = quote.marketState ?? "";
-  const session = getMarketSession(quote.marketState);
-  const clockSession = easternClockSession(now);
-
-  const getExtendedMove = (extendedPrice: number) => {
-    if (quote.price === null) {
-      return { change: null, changePercent: null };
-    }
-
-    const change = extendedPrice - quote.price;
-    return {
-      change,
-      changePercent: quote.price !== 0 ? (change / quote.price) * 100 : null,
-    };
-  };
-
-  // Pre-market. Yahoo can lag flipping marketState to PRE after 4am ET while
-  // still publishing preMarketPrice — prefer the clock + print so dashboards
-  // match Movers (getExtendedSessionQuote), which is ET-clock based.
-  if (
-    clockSession === "pre_market" &&
-    quote.preMarketPrice != null &&
-    (state === "PRE" || state === "CLOSED" || state === "REGULAR" || state === "")
-  ) {
-    const move = getExtendedMove(quote.preMarketPrice);
-    return {
-      price: quote.preMarketPrice,
-      change: move.change ?? quote.preMarketChange,
-      changePercent: move.changePercent ?? quote.preMarketChangePercent,
-      label: "Pre-Market",
-      session: "pre_market",
-    };
+/** Only use extended trades in a matching exchange window. A previous
+ * regular close is the reference for both pre-market and post-market. */
+export function getExtendedSessionQuote(quote: LiveQuoteInput, now = new Date()): ExtendedSessionQuote {
+  const quiet: ExtendedSessionQuote = {sessionLabel:null, price:null, change:null, changePercent:null, noTrades:false};
+  if (quote.ticker?.endsWith("-USD")) return quiet;
+  const clock = easternClockSession(now);
+  const pre = clock === "pre_market" && quote.marketState === "PRE";
+  const post = clock === "after_hours" && quote.marketState === "POST";
+  if (!pre && !post) return quiet;
+  const price = pre ? quote.preMarketPrice : quote.postMarketPrice;
+  if (quote.extendedAsOf !== undefined && price != null) {
+    const stamp = Date.parse(quote.extendedAsOf ?? "");
+    if (!Number.isFinite(stamp) || stamp > now.getTime() + 60000 ||
+        easternSessionCacheKey(new Date(stamp)) !== easternSessionCacheKey(now)) return quiet;
   }
-
-  // After-hours. Yahoo often clears marketState / postMarket* meta after 8pm ET
-  // but leaves the completed post print (or 5m bars) — keep showing it overnight
-  // and across the weekend until Monday pre-market.
-  if (
-    clockSession === "after_hours" &&
-    (state === "POST" || state === "POSTPOST" || state === "CLOSED" || state === "REGULAR" || state === "") &&
-    quote.postMarketPrice != null
-  ) {
-    const move = getExtendedMove(quote.postMarketPrice);
-    return {
-      price: quote.postMarketPrice,
-      change: move.change ?? quote.postMarketChange,
-      changePercent: move.changePercent ?? quote.postMarketChangePercent,
-      label: "After Hours",
-      session: "after_hours",
-    };
-  }
-
-  // Regular / closed / fallback (incl. AH clock with no post print yet)
+  const change = price != null && quote.price != null ? price - quote.price : null;
   return {
-    price: quote.price,
-    change: quote.change,
-    changePercent: quote.changePercent,
-    label: null,
-    session:
-      clockSession === "closed"
-      || (clockSession === "after_hours" && state !== "POST" && state !== "POSTPOST" && state !== "REGULAR")
-        ? "closed"
-        : "regular",
+    sessionLabel: pre ? "Pre-Market" : "After Hours",
+    price, noTrades: price == null, change,
+    changePercent: change !== null && quote.price ? change / quote.price * 100 : null,
   };
 }
 
-/**
- * Extended-hours line for TV-style quote stacks.
- * Unlike getLivePrice, this stays in the pre/AH window even when Yahoo has
- * no print yet — so the UI can render “No trades” instead of a false 0%.
- */
-export function getExtendedSessionQuote(
-  quote: LiveQuoteInput,
-  now = new Date(),
-): ExtendedSessionQuote {
-  const clock = easternClockSession(now);
-  const state = quote.marketState ?? "";
-
-  const moveFrom = (extendedPrice: number | null, fallbackChange: number | null, fallbackPct: number | null) => {
-    if (extendedPrice == null || quote.price == null) {
-      return { change: fallbackChange, changePercent: fallbackPct };
-    }
-    const change = extendedPrice - quote.price;
+export function getLivePrice(quote: LiveQuoteInput, now = new Date()): LivePrice {
+  const extended = getExtendedSessionQuote(quote, now);
+  if (extended.price != null && extended.sessionLabel) {
     return {
-      change,
-      changePercent: quote.price !== 0 ? (change / quote.price) * 100 : fallbackPct,
-    };
-  };
-
-  if (clock === "pre_market") {
-    const price = quote.preMarketPrice;
-    const move = moveFrom(price, quote.preMarketChange, quote.preMarketChangePercent);
-    return {
-      sessionLabel: "Pre-Market",
-      price,
-      change: move.change,
-      changePercent: move.changePercent,
-      noTrades: price == null,
+      price: extended.price, change: extended.change, changePercent: extended.changePercent,
+      label: extended.sessionLabel,
+      session: extended.sessionLabel === "Pre-Market" ? "pre_market" : "after_hours",
     };
   }
-
-  if (
-    clock === "after_hours"
-    && (state === "POST" || state === "POSTPOST" || state === "CLOSED" || state === "REGULAR" || state === "")
-  ) {
-    // REGULAR can linger briefly after the bell; still prefer a post print when present.
-    const price = quote.postMarketPrice;
-    if (price == null) {
-      // Live post window: surface No trades. Overnight/weekend after Yahoo
-      // cleared meta with no derived bar: stay quiet (don't spam every name).
-      if (state === "POST" || state === "POSTPOST") {
-        return {
-          sessionLabel: "After Hours",
-          price: null,
-          change: null,
-          changePercent: null,
-          noTrades: true,
-        };
-      }
-      return { sessionLabel: null, price: null, change: null, changePercent: null, noTrades: false };
-    }
-    const move = moveFrom(price, quote.postMarketChange, quote.postMarketChangePercent);
-    return {
-      sessionLabel: "After Hours",
-      price,
-      change: move.change,
-      changePercent: move.changePercent,
-      noTrades: false,
-    };
-  }
-
   return {
-    sessionLabel: null,
-    price: null,
-    change: null,
-    changePercent: null,
-    noTrades: false,
+    price: quote.price, change: quote.change, changePercent: quote.changePercent, label: null,
+    session: quote.ticker?.endsWith("-USD") ||
+      (easternClockSession(now) === "regular" && quote.marketState !== "CLOSED") ? "regular" : "closed",
   };
+}
+
+export function quoteTime(quote: LiveQuoteInput, live: LivePrice) {
+  return live.label ? quote.extendedAsOf ?? null : quote.asOf ?? null;
 }

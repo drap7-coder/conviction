@@ -22,14 +22,15 @@ export function StoryLens({ text, kind = 'headline', sources = 1, ticker }: Prop
           <ellipse cx="12" cy="12" rx="11.8" ry="4" transform="rotate(-36 12 12)" fill="none" stroke="currentColor" strokeWidth="1.3" />
           <circle cx="12" cy="12" r="2.2" fill="currentColor" />
         </svg>
-        Story Lens
+        {label==="Unrated" ? "About the wording" : "Story Lens"}
       </span>
-      <span className={s.track} aria-hidden="true"><span className={s.beam} /></span>
-      <span className={s.label}>{label}</span>
+
+      <span className={s.label}>{label==="Unrated" ? "" : label}</span>
       <span className={s.arrow} aria-hidden="true" />
       <span className="sr-only"> · Explain {subject} tone for {text}</span>
     </summary>
     <div className={s.panel}>
+      {label!=="Unrated" && <span className={s.track} aria-hidden="true"><span className={s.beam} /></span>}
       {cues.length > 0 && <div className={s.cues}>
         {cues.map(cue => <mark key={cue}>{cue}</mark>)}
       </div>}

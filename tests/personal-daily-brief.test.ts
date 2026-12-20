@@ -4,7 +4,7 @@ import type { EvidenceEvent } from "../src/lib/evidence/types";
 
 const now = Date.parse("2026-10-10T16:00:00Z");
 function story(ticker: string, held = false, date = "2026-10-10T12:00:00Z", title = ticker): BriefStory {
-  return { ticker, held, event: { title, date, sourceUrl: "https://example.com/report" } as EvidenceEvent };
+  return { ticker, held, event: { title, date, sourceUrl: `https://example.com/report/${ticker}` } as EvidenceEvent };
 }
 describe("personal daily brief", () => {
   it("labels inferred context rather than presenting a price-move cause as fact", () => {
@@ -24,5 +24,24 @@ describe("personal daily brief", () => {
   });
   it("deduplicates syndicated headlines", () => {
     expect(selectBriefStories([story("A", true, undefined, "Same story"), story("B", false, undefined, "Same story")], now)).toHaveLength(1);
+  });
+});
+
+import { parseReading, remember, storyId } from "../src/lib/watchlist/reading";
+describe("For You reading history", () => {
+  it("keeps a bounded, unique list and tolerates invalid storage", () => {
+    expect(parseReading("bad json")).toEqual({read:[],seen:[]});
+    expect(remember(["a"],["a","b"])).toEqual(["a","b"]);
+    expect(remember([],Array.from({length:125},(_,i)=>String(i)))).toHaveLength(100);
+  });
+  it("treats the same title across tickers as one story and consolidates duplicate links", () => {
+    const a = story("A",false,undefined,"Shared title");
+    const b = story("B",true,undefined,"Shared title");
+    expect(storyId(a)).toBe(storyId(b));
+    b.event.title = "New wording";
+    b.event.sourceUrl = a.event.sourceUrl + "?utm_source=other";
+    expect(selectBriefStories([a,b],now)).toEqual([b]);
+    b.event.sourceUrl = a.event.sourceUrl + "?id=2";
+    expect(selectBriefStories([a,b],now)).toEqual([b,a]);
   });
 });

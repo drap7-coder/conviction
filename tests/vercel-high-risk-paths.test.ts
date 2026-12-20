@@ -193,10 +193,10 @@ describe("Vercel high-risk path fixes", () => {
   it("keeps Crowd campus-first and Portfolio without Most held", () => {
     expect(read("src/lib/nav-config.ts")).toContain("Campus competition");
     expect(read("src/lib/nav-config.ts")).toContain(
-      "Your book, watchlist brief, allocation, and Study",
+      "Holdings, watchlist and practice portfolios",
     );
     expect(read("src/lib/nav-config.ts")).toContain(
-      "Macro regime, indexes, commodities, and sector leadership",
+      "Indexes, sectors, movers and global markets",
     );
     expect(read("src/lib/product-copy.ts")).not.toContain("Where are Most held and Most watched?");
     expect(read("src/lib/product-copy.ts")).not.toContain("What is Smart Money?");

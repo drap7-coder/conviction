@@ -3,43 +3,18 @@
  * Keep marketing, About, Q&A, and JSON-LD aligned here.
  */
 
-export const PRODUCT_ONE_LINER =
-  "See the tape, campus conviction, and your book in one free workspace.";
-
-export const PRODUCT_ABOUT_LEDE =
-  "IQBulls is built to raise your market IQ in practice: check what’s moving, see what your campus is picking, and keep your portfolio and watchlist honest — with news that ties back to the names you care about.";
-
-export const PRODUCT_SURFACES: Array<{ name: string; href: string; blurb: string }> = [
-  {
-    name: "Home",
-    href: "/",
-    blurb: "Your daily brief — sourced reporting, coverage visuals, and company analytics.",
-  },
-  {
-    name: "Pulse",
-    href: "/pulse",
-    blurb: "Full public tape — indexes, movers, crypto, and intl on one slicer.",
-  },
-  {
-    name: "Crowd",
-    href: "/crowd",
-    blurb: "Make your campus pick, track standings, and see who’s winning head-to-head.",
-  },
-  {
-    name: "Portfolio",
-    href: "/portfolio",
-    blurb: "Your positions only — value, sector mix, concentration, and today’s move.",
-  },
-  {
-    name: "Watchlist",
-    href: "/portfolio?view=watchlist",
-    blurb: "Personal daily brief plus movers on the names you own and watch.",
-  },
-  {
-    name: "News",
-    href: "/news",
-    blurb: "A featured brief plus themes — skim what matters, not an endless wire.",
-  },
+export const PRODUCT_ONE_LINER = "Read for free. Follow a company to start your personal brief.";
+export const PRODUCT_ABOUT_LEDE = "Catch up on world events, understand the markets and see what changed for the companies you follow.";
+export const PRODUCT_SURFACES = [
+  {name:"Home",href:"/",blurb:"Start with general news, switch to Finance or make For You your default."},
+  {name:"For You",href:"/for-you",blurb:"See recent reports on your holdings and watchlist. Mark articles as read on this browser."},
+  {name:"Finance",href:"/finance",blurb:"Read the market brief and explore the day’s moves."},
+  {name:"News",href:"/news",blurb:"Browse world and business reporting, compare sources or filter for official releases."},
+  {name:"Markets",href:"/pulse",blurb:"Explore indexes, sectors, movers and global markets."},
+  {name:"Portfolio",href:"/portfolio",blurb:"Track holdings, review concentration and practice with a fictional portfolio."},
+  {name:"Watchlist",href:"/portfolio?view=watchlist",blurb:"Follow prices without entering shares."},
+  {name:"Retirement",href:"/retirement",blurb:"Explore a projected balance or model how a contribution changes your mix."},
+  {name:"Crowd",href:"/crowd",blurb:"Compare fictional campus portfolios."},
 ];
 
 export type FaqItem = {
@@ -52,17 +27,19 @@ export const PRODUCT_FAQ: FaqItem[] = [
   {
     question: "What is IQBulls?",
     answer:
-      "IQBulls is a free market workspace. Home connects your companies to sourced reporting and briefing visuals; Pulse covers the full market tape; Portfolio holds your book and watchlist; Crowd covers campus picks and standings; News briefs the market.",
+      "IQBulls brings general news, market research and your personal company brief together. Choose General, Finance or For You on Home. Use the Make my home control to save an edition on this browser.",
   },
   {
-    question: "What is Pulse?",
-    answer:
-      "Pulse is the full public markets workspace on the tab bar (also linked from Home). Use the Markets / Movers / Crypto / Intl slicer. Markets opens with VIX and 10Y gauges, Major Indexes, Commodities, and US Sectors. Movers, Crypto, and Intl each swap in their board without leaving Pulse. Personal holdings stay on Portfolio.",
+    question: "What is new in For You?",
+    answer: "The brief checks reports from the last 48 hours, starting with holdings. It shows up to three reports. New means you haven’t seen that headline in this browser’s recent briefs. Missing coverage is flagged. Marking a report as read is optional and reversible.",
+  },
+  {
+    question: "Where is Pulse?",
+    answer: "Open Markets. Overview covers U.S. indexes, commodities and sectors. Choose Movers, Crypto or Intl to see the other boards.",
   },
   {
     question: "How is Watchlist different from Portfolio?",
-    answer:
-      "Both are managed on the Portfolio tab. Home briefs the companies you own and follow; Watchlist shows their movers. Live Portfolio is the book you own — value, today’s move, sector mix, and concentration. Use the Live / Watchlist / Study slicer to switch. Edit either from Manage.",
+    answer: "Holdings tracks shares you own. Watchlist follows companies without a share count. Both feed For You. Practice uses fictional balances.",
   },
   {
     question: "What is Study Mode on Portfolio?",

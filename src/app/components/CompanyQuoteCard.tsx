@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getLivePrice } from "@/lib/market/live-quote";
+import { getLivePrice, quoteTime } from "@/lib/market/live-quote";
 import { subscribeMarketData } from "@/lib/market/client-market-data";
 import type { StockQuote } from "@/lib/market/quotes";
 import type { SectorProfile } from "@/lib/market/sector-profile";
@@ -92,29 +92,9 @@ export function CompanyQuoteCard({
     };
   }, [ticker]);
 
-  const quoteIsStale = useMemo(() => {
-    if (!quote?.asOf) return true;
-    const age = Date.now() - new Date(quote.asOf).getTime();
-    return !Number.isFinite(age) || age > 30 * 60_000;
-  }, [quote?.asOf]);
-
-  const live = useMemo(() => {
-    if (!quote) return null;
-    const weekday = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/New_York",
-      weekday: "short",
-    }).format(new Date());
-    if (weekday === "Sat" || weekday === "Sun" || quoteIsStale) {
-      return {
-        price: quote.price,
-        change: quote.change,
-        changePercent: quote.changePercent,
-        label: null,
-        session: "closed" as const,
-      };
-    }
-    return getLivePrice(quote);
-  }, [quote, quoteIsStale]);
+  const live = quote ? getLivePrice(quote) : null;
+  const asOf = quote && live ? quoteTime(quote, live) : null;
+  const quoteIsStale = !asOf || !Number.isFinite(Date.parse(asOf)) || Date.now() - Date.parse(asOf) > 30 * 60_000;
   const isExtendedSession =
     live?.session === "pre_market" || live?.session === "after_hours";
   // Chart meta often omits marketCap — quoteSummary price module fills the gap.
@@ -168,18 +148,10 @@ export function CompanyQuoteCard({
         quote.fiftyTwoWeekHigh,
       )
     : null;
-  const sessionLabel =
-    quoteIsStale
-      ? "Latest available"
-      : quote?.marketState === "REGULAR"
-      ? "Market open"
-      : quote?.marketState === "PRE"
-        ? "Pre-market"
-        : quote?.marketState === "POST"
-          ? "After hours"
-          : "Market closed";
-  const quoteTimestamp = quote?.asOf && Number.isFinite(Date.parse(quote.asOf))
-    ? new Date(quote.asOf).toLocaleString("en-US", {
+  const sessionLabel = live?.label ? (quoteIsStale ? live.label+" · Delayed" : live.label) : quoteIsStale ? "Latest available" :
+    (live?.session === "regular" ? "Market open" : "Regular close");
+  const quoteTimestamp = asOf && Number.isFinite(Date.parse(asOf))
+    ? new Date(asOf).toLocaleString("en-US", {
         month: "short",
         day: "numeric",
         hour: "numeric",
@@ -188,16 +160,9 @@ export function CompanyQuoteCard({
         timeZoneName: "short",
       })
     : null;
-  const sessionClass = !quoteIsStale && (quote?.marketState === "REGULAR" || isExtendedSession)
+  const sessionClass = !quoteIsStale && (live?.session === "regular" || isExtendedSession)
     ? " is-session-active"
     : " is-session-closed";
-
-  const extendedSessionTone = (() => {
-    if (!isExtendedSession) return "quiet";
-    if (direction === "up") return "up";
-    if (direction === "down") return "down";
-    return "quiet";
-  })();
 
   return (
     <section
@@ -232,6 +197,7 @@ export function CompanyQuoteCard({
                 <span aria-hidden="true">＋</span>
                 Add holding
               </Link>
+              {trackedTickers.has(ticker.toUpperCase()) && <Link className="company-own-link" href="/for-you">Your brief →</Link>}
             </div>
             <p className="company-quote-name">
               {assetLabel === "Public company" ? profile?.industry || sectorName || assetLabel : assetLabel}
@@ -272,29 +238,6 @@ export function CompanyQuoteCard({
                       ({changeText.percent})
                     </span>
                   </span>
-                  {live.label ? (
-                    <span
-                      className={`company-quote-session-pill ${extendedSessionTone === "up" ? "is-up" : extendedSessionTone === "down" ? "is-down" : "is-quiet"}${isExtendedSession ? " is-extended" : ""}`}
-                      aria-label={`${live.label} session`}
-                    >
-                      <span
-                        className="company-quote-session-dot"
-                        aria-hidden="true"
-                      />
-                      {live.label}
-                    </span>
-                  ) : null}
-                </span>
-              ) : live.label ? (
-                <span
-                  className={`company-quote-session-pill ${extendedSessionTone === "up" ? "is-up" : extendedSessionTone === "down" ? "is-down" : "is-quiet"}${isExtendedSession ? " is-extended" : ""}`}
-                  aria-label={`${live.label} session`}
-                >
-                  <span
-                    className="company-quote-session-dot"
-                    aria-hidden="true"
-                  />
-                  {live.label}
                 </span>
               ) : null}
               {isExtendedSession && quote ? (

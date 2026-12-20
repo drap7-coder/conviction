@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PersonalDailyBrief } from "@/components/PersonalDailyBrief";
 import { fetchJsonWithTimeout } from "@/app/components/evidence-request";
 import { loadPositions, type PersistedPosition } from "@/lib/portfolio/persist";
@@ -49,7 +49,13 @@ export function Daily() {
   }, [retry]);
   if (!data) return <p role="status">Checking your watchlist…</p>;
   if (!data.guest || data.held.length || data.tickers.length || data.portfolioError)
-    return <PersonalDailyBrief {...data} loading={false} onRetryWatchlist={() => { setData(undefined); setRetry(n => n+1); }} />;
+    return <>
+      <PersonalDailyBrief {...data} loading={false} onRetryWatchlist={() => { setData(undefined); setRetry(n => n+1); }} />
+      {(data.held.length > 0 || data.tickers.length > 0) && <details>
+        <summary className={s.gold}>Help shape IQBulls+</summary>
+        <Membership/>
+      </details>}
+    </>;
 
   function save() {
     try {
@@ -80,16 +86,28 @@ export function Daily() {
   </section>;
 }
 
-export function Membership() {
+function Membership() {
   const [choice, setChoice] = useState("");
   useEffect(() => {
     try { setChoice(localStorage.getItem("iqbulls-plus-voted") || ""); } catch { /* Optional preference */ }
   }, []);
-  if (choice === "yes") return null;
-  return <section className={s.panel}>
+  const panel = useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if (!panel.current || choice) return;
+    const observer = new IntersectionObserver(([entry])=>{
+      if (entry.isIntersecting && entry.intersectionRatio>=.5) {
+        trackProductEvent('plus_shown');
+        observer.disconnect();
+      }
+    },{threshold:.5});
+    observer.observe(panel.current);
+    return ()=>observer.disconnect();
+  },[choice]);
+  if (choice === "yes") return <p>Thanks for sharing your preference.</p>;
+  return <section className={s.panel} ref={panel}>
     <span className={s.gold}>IQBulls+ · Preview</span>
-    <h2>Your morning brief, delivered.</h2>
-    <p>We’re considering email delivery, portfolio change alerts and saved retirement comparisons. Which plan would you choose after a 14-day trial?</p>
+    <h2>Would you like this brief by email?</h2>
+    <p>We’re considering scheduled delivery and alerts you choose. Which plan would you choose after a 14-day trial?</p>
     {choice ? <p role="status">Thanks for weighing in. No subscription or payment was created.</p> :
       <div className={s.choices}>{(["monthly","annual","free"] as const).map((plan,i) =>
         <button key={plan} onClick={() => { setChoice(plan);

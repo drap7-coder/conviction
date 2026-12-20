@@ -26,7 +26,7 @@ export function briefNames(held: string[], watched: string[]): BriefName[] {
   return [...names.values()];
 }
 
-export function selectBriefStories(stories: BriefStory[], now = Date.now()): BriefStory[] {
+export function selectBriefStories(stories: BriefStory[], now = Date.now(), limit = 3): BriefStory[] {
   const seen = new Set<string>();
   return stories.filter(({ event }) => {
     const age = now - Date.parse(event.date);
@@ -36,8 +36,16 @@ export function selectBriefStories(stories: BriefStory[], now = Date.now()): Bri
     Date.parse(b.event.date) - Date.parse(a.event.date) || a.ticker.localeCompare(b.ticker))
     .filter(({ event }) => {
       const key = event.title.trim().toLowerCase();
-      if (seen.has(key)) return false;
+      let parsed: URL;
+      try { parsed = new URL(event.sourceUrl); } catch { return false; }
+      parsed.hash = "";
+      for (const param of Array.from(parsed.searchParams.keys())) {
+        if (/^(utm_.*|fbclid|gclid)$/i.test(param)) parsed.searchParams.delete(param);
+      }
+      const url = parsed.href;
+      if (seen.has(key) || seen.has(url)) return false;
+      seen.add(url);
       seen.add(key);
       return true;
-    }).slice(0, 3);
+    }).slice(0, limit);
 }

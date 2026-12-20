@@ -1,4 +1,6 @@
 export interface StockQuote {
+  asOf?: string | null;
+  extendedAsOf?: string | null;
   ticker: string;
   name?: string | null;
   price: number | null;

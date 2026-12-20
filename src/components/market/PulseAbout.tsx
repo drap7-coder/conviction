@@ -8,7 +8,7 @@ export function PulseAbout() {
   return (
     <details className="pulse-about pulse-about--footer">
       <summary className="pulse-about-summary">
-        <span className="pulse-about-summary-label">How to read Pulse</span>
+        <span className="pulse-about-summary-label">How to read Markets</span>
         <span className="pulse-about-summary-hint" aria-hidden="true">
           Sessions & data
         </span>

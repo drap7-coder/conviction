@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ExternalLink, MessageCircle, Sparkles, X } from "lucide-react";
@@ -18,7 +19,7 @@ type AskResponse = {
   sources: AskSource[];
 };
 
-const SUPPORTED_PATHS = new Set(["/", "/finance", "/pulse", "/portfolio", "/retirement", "/news"]);
+const SUPPORTED_PATHS = new Set(["/", "/for-you", "/finance", "/pulse", "/portfolio", "/retirement", "/news"]);
 
 function isSupportedPath(pathname: string) {
   return SUPPORTED_PATHS.has(pathname) || pathname.startsWith("/companies/");
@@ -59,6 +60,10 @@ export function AskIQBulls() {
   const [loading, setLoading] = useState(false);
   const examples = useMemo(() => promptsFor(pathname), [pathname]);
   const visible = isSupportedPath(pathname);
+  const [launcher,setLauncher] = useState<HTMLElement|null>(null);
+  const [expanded,setExpanded] = useState(false);
+  useEffect(()=>setLauncher(document.getElementById("ask-launcher")),[]);
+  useEffect(()=>{ if (expanded) inputRef.current?.focus(); },[expanded]);
 
   useEffect(() => {
     if (!open) return;
@@ -103,9 +108,12 @@ export function AskIQBulls() {
 
   return (
     <>
-      <details className="ask-drawer">
-        <summary><Sparkles size={14} aria-hidden="true" /> Ask IQBulls</summary>
-      <section className="ask-iqbulls" aria-label="Ask IQBulls">
+      {launcher && createPortal(<button type="button" className="ask-launch" aria-label="Ask IQBulls"
+        aria-expanded={expanded} aria-controls="ask-questions" onClick={()=>setExpanded(!expanded)}>
+        <Sparkles size={16} aria-hidden="true"/> Ask
+      </button>,launcher)}
+      <section id="ask-questions" hidden={!expanded} className="ask-iqbulls" aria-label="Ask IQBulls"
+        onKeyDown={e=>{if(e.key==="Escape"){setExpanded(false);launcher?.querySelector("button")?.focus()}}}>
         <form className="ask-iqbulls-form" onSubmit={submit}>
           <span className="ask-iqbulls-mark" aria-hidden="true"><Sparkles size={16} /></span>
           <label className="ask-iqbulls-label" htmlFor={`${panelId}-input`}>Ask IQBulls</label>
@@ -128,7 +136,6 @@ export function AskIQBulls() {
           ))}
         </div>
       </section>
-      </details>
 
       {open ? (
         <div className="ask-iqbulls-layer">

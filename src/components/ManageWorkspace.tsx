@@ -110,7 +110,7 @@ function ManageWorkspaceInner({
         />
 
         <header className="data-manage-hero">
-          <ProductStage
+          {activeView !== "watchlist" && <ProductStage
             variant="manage"
             aria-label="Manage workspace"
             mark={
@@ -139,7 +139,7 @@ function ManageWorkspaceInner({
                 </button>
               ) : null}
             </div>
-          </ProductStage>
+          </ProductStage>}
           <GuestModeBanner
             authenticated={authenticated}
             authConfigured={authConfigured}
