@@ -12,7 +12,7 @@ import {
   type BriefCoverage,
   type BriefNews,
 } from "@/lib/watchlist/brief-coverage";
-import { trackProductEvent } from "@/lib/product-analytics";
+import { recordBriefDay, trackProductEvent } from "@/lib/product-analytics";
 
 type BriefView = "narrative" | "quant";
 
@@ -79,7 +79,10 @@ export function PersonalDailyBrief({
       .then((coverage) => {
         if (controller.signal.aborted) return;
         setResult({ key, ...coverage });
-        if (coverage.stories.length) trackProductEvent("daily_brief_viewed");
+        if (coverage.stories.length) {
+          trackProductEvent("daily_brief_viewed");
+          recordBriefDay();
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -111,7 +114,7 @@ export function PersonalDailyBrief({
     <section className="personal-brief" aria-labelledby="personal-brief-heading" aria-busy={busy}>
       <header className="personal-brief-header">
         <div>
-          <span className="personal-brief-eyebrow">DAILY INTELLIGENCE / 48H WINDOW</span>
+          <span className="personal-brief-eyebrow">YOUR COMPANIES</span>
           <h2 id="personal-brief-heading">Your daily brief</h2>
           <p>Recent reporting on your holdings and watchlist.</p>
         </div>
@@ -243,7 +246,9 @@ export function PersonalDailyBrief({
                 </div>
               )}
               {current && names.length > 0 ? (
-                <BriefIntelligence names={names} coverage={current} />
+                <details className="personal-brief-coverage"><summary>Explore coverage and signals</summary>
+                  <BriefIntelligence names={names} coverage={current} />
+                </details>
               ) : null}
               {portfolioError || watchlistError || Boolean(current?.failed.length) ? (
                 <p role="status" className="personal-brief-warning">

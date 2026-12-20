@@ -27,11 +27,11 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Product analytics:</strong> page visits and milestones such as opening
-            Movers, submitting a search, and adding your first holding. Milestones are stored
+            Movers, creating a brief, exploring a scenario, responding to a pricing survey, submitting a search, and adding your first holding. Milestones are stored
             as daily aggregate counts in our database. We use Vercel Web Analytics for page
             visits without attaching search terms, tickers, share counts, cost, or account
             details to events. Query strings and company symbols are removed from analytics
-            URLs. A date stored in your browser helps count visits on a later day; it is not
+            URLs. Dates stored in your browser help count visits and returns to the brief. A local flag hides the survey after you respond; it is not
             a personal identifier. We honor your browser’s Do Not Track setting.
           </li>
           <li>

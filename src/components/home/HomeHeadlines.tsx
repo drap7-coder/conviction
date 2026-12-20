@@ -1,15 +1,18 @@
 import type { Brief } from './briefing';
-import { stamp } from './briefing';
+import { featuredReport, stamp } from './briefing';
 import s from './Producer.module.css';
 
 export function HomeHeadlines({ brief }: { brief: Brief }) {
+  const featured = featuredReport(brief);
+  const stories = brief.stories.filter(story => story !== featured);
+  if (featured && !stories.length) return <a className={s.moreNews} href="/news">More market news →</a>;
   return <section className={s.section} aria-labelledby="home-headlines-heading">
     <div className={s.sectionHead}>
       <p className={s.kicker}>In the news</p>
       <h2 id="home-headlines-heading">Headlines worth watching</h2>
     </div>
-    {brief.stories.length ? <div className={s.watchGrid}>
-      {brief.stories.map((story, index) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
+    {stories.length ? <div className={s.watchGrid}>
+      {stories.map((story, index) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
         <span className={s.pixelIndex} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <p className={s.storyTopic}>{story.topic}</p>
         {story.url ? <a className={s.storyLink} href={story.url} target="_blank" rel="noopener noreferrer">

@@ -47,22 +47,10 @@ export default function NewsPage() {
 
   return (
     <main className="markets-page news-page producer-workspace-page news-producer-page">
-      <header className="producer-page-hero">
-        <div className="producer-page-dateline">
-          <span>IQBulls News · The Filtered Signal Feed</span>
-          <span>The reporting behind the brief</span>
-        </div>
-        <p className="producer-page-kicker">Rates · Tech · Energy · Risk</p>
-        <h1><span className="sr-only">News: </span>Read the evidence, not the noise.</h1>
-        <div className="producer-page-thesis">
-          <h2>How to use this</h2>
-          <p>
-            Start with the same themes introduced on Home. Each lead story
-            explains why it matters to a portfolio, then links to the original source.
-          </p>
-        </div>
+      <header className="edition-mast">
+        <h1><span className="sr-only">IQBulls </span>Market news</h1>
+        {data && <span>Edition fetched · {new Date(data.fetchedAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>}
       </header>
-
       {status === "loading" ? (
         <PageLoadingMotion
           label="Loading news intelligence"

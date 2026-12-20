@@ -59,14 +59,14 @@ const HOMEPAGE_SOURCE_TIERS: Array<[RegExp, number]> = [
 ];
 
 const LOW_QUALITY_HOMEPAGE_TITLE =
-  /\[.?photo\]|seasonal returns chart|stock price, news, quote and history|interactive stock chart|millionaire maker|before you buy|prediction:|worth more than/i;
+  /\[.?photo\]|seasonal returns chart|stock price, news, quote and history|interactive stock chart|millionaire maker|before you buy|prediction:|worth more than|no.brainer buy|stocks? to buy now|must.buy stock/i;
 
 /** Prefer a recognizable reporting source on Home, where one weak RSS match can undermine trust. */
 export function pickHomepageHeadline(theme: MarketNarrativeTheme): MarketNarrativeHeadline | null {
   const candidates = uniqueHeadlines(theme).filter((headline) =>
     Boolean(headline.url) && !isFillerHeadline(headline.title) && !LOW_QUALITY_HOMEPAGE_TITLE.test(headline.title),
   );
-  if (candidates.length === 0) return primaryHeadline(theme);
+  if (candidates.length === 0) return null;
   return candidates.toSorted((a, b) => {
     const sourceScore = (headline: MarketNarrativeHeadline) =>
       HOMEPAGE_SOURCE_TIERS.find(([pattern]) => pattern.test(headline.publisher ?? ""))?.[1] ?? 0;

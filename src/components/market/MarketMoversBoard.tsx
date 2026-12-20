@@ -1,5 +1,6 @@
 "use client";
 
+import { MoverContext } from "./MoverContext";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoDisplay } from "@/app/components/LogoDisplay";
@@ -58,7 +59,7 @@ function MoverCard({
           <p className="pulse-movers-empty">{emptyLabel}</p>
         ) : (
           <ol className="pulse-movers-list">
-            {rows.map((row) => {
+            {rows.map((row, index) => {
               const href = companyDetailHref(row.ticker);
               const extendedLabel =
                 row.sessionLabel === "Pre-Market" || row.sessionLabel === "After Hours"
@@ -108,6 +109,7 @@ function MoverCard({
               ].filter(Boolean).join(", ");
               return (
                 <li key={row.ticker}>
+                  <span className="move-rank">#{index+1}</span>
                   {href ? (
                     <Link href={href} className={`pulse-movers-row ${rowTone}`} aria-label={aria}>
                       {body}
@@ -117,6 +119,7 @@ function MoverCard({
                       {body}
                     </div>
                   )}
+                  <MoverContext ticker={row.ticker} />
                 </li>
               );
             })}

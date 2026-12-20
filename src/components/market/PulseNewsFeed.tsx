@@ -195,7 +195,7 @@ function NarrativeCard({
             <strong>Why it matters</strong>
             <span>
               {HOME_EDITORIAL_THEMES[theme.id]?.why ??
-                "Coverage and price action are reinforcing the same market narrative."}
+                "Read the source for the companies and dates involved."}
             </span>
           </p>
         </>
@@ -346,7 +346,21 @@ export function PulseNewsFeed({
     );
   }
 
-  const visibleItems = moreItems.slice(0, expanded ? 18 : 8);
+  const seen = new Set<string>();
+  if (section !== "headlines") {
+    visibleThemes.forEach((theme,index) => {
+      const picture = pickHeroHeadline(theme);
+      const story = index === 0 || usableHeadlineImage(picture?.imageUrl) ? picture ?? primaryHeadline(theme) : primaryHeadline(theme);
+      if (story) seen.add(story.title.trim().toLowerCase());
+    });
+  }
+  const distinct = moreItems.filter(item => {
+    const key = item.title.trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const visibleItems = distinct.slice(0, expanded ? distinct.length : 8);
   const showBrief = section === "all" || section === "brief";
   const showHeadlines = section === "all" || section === "headlines";
 
@@ -354,7 +368,7 @@ export function PulseNewsFeed({
     <section className="pulse-news-feed" aria-label="Market news">
       <div className="pulse-news-filter-bar">
         <label className="pulse-news-theme-menu">
-          <span>Market news</span>
+          <span>Browse by topic</span>
           <select
             value={activeTheme}
             onChange={(event) => {
@@ -396,7 +410,7 @@ export function PulseNewsFeed({
             : null}
       </div>
 
-      {showHeadlines && moreItems.length > 8 ? (
+      {showHeadlines && distinct.length > 8 ? (
         <button
           type="button"
           className="pulse-news-expand"
@@ -405,7 +419,7 @@ export function PulseNewsFeed({
         >
           {expanded
             ? "Show fewer stories"
-            : `Show ${Math.min(18, moreItems.length) - 8} more stories`}
+            : `Show ${distinct.length - 8} more stories`}
         </button>
       ) : null}
     </section>

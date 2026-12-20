@@ -35,23 +35,8 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
   if (view === "retirement") redirect("/retirement");
   return (
     <main className="portfolio-page producer-workspace-page portfolio-producer-page">
-      <header className="producer-page-hero">
-        <div className="producer-page-dateline">
-          <span>IQBulls Portfolio · Your investments</span>
-          <span>Current value and risk</span>
-        </div>
-        <p className="producer-page-kicker">01 / Holdings, gains and risk</p>
-        <h1><span className="sr-only">Portfolio: </span>Understand what you own.</h1>
-        <div className="producer-page-thesis">
-          <h2>What this shows</h2>
-          <p>
-            See what your investments are worth, how much they moved today,
-            where too much money may be concentrated, and how your results
-            compare with the broader market.
-          </p>
-        </div>
-      </header>
-      <Suspense fallback={null}>
+      <header className="edition-mast"><h1><span className="sr-only">IQBulls </span>Portfolio</h1></header>
+    <Suspense fallback={null}>
         <PortfolioDataProvider>
           <Portfolio />
         </PortfolioDataProvider>
