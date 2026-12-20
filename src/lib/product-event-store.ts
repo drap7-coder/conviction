@@ -13,10 +13,10 @@ export async function ensureProductEventTable() {
   await ready;
 }
 
-export async function countProductEvent(event: ProductEvent) {
+export async function countProductEvent(event: ProductEvent, cohort?: number) {
   await ensureProductEventTable();
   await query(`insert into product_event_counts (event_date,event_name,event_count)
-    values ((now() at time zone 'UTC')::date,$1,1)
+    values (coalesce(date '1970-01-01' + $2::integer, (now() at time zone 'UTC')::date),$1,1)
     on conflict (event_date,event_name) do update
-    set event_count=product_event_counts.event_count+1`, [event]);
+    set event_count=product_event_counts.event_count+1`, [event, cohort ?? null]);
 }

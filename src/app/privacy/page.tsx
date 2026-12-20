@@ -33,7 +33,7 @@ export default function PrivacyPage() {
             as daily aggregate counts in our database. We use Vercel Web Analytics for page
             visits without attaching search terms, tickers, share counts, cost, or account
             details to events. Query strings and company symbols are removed from analytics
-            URLs. Dates stored in your browser help count visits and returns to the brief. A local flag hides the survey after you respond; it is not
+            URLs. Your priority company stays in this browser. We use browser dates to count visits and group morning activity by first morning date. Analytics receives the date and milestone only. A local flag hides the survey after you respond; it is not
             a personal identifier. We honor your browser’s Do Not Track setting.
           </li>
           <li>

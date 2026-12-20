@@ -28,5 +28,4 @@ counts.
 
 No financial properties or search text are attached. Analytics URLs discard
 query strings, fragments, company symbols, and invite codes. Do Not Track disables
-events and pageviews. The browser stores only a last-visit date for repeat-use
-measurement.
+events and pageviews. For the morning report, the browser remembers the first morning, last action day and action count. Only the milestone and integer start date are sent. The four morning_ event types use the first local date as event_date. All other events use the UTC collection date. See daily-launch.md for interpretation.
