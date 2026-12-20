@@ -1,5 +1,6 @@
 "use client";
 
+import { StoryLens } from "@/components/StoryLens";
 import { editorialFocalPoint } from "@/lib/market/editorial-photo";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
@@ -177,6 +178,7 @@ function NarrativeCard({
         <h3 className="pulse-news-narrative-title">{headline.title}</h3>
       )}
 
+      <StoryLens text={headline.title} sources={headline.url ? 1 : 0} />
       {featured ? (
         <>
           <p className="pulse-news-narrative-summary">{theme.summary}</p>
@@ -275,6 +277,7 @@ function HeadlineCard({
         <h3 className="pulse-news-narrative-title">{item.title}</h3>
       )}
 
+      <StoryLens text={item.title} sources={item.url ? 1 : 0} />
       <div className="pulse-news-dense-meta">
         <AssetChips assets={item.assets} label={item.themeLabel} />
         {item.url ? (

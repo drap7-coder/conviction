@@ -1,5 +1,6 @@
 'use client';
 
+import { StoryLens } from "@/components/StoryLens";
 import { useState } from 'react';
 import Link from 'next/link';
 import type { Dispatch } from '@/lib/world-desk';
@@ -17,6 +18,7 @@ function Report({ row }: { row: Dispatch }) {
   return <article>
     <div className={s.label}>{row.topic} · <time dateTime={row.day}>{new Date(row.day).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}</time></div>
     <h3><a href={row.sources[0].url} target="_blank" rel="noopener noreferrer">{row.text}</a></h3>
+    <StoryLens text={row.text} kind="summary" sources={row.sources.length} ticker={match?.[1]} />
     <div className={s.links}>
       {row.sources.length > 1 ? 'Compare coverage' : 'Read at'}
       {row.sources.map(source => <a key={source.host} href={source.url} target="_blank" rel="noopener noreferrer">{source.host} ↗</a>)}

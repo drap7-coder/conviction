@@ -1,3 +1,4 @@
+import { StoryLens } from "@/components/StoryLens";
 import { officialNews } from '@/lib/official-news';
 import s from '@/components/home/WorldDesk.module.css';
 
@@ -14,6 +15,7 @@ export async function OfficialNews() {
       {items.map(item => <article key={item.url}>
         <div className={s.label}>{item.source} · <time dateTime={new Date(item.date).toISOString()}>{date.format(item.date)}</time></div>
         <h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title} ↗</a></h3>
+        <StoryLens text={item.title} kind="release" />
       </article>)}
     </div>}
     {!items.length && !missing.length && <p className={s.note}>No recent agency releases.</p>}

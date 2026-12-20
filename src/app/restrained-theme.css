@@ -253,7 +253,7 @@ html[data-theme="dark"][data-accent="blue"] .nyt-callout-box {
 }
 
 html[data-theme="dark"][data-accent="blue"] .news-page :is(h1, h2, h3) {
-  color: var(--ink-primary);
+  color: var(--paper);
   font-family: var(--font-editorial);
 }
 

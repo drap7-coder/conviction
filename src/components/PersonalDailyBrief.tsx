@@ -1,5 +1,6 @@
 "use client";
 
+import { StoryLens } from "@/components/StoryLens";
 import Link from "next/link";
 import { BriefIntelligence } from "@/components/BriefIntelligence";
 import { BriefQuantOverlay } from "@/components/BriefQuantOverlay";
@@ -201,6 +202,7 @@ export function PersonalDailyBrief({
                         onClick={() => trackProductEvent("brief_evidence_opened")}>
                         {event.title}<span className="sr-only"> (opens in a new tab)</span>
                       </a></h3>
+                      <StoryLens text={event.title} ticker={ticker} />
                       <details>
                         <summary>Why it matters</summary>
                         {event.summary ? <p>{event.summary}</p> : null}

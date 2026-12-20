@@ -1,5 +1,6 @@
 "use client";
 
+import { StoryLens } from "@/components/StoryLens";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { EvidenceEvent } from "@/lib/evidence/types";
 import type { NewsDriver } from "@/lib/evidence/news-driver";
@@ -197,6 +198,9 @@ export function CompanyEvidenceCard({
           source={signal.source}
           dateLabel={signal.dateLabel}
         >
+          {signal.conclusionHref || signal.eyebrow === "Fresh evidence" ? (
+            <StoryLens text={signal.conclusion} ticker={ticker} sources={signal.conclusionHref ? 1 : 0} />
+          ) : null}
           <div className="company-evidence-points">
             <div>
               <span>Why it matters</span>
@@ -218,6 +222,7 @@ export function CompanyEvidenceCard({
                   ) : (
                     item.headline
                   )}
+                  <StoryLens text={item.headline} ticker={ticker} sources={item.url ? 1 : 0} />
                 </li>
               ))}
             </ol>

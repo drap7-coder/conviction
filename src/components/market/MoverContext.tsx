@@ -1,4 +1,5 @@
 "use client";
+import { StoryLens } from "@/components/StoryLens";
 import { useState } from "react";
 import { fetchJsonWithTimeout } from "@/app/components/evidence-request";
 import { trackProductEvent } from "@/lib/product-analytics";
@@ -26,6 +27,7 @@ export function MoverContext({ticker}: {ticker:string}) {
     {status === "failed" ? <button onClick={load}>News unavailable · Retry</button> :
       story ? <>
         <a href={story.event.sourceUrl} target="_blank" rel="noopener noreferrer">{story.event.title} ↗</a>
+        <StoryLens text={story.event.title} ticker={ticker} />
         <p>{new URL(story.event.sourceUrl).hostname} · {new Date(story.event.date).toLocaleDateString()}</p>
         <p>{briefContext(story.event,ticker)}</p>
       </> : <p role="status">{story === null ? "No matching report in the past 48 hours. The cause is unconfirmed." : "Checking recent coverage…"}</p>}
