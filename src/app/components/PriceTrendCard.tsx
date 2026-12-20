@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useId, useEffect, useMemo, useState } from "react";
 import { fetchMarketHistory } from "@/lib/market/client-market-data";
 import type { StockHistory, StockHistoryPoint } from "@/lib/market/quotes";
 import type { EvidenceStatus } from "./evidence-request";
@@ -31,7 +31,7 @@ const RANGES: Array<{ label: string; value: TrendRange }> = [
 
 function formatPrice(value: number | null | undefined) {
   if (value === null || value === undefined) return "—";
-  return `$${value.toFixed(value >= 100 ? 2 : 2)}`;
+  return `$${value.toFixed(2)}`;
 }
 
 function formatPercent(value: number | null | undefined) {
@@ -128,6 +128,9 @@ export function PriceTrendCard({
   const [internalHistory, setInternalHistory] = useState<StockHistory | null>(null);
   const [internalStatus, setInternalStatus] = useState<EvidenceStatus>("idle");
 
+  const fillId = useId();
+  const [inspect, setInspect] = useState<number | null>(null);
+  const [averages, setAverages] = useState(false);
   const range = activeRange ?? internalRange;
   const history = externalHistory ?? internalHistory;
   const status = externalStatus ?? internalStatus;
@@ -170,11 +173,14 @@ export function PriceTrendCard({
     () => chartGeometry(history?.points ?? [], range),
     [history, range],
   );
+  const selected = inspect === null ? null : history?.points[inspect];
+  const markerX = selected && history && inspect !== null
+    ? PLOT_LEFT + inspect / (history.points.length - 1) * (PLOT_RIGHT - PLOT_LEFT) : null;
   const isPositive = (history?.change ?? 0) >= 0;
 
   // Compute SMA overlays
   const smaPaths = useMemo(() => {
-    if (!history || !geometry) return { sma50: "", sma200: "" };
+    if (!history || !geometry || range === "1d" || range === "1w") return { sma50: "", sma200: "" };
     const closes = geometry.closes;
 
     const sma50Values = computeSma(closes, 50);
@@ -184,7 +190,7 @@ export function PriceTrendCard({
       sma50: buildSeriesPath(sma50Values, geometry.domainMin, geometry.domainMax),
       sma200: buildSeriesPath(sma200Values, geometry.domainMin, geometry.domainMax),
     };
-  }, [history, geometry]);
+  }, [history, geometry, range]);
 
   const moveTone = status === "success"
     ? (isPositive ? "up" : "down")
@@ -227,7 +233,7 @@ export function PriceTrendCard({
               aria-pressed={range === option.value}
               className={range === option.value ? "active" : ""}
               key={option.value}
-              onClick={() => setRange(option.value)}
+              onClick={() => { setInspect(null); setRange(option.value); }}
               type="button"
             >
               {option.label}
@@ -236,14 +242,31 @@ export function PriceTrendCard({
         </div>
       </div>
 
-      {geometry ? (
+      {embedded && status === "success" && history && geometry && (
+        <div className="quote-period">
+          <div>
+            <strong>{selected ? formatPrice(selected.close) : formatPercent(history.changePercent)}</strong>
+            <span>{selected ? new Date(selected.date).toLocaleString("en-US", {
+              timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric",
+              ...(["1d","1w"].includes(range) ? {hour: "numeric", minute: "2-digit", timeZoneName:"short"} as const : {}),
+            }) : "From first price"}</span>
+          </div>
+          <div><strong>{formatPrice(Math.min(...geometry.closes))}</strong><span>Period low</span></div>
+          <div><strong>{formatPrice(Math.max(...geometry.closes))}</strong><span>Period high</span></div>
+        </div>
+      )}
+      {geometry && status === "success" ? (
         <div className="price-chart-reading">
           <div className="price-chart-legend" aria-label="Chart legend">
             <span><i className="is-price" />Price</span>
-            {smaPaths.sma50 ? <span><i className="is-sma50" />50-day average</span> : null}
-            {smaPaths.sma200 ? <span><i className="is-sma200" />200-day average</span> : null}
+            {(!embedded || averages) && smaPaths.sma50 ? <span><i className="is-sma50" />50-day average</span> : null}
+            {(!embedded || averages) && smaPaths.sma200 ? <span><i className="is-sma200" />200-day average</span> : null}
           </div>
-          {trendSummary ? <p>{trendSummary}</p> : null}
+          {embedded && smaPaths.sma50 ? (
+            <button className="quote-averages" type="button" aria-pressed={averages} onClick={() => setAverages(!averages)}>
+              {averages ? "Hide" : "Show"} moving averages
+            </button>
+          ) : !embedded && trendSummary ? <p>{trendSummary}</p> : null}
         </div>
       ) : null}
 
@@ -262,13 +285,34 @@ export function PriceTrendCard({
               {geometry.ticks.map((tick, index) => (
                 <line className="price-chart-level" key={`${tick.value}-${index}`} x1={PLOT_LEFT} x2={PLOT_RIGHT} y1={tick.y} y2={tick.y} />
               ))}
-              {smaPaths.sma200 ? <path className="price-chart-sma200" d={smaPaths.sma200} /> : null}
-              {smaPaths.sma50 ? <path className="price-chart-sma50" d={smaPaths.sma50} /> : null}
-              <path className="price-chart-glow" d={geometry.path} />
+              {(!embedded || averages) && smaPaths.sma200 ? <path className="price-chart-sma200" d={smaPaths.sma200} /> : null}
+              {(!embedded || averages) && smaPaths.sma50 ? <path className="price-chart-sma50" d={smaPaths.sma50} /> : null}
+              {embedded ? <>
+                <defs><linearGradient id={fillId} x2="0" y2="1">
+                  <stop stopColor="#58afff" stopOpacity=".34" />
+                  <stop offset="1" stopColor="#58afff" stopOpacity=".01" />
+                </linearGradient></defs>
+                <path fill={`url(#${fillId})`} d={`${geometry.path} L ${PLOT_RIGHT} ${PLOT_BOTTOM} H ${PLOT_LEFT} Z`} />
+                {markerX !== null && <line x1={markerX} x2={markerX} y1={PLOT_TOP} y2={PLOT_BOTTOM} stroke="#dceaff" vectorEffect="non-scaling-stroke" />}
+              </> : <path className="price-chart-glow" d={geometry.path} />}
               <path className="price-chart-line" d={geometry.path} />
               <line className="price-chart-current-guide" x1={PLOT_RIGHT} x2={CHART_WIDTH - 7} y1={geometry.endY} y2={geometry.endY} />
               <circle className="price-chart-current-dot" cx={PLOT_RIGHT} cy={geometry.endY} r="3.4" />
             </svg>
+            {embedded && history && <input type="range" className="quote-probe"
+              aria-label={`Inspect ${ticker} price`} min={0} max={geometry.closes.length-1}
+              value={selected ? inspect! : geometry.closes.length-1}
+              aria-valuetext={`${selected?.date ?? geometry.endLabel} ${formatPrice(selected?.close ?? geometry.endPrice)}`}
+              style={{left: PLOT_LEFT/CHART_WIDTH*100+"%", width:(PLOT_RIGHT-PLOT_LEFT)/CHART_WIDTH*100+"%"}}
+              onChange={e=>setInspect(Number(e.target.value))}
+              onFocus={()=>setInspect(geometry.closes.length-1)} onBlur={()=>setInspect(null)}
+              onPointerMove={e=>{
+                if(e.pointerType !== "mouse") return;
+                const bounds=e.currentTarget.getBoundingClientRect();
+                setInspect(Math.round((e.clientX-bounds.left)/bounds.width*(geometry.closes.length-1)));
+              }}
+              onPointerLeave={e=>{if(e.pointerType === "mouse") setInspect(null);}}
+            />}
             <div className="price-chart-scale" aria-hidden="true">
               {geometry.ticks.map((tick, index) => (
                 <span key={`${tick.value}-${index}`} style={{ top: `${(tick.y / CHART_HEIGHT) * 100}%` }}>

@@ -72,7 +72,10 @@ export function pickHomepageHeadline(theme: MarketNarrativeTheme): MarketNarrati
       HOMEPAGE_SOURCE_TIERS.find(([pattern]) => pattern.test(headline.publisher ?? ""))?.[1] ?? 0;
     const sourceDifference = sourceScore(b) - sourceScore(a);
     if (sourceDifference !== 0) return sourceDifference;
-    return Date.parse(b.date) - Date.parse(a.date);
+    // A usable picture breaks close calls, but never outranks a better source.
+    const recency = (item: MarketNarrativeHeadline) =>
+      (Date.parse(item.date) || 0) + (usableHeadlineImage(item.imageUrl) ? 6 * 3600000 : 0);
+    return recency(b) - recency(a);
   })[0];
 }
 

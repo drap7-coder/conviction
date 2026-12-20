@@ -253,17 +253,7 @@ export function CompanyQuoteCard({
               </Link>
             </div>
             <p className="company-quote-name">
-              {companyName}
-              {sectorName ? (
-                <>
-                  <span className="company-quote-sep" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="company-quote-sector">{sectorName}</span>
-                </>
-              ) : null}
-              <span className="company-quote-sep" aria-hidden="true">·</span>
-              <span className="company-quote-sector">{assetLabel}</span>
+              {sectorName ? sectorName + " · " : ""}{assetLabel}
             </p>
           </div>
         </div>
@@ -359,7 +349,7 @@ export function CompanyQuoteCard({
       <div className={`company-quote-takeaway${direction ? ` is-${direction}` : ""}`}>
         <span>In one glance</span>
         <p>{moveDescription}. {rangeDescription}.</p>
-        <small>{sessionLabel}{quoteTimestamp ? ` · ${quoteTimestamp}` : ""}</small>
+
       </div>
 
       <div className="company-quote-chart-surface">

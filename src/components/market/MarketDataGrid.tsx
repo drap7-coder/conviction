@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import type { PulseGlobalMarket } from "@/app/api/market/pulse/route";
 import {
@@ -66,6 +66,7 @@ function MarketGridSpark({
 }: {
   history: PulseGlobalMarket["history"];
 }) {
+  const fillId = useId();
   const values = sparklineValuesFromQuote({
     sparkline: history,
     limit: 15,
@@ -84,10 +85,13 @@ function MarketGridSpark({
       aria-hidden="true"
       focusable="false"
     >
+      <defs><linearGradient id={fillId} x2="0" y2="1">
+        <stop stopColor="currentColor" stopOpacity=".3" />
+        <stop offset="1" stopColor="currentColor" stopOpacity=".01" />
+      </linearGradient></defs>
       <path
         d={`${geometry.path} L${SPARK_W - SPARK_PAD} ${SPARK_H - SPARK_PAD} L${SPARK_PAD} ${SPARK_H - SPARK_PAD} Z`}
-        className="market-data-grid-spark-fill"
-        fill="currentColor"
+        fill={`url(#${fillId})`}
       />
       <path
         d={geometry.path}

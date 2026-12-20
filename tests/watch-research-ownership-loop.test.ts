@@ -14,6 +14,7 @@ describe("watch → research → ownership loop", () => {
     const brief = read("src/components/PersonalDailyBrief.tsx");
     expect(brief).toContain("Your daily brief");
     expect(brief).toContain("Read source");
+    expect(brief).toContain('<h3><a className="report-title" href={event.sourceUrl}');
     expect(brief).toContain("Why it matters");
     expect(read("src/components/market/HomeOverview.tsx")).not.toContain("<PersonalDailyBrief");
     expect(read("src/components/market/PulseDashboard.tsx")).not.toContain("PersonalDailyBrief");

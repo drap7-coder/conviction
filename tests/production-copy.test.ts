@@ -176,19 +176,20 @@ describe("production copy and fixture isolation", () => {
     expect(tape).toContain("TRENDING_LIMIT");
     expect(tape).toContain("subscribeMarketData");
     expect(tape).toContain('aria-label="Market tape"');
-    expect(tape).toContain("inert={hidden || undefined}");
+    expect(tape).toContain("tabIndex={hidden ? -1 : undefined}");
     expect(tape).not.toContain("formatValue");
     expect(tape).not.toContain("market-tape-name");
     expect(tape).not.toContain("Markets");
     expect(tape).not.toContain("Trending now");
     expect(tape).not.toContain("^VIX");
     expect(tape).not.toContain("^TNX");
-    expect(css).toContain("animation: market-tape-scroll 20s linear infinite");
+    expect(css).toContain("animation: market-tape-scroll 68s linear infinite");
     expect(css).toContain(".market-tape:hover .market-tape-track");
     expect(css).toContain("animation-play-state: paused");
     expect(css).not.toContain(".market-tape:focus-within .market-tape-track");
-    expect(css).toContain("@media (prefers-reduced-motion: no-preference)");
-    expect(css).toContain("animation-iteration-count: infinite !important");
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(tape).toContain("tape-spark");
+    expect(tape).toContain("tape-price");
   });
 
   it("moves watchlist evidence into the company dashboard catalyst slot", () => {

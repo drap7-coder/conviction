@@ -122,22 +122,10 @@ export default async function CompanyPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
 
-      <header className="company-editorial-header">
-        <div className="producer-page-dateline">
-          <Link href="/pulse" className="detail-back">
-            IQBulls Pulse
-          </Link>
-          <span>{assetLabel}</span>
-        </div>
-        <div className="company-quote-hero">
-          <div>
-            <p className="producer-page-kicker">{upperTicker} market brief</p>
-            <h1>{companyName}</h1>
-          </div>
-          <p>
-            Price, performance and the news behind the move—without the market jargon.
-          </p>
-        </div>
+      <header className="quote-mast">
+        <Link href="/pulse" className="detail-back">← Pulse</Link>
+        <h1>{companyName}</h1>
+        <Link href="/portfolio?view=watchlist">My watchlist →</Link>
       </header>
 
       <CompanyDashboard

@@ -19,7 +19,7 @@ export function ColdOpen({ brief, history }: { brief: Brief; history: Record<str
       <article className={s.lead}>
         <div className={s.kicker}>{story ? story.topic : 'Market briefing'}</div>
         {story ? <>
-          <h1><a href={story.url!} target="_blank" rel="noopener noreferrer">{story.title}</a></h1>
+          <h1><a className="report-title" href={story.url!} target="_blank" rel="noopener noreferrer">{story.title}</a></h1>
           <p className={s.byline}>{story.publisher || 'Source report'} · {stamp(story.date)}</p>
           <HomeLeadMedia story={story} />
           <p className={s.deck}><b>Outlook</b> {story.trigger}</p>

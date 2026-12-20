@@ -197,7 +197,10 @@ export function PersonalDailyBrief({
                         <span>{ticker}</span>
                         <span>{isHeld ? "You own" : "You watch"}</span>
                       </div>
-                      <h3>{event.title}</h3>
+                      <h3><a className="report-title" href={event.sourceUrl} target="_blank" rel="noopener noreferrer"
+                        onClick={() => trackProductEvent("brief_evidence_opened")}>
+                        {event.title}<span className="sr-only"> (opens in a new tab)</span>
+                      </a></h3>
                       <details>
                         <summary>Why it matters</summary>
                         {event.summary ? <p>{event.summary}</p> : null}
