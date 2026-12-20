@@ -14,6 +14,13 @@ describe('retirement planning experience', () => {
     expect(planner).toContain('Use my tracked holdings');
   });
 
+  it('shows the active scenario on the age slider and keeps comparisons optional', () => {
+    const preview = source('src/components/RetirementPreview.tsx');
+    expect(preview).toContain('aria-label="Explore balance by age"');
+    expect(preview).toContain('result.points[age-input.currentAge].balance');
+    expect(source('src/components/RetirementPlanner.tsx')).toContain('<summary>Compare lower and higher returns</summary>');
+  });
+
   it('connects asset mixes to the planning assumptions', () => {
     const allocation = source('src/components/AllocationBuilder.tsx');
     const workspace = source('src/components/RetirementWorkspace.tsx');

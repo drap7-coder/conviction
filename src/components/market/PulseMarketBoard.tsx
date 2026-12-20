@@ -20,7 +20,7 @@ import { trackProductEvent } from "@/lib/product-analytics";
 type PulseView = "markets" | "movers" | "crypto" | "international";
 
 const PULSE_VIEWS: SurfaceSlicerOption[] = [
-  { id: "markets", label: "Markets" },
+  { id: "markets", label: "Overview" },
   { id: "movers", label: "Movers" },
   { id: "crypto", label: "Crypto" },
   { id: "international", label: "Intl" },

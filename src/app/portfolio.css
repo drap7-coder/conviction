@@ -243,7 +243,6 @@
 
 .portfolio-page .portfolio-onboarding {
   grid-column: 1 / -1;
-  grid-row: 2;
   min-width: 0;
   border: 0;
   padding: 0;
@@ -1954,4 +1953,24 @@
 @media (max-width: 480px) {
   .pf .pf-view-slicer .surface-slicer-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .pf .pf-view-slicer .surface-slicer-pill { min-width: 0; width: 100%; }
+}
+
+.portfolio-page .pf-review {
+  border-bottom: 1px solid #364352;
+  color: var(--paper);
+}
+.pf-review > summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--sky);
+  font-weight: 600;
+}
+.pf-review[open] > summary {margin-bottom: 8px}
+.portfolio-page.portfolio-producer-page .pf-empty-prompt {
+  grid-template-columns: minmax(0,1fr);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 12px;
+  overflow: visible;
 }

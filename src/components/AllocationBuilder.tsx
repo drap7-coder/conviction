@@ -26,8 +26,9 @@ export function AllocationBuilder({onUseReturns}: {onUseReturns:(pre:number,post
   const presetIndex = presets.findIndex(preset => preset.every((value, index) => value === weights[index]));
   const returnGuide = suggestedReturns[presetIndex];
   return <section id="allocation-builder" className={styles.allocation} aria-labelledby="allocation-title">
-    <header className={styles.allocationHeader}><div><p className={styles.kicker}>Build with intention</p><h2 id="allocation-title">Give every new dollar a job.</h2><p>Explore a mix, then see how a contribution could move you toward it.</p></div><span className={styles.chip}>Educational sandbox</span></header>
-    <p className={styles.note}>Separate from your retirement forecast. These examples do not select a suitable mix for you or change its return assumptions. Enter grouped balances yourself, including cash held outside IQBulls; nothing is imported, saved, or traded.</p>
+    <header className={styles.allocationHeader}><div><h2 id="allocation-title">Where would new savings go?</h2>
+      <p>Enter balances and a contribution to see how the mix changes. Include outside cash.</p></div></header>
+    <p className={styles.note}>Examples only. Nothing is imported, saved or traded. Your forecast changes only if you apply assumptions.</p>
     <div className={styles.allocationLayout}>
       <div><h3>1. Choose a mix to explore</h3><div className={styles.presets}>{presets.map(preset => <button key={preset[0]} type="button" aria-pressed={preset.every((n, i) => n === weights[i])} onClick={() => setTargets(preset.map(String))}>{preset[0]}% stocks<span>{preset[1]}% bonds · {preset[2]}% cash</span></button>)}</div>
         {returnGuide ? <div className={styles.returnGuide}><span>{returnGuide.label}</span><strong>{returnGuide.pre}% before retirement · {returnGuide.post}% in retirement</strong><p>Example annual returns before inflation. Applying changes only these two assumptions. Your actual mix, fees and market path can produce very different results.</p><Link href="/retirement" onClick={event => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onUseReturns(returnGuide.pre,returnGuide.post); }}>Use these assumptions in my plan</Link></div> : <p className={styles.note}>Custom mix · Set your own returns in Your plan.</p>}

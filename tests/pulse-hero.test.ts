@@ -73,7 +73,7 @@ describe("Pulse heatmap universe", () => {
     const marketGlanceStart = page.indexOf("pulse-market-glance");
     const slicerMount = page.indexOf('className="pulse-view-slicer"');
     expect(page).toContain('className="pulse-view-slicer"');
-    expect(page).toContain('label: "Markets"');
+    expect(page).toContain('label: "Overview"');
     expect(page).toContain('label: "Movers"');
     expect(page).toContain('label: "Crypto"');
     expect(page).toContain('label: "Intl"');

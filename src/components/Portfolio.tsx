@@ -251,7 +251,7 @@ function enrichWithPrices(
 type PortfolioView = "live" | "watchlist" | "sandbox" | "study";
 
 const PORTFOLIO_VIEWS: SurfaceSlicerOption[] = [
-  { id: "live", label: "Live" },
+  { id: "live", label: "Holdings" },
   { id: "watchlist", label: "Watchlist" },
   { id: "sandbox", label: "Sandbox" },
 ];
@@ -277,6 +277,7 @@ export default function Portfolio() {
   const pathname = usePathname();
   const view = parsePortfolioView(searchParams);
   const templateId = searchParams.get("template") || PORTFOLIO_TEMPLATE_DEFAULT;
+  const [benchmarkRequested, setBenchmarkRequested] = useState(false);
   const [positions, setPositions] = useState<PersistedPosition[]>([]);
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [loadingBook, setLoadingBook] = useState(false);
@@ -844,21 +845,29 @@ export default function Portfolio() {
             <button type="button" aria-label="Dismiss campus competition invitation" onClick={() => setShowCrowdInvite(false)}>×</button>
           </aside>
         ) : null}
-        {sectorMixCard}
-        {allocationPanel}
-        {!calcFailed && <Concentration items={bookHoldings} />}
-        <PortfolioRiskXRay result={riskXRay} />
-        <PortfolioEventHud tickers={positions.map((position) => position.ticker)} risk={riskXRay} />
-        <PortfolioBenchmarkChart
-          positions={positions.map((position) => ({ ticker: position.ticker, shares: position.shares }))}
-          benchmarkTicker={benchmark.ticker}
-          benchmarkLabel={benchmark.label}
-          skipChart={calcFailed}
-        />
+        <details className="pf-review">
+          <summary>Review allocation and risk</summary>
+          {sectorMixCard}
+          {allocationPanel}
+          {!calcFailed && <Concentration items={bookHoldings} />}
+          <PortfolioRiskXRay result={riskXRay} />
+        </details>
+        <details className="pf-review" onToggle={event => {
+          if (event.currentTarget.open) setBenchmarkRequested(true);
+        }}>
+          <summary>Compare performance with {benchmark.ticker}</summary>
+          {benchmarkRequested && <PortfolioBenchmarkChart
+            positions={positions.map((position) => ({ ticker: position.ticker, shares: position.shares }))}
+            benchmarkTicker={benchmark.ticker}
+            benchmarkLabel={benchmark.label}
+            skipChart={calcFailed}
+          />}
+        </details>
         </>
       ) : (
         <section className="pf-empty-prompt" aria-labelledby="portfolio-empty-title">
           <h2 id="portfolio-empty-title" className="sr-only">Set up your portfolio</h2>
+          <PortfolioManager onboarding onFirstHoldingSaved={() => setShowCrowdInvite(true)} />
           <div className="pf-empty-actions">
             <button type="button" className="pf-empty-action" onClick={() => goStudy()}>
               <span className="pf-empty-action-icon" aria-hidden="true">◎</span>
@@ -869,7 +878,6 @@ export default function Portfolio() {
               <span aria-hidden="true">→</span>
             </button>
           </div>
-          <PortfolioManager onboarding onFirstHoldingSaved={() => setShowCrowdInvite(true)} />
         </section>
       )}
 
@@ -877,7 +885,6 @@ export default function Portfolio() {
         <section id="portfolio-panel-holdings" className="pf-holdings" aria-label="Portfolio holdings">
           <header className="pf-holdings-head">
             <div className="pf-holdings-copy">
-              <span className="pf-section-eyebrow">Holdings</span>
               <h2>
                 {sortedPositions.length} holding{sortedPositions.length === 1 ? "" : "s"}
               </h2>
@@ -910,6 +917,7 @@ export default function Portfolio() {
           </div>
         </section>
       ) : null}
+      {hasData && <PortfolioEventHud tickers={positions.map((position) => position.ticker)} risk={riskXRay} />}
       </>
       )}
     </div>
