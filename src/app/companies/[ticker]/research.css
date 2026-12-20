@@ -1,0 +1,54 @@
+html[data-theme="dark"][data-accent="blue"] .company-detail-page.company-producer-page {
+  & .company-quote-card.ink-panel {
+    padding:0; gap:16px; border:0; box-shadow:none; background:transparent !important;
+  }
+  & .quote-mast {margin-bottom:12px}
+  & .company-quote-top {border:0;padding:0}
+  & .company-quote-chart-surface {min-width:0;padding:14px}
+  & .company-quote-price-big {font-size:clamp(1.85rem,3vw,2.55rem)}
+  & .company-live-pill.is-session-closed .company-live-dot {display:none}
+  & .price-chart-reading {gap:4px 12px;margin:0}
+  & .price-chart-dates, & .price-chart-scale span, & .price-chart-current-label {font-size:.72rem}
+  & .quote-period {margin:6px 0}
+  & .quote-news-title, & .quote-facts h2 {
+    margin:0; font:500 1.65rem/1.2 Georgia,serif; color:var(--paper); letter-spacing:-.03em;
+  }
+  & .company-driver-module:has(.quote-news-photo a) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+  & .signal-block-conclusion {font:500 clamp(1.28rem,2.2vw,1.85rem)/1.2 Georgia,serif;letter-spacing:-.02em}
+  & .signal-block-list li {display:grid;gap:4px;min-width:0}
+  & .signal-block-list li > a {font-size:1rem;line-height:1.4}
+  & .signal-block-list li::before {display:none}
+}
+.quote-research,.quote-facts {min-width:0}
+.quote-research {display:grid;gap:20px}
+.quote-facts dl {margin:10px 0}
+.quote-facts dl div {display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:9px 0;border-top:1px solid #344050}
+.quote-facts dt {color:var(--paper);font-size:.94rem}
+.quote-facts dd {margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.quote-facts dd:last-child,.quote-source,.quote-decline p {grid-column:1/-1;color:var(--silver);font:400 .84rem/1.45 var(--font-plex-sans),sans-serif}
+.quote-facts a,.quote-details summary {color:var(--sky);font-size:.9rem}
+.quote-details {border-block-start:1px solid #344050}
+.quote-details summary {padding:12px 0;cursor:pointer;min-height:44px}
+.quote-decline {border-top:1px solid #344050;margin-top:12px;font-size:.88rem}
+.quote-decline button {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;cursor:pointer;color:var(--paper);background:none;border:none;padding:6px 0 0;width:100%;min-height:44px;font:inherit}
+.quote-decline strong {color:var(--coral);font-variant-numeric:tabular-nums}
+.quote-decline button span+span {color:var(--sky)}
+.quote-news-photo:empty {display:none}
+.quote-news-photo a {display:block;position:relative;aspect-ratio:1.55;border-radius:8px;overflow:hidden}
+@media(min-width:900px) {
+  .quote-research:has(.quote-facts) {grid-template-columns:minmax(0,2.3fr) minmax(230px,1fr)}
+}
+@media(max-width:700px) {
+  html[data-theme="dark"][data-accent="blue"] .company-detail-page.company-producer-page {
+    & .company-quote-top {gap:10px}
+    & .company-quote-price {display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}
+    & .company-live-pill {order:2}
+    & .company-quote-asof {order:3}
+    & .company-quote-chart-surface {padding:9px}
+    & .price-trend-label {display:none}
+    & .price-chart-legend:has(>span:only-child) {display:none}
+    & .price-chart-reading {justify-content:flex-end}
+    & .company-driver-module:has(.quote-news-photo a) {grid-template-columns:1fr}
+  }
+  .quote-news-photo a {aspect-ratio:2}
+}

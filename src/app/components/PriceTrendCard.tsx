@@ -4,6 +4,7 @@ import { useId, useEffect, useMemo, useState } from "react";
 import { fetchMarketHistory } from "@/lib/market/client-market-data";
 import type { StockHistory, StockHistoryPoint } from "@/lib/market/quotes";
 import type { EvidenceStatus } from "./evidence-request";
+import { largestDecline } from "@/lib/market/price-decline";
 import { computeSma } from "@/lib/market/technical-state";
 import { inkBoxClass, inkChipClass } from "@/lib/display/ink-tone";
 
@@ -57,12 +58,20 @@ function formatChartDate(value: string, range: TrendRange): string {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return "";
   if (range === "1d") {
-    return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    return date.toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" });
   }
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString("en-US", {
+    timeZone: "America/New_York",
     month: "short",
     day: "numeric",
     year: range === "1y" ? "numeric" : undefined,
+  });
+}
+
+function pointStamp(date: string, range: TrendRange) {
+  return new Date(date).toLocaleString("en-US", {
+    timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric",
+    ...(["1d","1w"].includes(range) ? {hour:"numeric", minute:"2-digit", timeZoneName:"short"} as const : {}),
   });
 }
 
@@ -140,6 +149,7 @@ export function PriceTrendCard({
   useEffect(() => {
     // If external history is provided, skip internal fetch (MarketPanel owns the request).
     if (externalHistory !== undefined) return;
+    setInternalHistory(null);
     let cancelled = false;
     const controller = new AbortController();
 
@@ -173,9 +183,17 @@ export function PriceTrendCard({
     () => chartGeometry(history?.points ?? [], range),
     [history, range],
   );
+  const [highlight, setHighlight] = useState(false);
+  const dip = useMemo(() => embedded && geometry ? largestDecline(geometry.closes) : null, [embedded, geometry]);
+  const xAt = (index: number) => PLOT_LEFT + index / Math.max(1, (geometry?.closes.length ?? 1) - 1) * (PLOT_RIGHT - PLOT_LEFT);
   const selected = inspect === null ? null : history?.points[inspect];
-  const markerX = selected && history && inspect !== null
-    ? PLOT_LEFT + inspect / (history.points.length - 1) * (PLOT_RIGHT - PLOT_LEFT) : null;
+  const markerX = selected && inspect !== null ? xAt(inspect) : null;
+  const declinePath = useMemo(() => {
+    if (!geometry || !highlight || !dip || dip.percent === 0) return "";
+    return buildSeriesPath(geometry.closes.map((close, i) =>
+      i >= dip.start && i <= dip.end ? close : null
+    ), geometry.domainMin, geometry.domainMax);
+  }, [geometry, highlight, dip]);
   const isPositive = (history?.change ?? 0) >= 0;
 
   // Compute SMA overlays
@@ -233,7 +251,7 @@ export function PriceTrendCard({
               aria-pressed={range === option.value}
               className={range === option.value ? "active" : ""}
               key={option.value}
-              onClick={() => { setInspect(null); setRange(option.value); }}
+              onClick={() => { setHighlight(false); setInspect(null); setRange(option.value); }}
               type="button"
             >
               {option.label}
@@ -246,10 +264,7 @@ export function PriceTrendCard({
         <div className="quote-period">
           <div>
             <strong>{selected ? formatPrice(selected.close) : formatPercent(history.changePercent)}</strong>
-            <span>{selected ? new Date(selected.date).toLocaleString("en-US", {
-              timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric",
-              ...(["1d","1w"].includes(range) ? {hour: "numeric", minute: "2-digit", timeZoneName:"short"} as const : {}),
-            }) : "From first price"}</span>
+            <span>{selected ? pointStamp(selected.date, range) : "Period change"}</span>
           </div>
           <div><strong>{formatPrice(Math.min(...geometry.closes))}</strong><span>Period low</span></div>
           <div><strong>{formatPrice(Math.max(...geometry.closes))}</strong><span>Period high</span></div>
@@ -296,6 +311,8 @@ export function PriceTrendCard({
                 {markerX !== null && <line x1={markerX} x2={markerX} y1={PLOT_TOP} y2={PLOT_BOTTOM} stroke="#dceaff" vectorEffect="non-scaling-stroke" />}
               </> : <path className="price-chart-glow" d={geometry.path} />}
               <path className="price-chart-line" d={geometry.path} />
+              {declinePath && <path d={declinePath} fill="none" stroke="#ff987f" strokeWidth="3"
+                strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
               <line className="price-chart-current-guide" x1={PLOT_RIGHT} x2={CHART_WIDTH - 7} y1={geometry.endY} y2={geometry.endY} />
               <circle className="price-chart-current-dot" cx={PLOT_RIGHT} cy={geometry.endY} r="3.4" />
             </svg>
@@ -315,7 +332,7 @@ export function PriceTrendCard({
             />}
             <div className="price-chart-scale" aria-hidden="true">
               {geometry.ticks.map((tick, index) => (
-                <span key={`${tick.value}-${index}`} style={{ top: `${(tick.y / CHART_HEIGHT) * 100}%` }}>
+                <span key={`${tick.value}-${index}`} style={{ top: `${(tick.y / CHART_HEIGHT) * 100}%`, visibility: embedded && Math.abs(tick.y-geometry.labelY)<15 ? "hidden" : undefined }}>
                   {formatPrice(tick.value)}
                 </span>
               ))}
@@ -336,6 +353,17 @@ export function PriceTrendCard({
           <span className="price-chart-empty">Market chart unavailable right now.</span>
         )}
       </div>
+      {dip && history && geometry && status === "success" && (
+        <div className="quote-decline">
+          {dip.percent === 0 ? <span>No decline between sampled prices.</span> : <>
+            <button type="button" aria-pressed={highlight} onClick={()=>setHighlight(!highlight)}>
+              <span>Biggest drop <strong>−{dip.percent.toFixed(2)}%</strong></span>
+              <span>{highlight ? 'Hide' : 'Show'} on chart</span>
+            </button>
+            {highlight && <p>{formatPrice(geometry.closes[dip.start])} ({pointStamp(history.points[dip.start].date,range)}) → {formatPrice(geometry.closes[dip.end])} ({pointStamp(history.points[dip.end].date,range)}). The highlighted line shows the largest fall from a peak to a later low in the chart data.</p>}
+          </>}
+        </div>
+      )}
     </section>
   );
 }

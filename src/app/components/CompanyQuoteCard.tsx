@@ -11,7 +11,8 @@ import { PriceTrendCard } from "@/app/components/PriceTrendCard";
 import { WatchlistTrackControl } from "@/app/components/WatchlistTrackControl";
 import { useWatchlistTracking } from "@/app/components/use-watchlist-tracking";
 import { rangePosition } from "@/lib/market/quote-gauges";
-import { fmtCompactCurrency, fmtMarketCap } from "@/lib/display/format";
+import { QuoteFacts } from "./QuoteFacts";
+import { fmtCompactCurrency } from "@/lib/display/format";
 import { EmbedCode } from "@/components/EmbedCode";
 
 interface CompanyQuoteCardProps {
@@ -39,11 +40,6 @@ function formatChange(value: number | null, percent: number | null) {
     dollars: `${sign}$${Math.abs(value).toFixed(2)}`,
     percent: `${percent > 0 ? "+" : ""}${percent.toFixed(2)}%`,
   };
-}
-
-function formatDividendYield(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return "—";
-  return `${value.toFixed(value >= 10 ? 1 : 2)}%`;
 }
 
 /**
@@ -77,7 +73,7 @@ export function CompanyQuoteCard({
     async function loadProfile() {
       try {
         const profileRes = await fetch(
-          `/api/market/sector-profile?tickers=${encodeURIComponent(ticker)}`,
+          `/api/market/sector-profile?financials=1&tickers=${encodeURIComponent(ticker)}`,
         );
         if (profileRes.ok) {
           const data = (await profileRes.json()) as {
@@ -97,9 +93,9 @@ export function CompanyQuoteCard({
   }, [ticker]);
 
   const quoteIsStale = useMemo(() => {
-    if (!quote?.asOf) return false;
+    if (!quote?.asOf) return true;
     const age = Date.now() - new Date(quote.asOf).getTime();
-    return Number.isFinite(age) && age > 30 * 60_000;
+    return !Number.isFinite(age) || age > 30 * 60_000;
   }, [quote?.asOf]);
 
   const live = useMemo(() => {
@@ -123,7 +119,6 @@ export function CompanyQuoteCard({
     live?.session === "pre_market" || live?.session === "after_hours";
   // Chart meta often omits marketCap — quoteSummary price module fills the gap.
   const marketCap = quote?.marketCap ?? profile?.marketCap ?? null;
-  const dividendYield = profile?.dividendYield ?? null;
 
   let changeText: ReturnType<typeof formatChange> = null;
   let arrow: string | null = null;
@@ -173,20 +168,6 @@ export function CompanyQuoteCard({
         quote.fiftyTwoWeekHigh,
       )
     : null;
-  const rangeDescription = rangePercent === null
-    ? "Its position in the 52-week range is not available yet"
-    : rangePercent <= 20
-      ? "It is trading near the low end of its 52-week range"
-      : rangePercent >= 80
-        ? "It is trading near the high end of its 52-week range"
-        : "It is trading near the middle of its 52-week range";
-  const moveDescription = live?.changePercent == null
-    ? `${ticker}'s latest move is not available`
-    : live.changePercent > 0
-      ? `${ticker} is up ${Math.abs(live.changePercent).toFixed(2)}% in the latest session`
-      : live.changePercent < 0
-        ? `${ticker} is down ${Math.abs(live.changePercent).toFixed(2)}% in the latest session`
-        : `${ticker} is unchanged in the latest session`;
   const sessionLabel =
     quoteIsStale
       ? "Latest available"
@@ -197,7 +178,7 @@ export function CompanyQuoteCard({
         : quote?.marketState === "POST"
           ? "After hours"
           : "Market closed";
-  const quoteTimestamp = quote?.asOf
+  const quoteTimestamp = quote?.asOf && Number.isFinite(Date.parse(quote.asOf))
     ? new Date(quote.asOf).toLocaleString("en-US", {
         month: "short",
         day: "numeric",
@@ -253,7 +234,7 @@ export function CompanyQuoteCard({
               </Link>
             </div>
             <p className="company-quote-name">
-              {sectorName ? sectorName + " · " : ""}{assetLabel}
+              {assetLabel === "Public company" ? profile?.industry || sectorName || assetLabel : assetLabel}
             </p>
           </div>
         </div>
@@ -346,68 +327,48 @@ export function CompanyQuoteCard({
         </div>
       </header>
 
-      <div className={`company-quote-takeaway${direction ? ` is-${direction}` : ""}`}>
-        <span>In one glance</span>
-        <p>{moveDescription}. {rangeDescription}.</p>
-
+      <div className="quote-research">
+        <div className="company-quote-chart-surface">
+          <PriceTrendCard ticker={ticker} showQuote={false} embedded />
+        </div>
+        <QuoteFacts ticker={ticker} profile={profile} marketCap={marketCap} assetLabel={assetLabel} />
       </div>
+      <details className="quote-details">
+        <summary>Trading details and 52-week range</summary>
+        <div className="company-quote-context" aria-label="Trading context">
+          <article><span>Previous close</span><strong>{quote?.previousClose != null ? "$"+formatPrice(quote.previousClose) : "—"}</strong>
+            <small>{quote?.exchange ?? "Exchange unavailable"}</small></article>
+          <article><span>Day range</span><strong>{quote?.dayLow != null && quote.dayHigh != null
+            ? `$${formatPrice(quote.dayLow)} – $${formatPrice(quote.dayHigh)}` : "—"}</strong></article>
+          <article><span>Trading activity</span><strong>{fmtCompactCurrency(quote?.dollarVolume ?? null)}</strong>
+            <small>Dollar volume</small></article>
+          <article className="company-range-stat">
+            <span>52-week range position</span>
+            <strong className="tnum">
+              {rangePercent === null ? "—" : `${Math.round(rangePercent)}%`}
+            </strong>
+            <small>
+              {quote?.fiftyTwoWeekLow == null || quote?.fiftyTwoWeekHigh == null
+                ? "Range unavailable"
+                : `$${formatPrice(quote.fiftyTwoWeekLow)} low · $${formatPrice(quote.fiftyTwoWeekHigh)} high`}
+            </small>
+            <div className="company-range-track" aria-hidden="true">
+              <i
+                style={{
+                  width: rangePercent === null ? "0%" : `${rangePercent}%`,
+                }}
+              />
+            </div>
+          </article>
+        </div>
 
-      <div className="company-quote-chart-surface">
-        <PriceTrendCard ticker={ticker} showQuote={false} embedded />
-      </div>
-
-      <div className="company-quote-context" aria-label="Trading context">
-        <article>
-          <span>{assetLabel === "Public company" ? "Company market value" : "Fund assets"}</span>
-          <strong className="tnum">
-            {loading ? "—" : fmtMarketCap(marketCap)}
-          </strong>
-          <small>{quote?.exchange ?? "Exchange unavailable"}</small>
-        </article>
-        <article>
-          <span>Dividend yield</span>
-          <strong className="tnum">
-            {loading ? "—" : formatDividendYield(dividendYield)}
-          </strong>
-          <small>
-            {dividendYield === null && !loading
-              ? "No trailing yield"
-              : "Trailing twelve months"}
-          </small>
-        </article>
-        <article>
-          <span>Trading activity</span>
-          <strong className="tnum">
-            {loading ? "—" : fmtCompactCurrency(quote?.dollarVolume ?? null)}
-          </strong>
-          <small>{sessionLabel}</small>
-        </article>
-        <article className="company-range-stat">
-          <span>52-week range position</span>
-          <strong className="tnum">
-            {rangePercent === null ? "—" : `${Math.round(rangePercent)}%`}
-          </strong>
-          <small>
-            {quote?.fiftyTwoWeekLow == null || quote?.fiftyTwoWeekHigh == null
-              ? "Range unavailable"
-              : `$${formatPrice(quote.fiftyTwoWeekLow)} low · $${formatPrice(quote.fiftyTwoWeekHigh)} high`}
-          </small>
-          <div className="company-range-track" aria-hidden="true">
-            <i
-              style={{
-                width: rangePercent === null ? "0%" : `${rangePercent}%`,
-              }}
-            />
-          </div>
-        </article>
-      </div>
-
-      <div className="company-quote-embed">
-        <EmbedCode
-          path={`/embed/quote/${encodeURIComponent(ticker)}`}
-          title={`IQBulls ${ticker} Quote`}
-        />
-      </div>
+        <div className="company-quote-embed">
+          <EmbedCode
+            path={`/embed/quote/${encodeURIComponent(ticker)}`}
+            title={`IQBulls ${ticker} Quote`}
+          />
+        </div>
+      </details>
     </section>
   );
 }

@@ -134,6 +134,9 @@ export function fmtSignedDollar(value: number | null): string {
  */
 export function fmtMarketCap(value: number | null): string {
   if (!isFiniteNumber(value)) return "—";
+  if (value >= 1_000_000_000_000) {
+    return `$${(value / 1_000_000_000_000).toFixed(2)}T`;
+  }
   if (value >= 1_000_000_000) {
     return `$${(value / 1_000_000_000).toFixed(1)}B`;
   }

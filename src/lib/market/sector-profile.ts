@@ -21,6 +21,10 @@ export interface SectorProfile {
   /** Trailing dividend yield as a percent (e.g. 1.25 for 1.25%). */
   dividendYield: number | null;
   quoteType: string | null;
+  revenueGrowth?: number | null;
+  profitMargin?: number | null;
+  trailingPE?: number | null;
+  totalAssets?: number | null;
 }
 
 interface YahooRawNumber {
@@ -48,7 +52,13 @@ interface YahooQuoteSummaryResult {
         marketCap?: YahooRawNumber;
         quoteType?: string;
       };
+      financialData?: {
+        revenueGrowth?: YahooRawNumber;
+        profitMargins?: YahooRawNumber;
+      };
       summaryDetail?: {
+        trailingPE?: YahooRawNumber;
+        totalAssets?: YahooRawNumber;
         dividendYield?: YahooRawNumber;
         trailingAnnualDividendYield?: YahooRawNumber;
         yield?: YahooRawNumber;
@@ -86,12 +96,12 @@ function emptyProfile(ticker: string, fallbackSector: string | null): SectorProf
  * Uses quoteSummary — chart meta often omits marketCap; price module is reliable.
  * summaryDetail carries dividend / fund yield.
  */
-export async function fetchSectorProfile(ticker: string): Promise<SectorProfile | null> {
+export async function fetchSectorProfile(ticker: string, financials = false): Promise<SectorProfile | null> {
   const upper = ticker.trim().toUpperCase();
   const fallbackSector = normalizeSectorName(
     getSectorForCompany(upper)?.name ?? getSectorByTicker(upper)?.name ?? null,
   );
-  const baseUrl = `${YAHOO_BASE}/v10/finance/quoteSummary/${encodeURIComponent(upper)}?modules=assetProfile%2Cprice%2CsummaryDetail`;
+  const baseUrl = `${YAHOO_BASE}/v10/finance/quoteSummary/${encodeURIComponent(upper)}?modules=assetProfile%2Cprice%2CsummaryDetail${financials ? "%2CfinancialData" : ""}`;
 
   try {
     const session = await getYahooSession();
@@ -130,6 +140,10 @@ export async function fetchSectorProfile(ticker: string): Promise<SectorProfile 
       longName: price?.longName ?? null,
       marketCap: toFiniteNumber(price?.marketCap?.raw),
       dividendYield,
+      totalAssets: toFiniteNumber(summary?.totalAssets?.raw),
+      trailingPE: toFiniteNumber(summary?.trailingPE?.raw),
+      revenueGrowth: toFiniteNumber(result.financialData?.revenueGrowth?.raw),
+      profitMargin: toFiniteNumber(result.financialData?.profitMargins?.raw),
       quoteType: price?.quoteType?.toUpperCase() ?? null,
     };
   } catch {
@@ -141,10 +155,10 @@ export async function fetchSectorProfile(ticker: string): Promise<SectorProfile 
  * Fetch sector profiles for multiple tickers concurrently.
  * Returns a map of ticker → SectorProfile.
  */
-export async function fetchSectorProfiles(tickers: string[]): Promise<Map<string, SectorProfile>> {
+export async function fetchSectorProfiles(tickers: string[], financials = false): Promise<Map<string, SectorProfile>> {
   const unique = [...new Set(tickers.map((t) => t.trim().toUpperCase()))].filter(Boolean);
   const results = await Promise.allSettled(
-    unique.map((ticker) => fetchSectorProfile(ticker)),
+    unique.map((ticker) => fetchSectorProfile(ticker, financials)),
   );
 
   const map = new Map<string, SectorProfile>();

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "tickers query parameter is required" }, { status: 400 });
   }
 
-  const profiles = await fetchSectorProfiles(tickers);
+  const profiles = await fetchSectorProfiles(tickers, tickers.length === 1 && searchParams.get("financials") === "1");
   const result = tickers
     .map((t) => profiles.get(t) ?? {
       ticker: t,

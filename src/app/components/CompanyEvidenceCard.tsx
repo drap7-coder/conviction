@@ -1,5 +1,6 @@
 "use client";
 
+import { Photo } from "@/components/home/WorldDesk";
 import { StoryLens } from "@/components/StoryLens";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { EvidenceEvent } from "@/lib/evidence/types";
@@ -7,6 +8,7 @@ import type { NewsDriver } from "@/lib/evidence/news-driver";
 import type { StockQuote } from "@/lib/market/types";
 import { buildMoveDriverView } from "@/lib/evidence/move-driver-brief";
 import {
+  formatCompanyEvidenceDate,
   buildCompanyEvidenceItem,
   companyEvidenceSignal,
   newsSummaryFromEvents,
@@ -188,22 +190,25 @@ export function CompanyEvidenceCard({
   }
 
   if (signal) {
+    const lead = events.find(event => event.sourceUrl === signal.conclusionHref);
     return (
       <DriverShell isMarketInstrument={isMarketInstrument}>
+        {lead?.metadata?.imageUrl?.startsWith("https://") && (
+          <div className="quote-news-photo"><Photo src={lead.metadata.imageUrl} url={lead.sourceUrl}/></div>
+        )}
         <SignalBlock
-          eyebrow={signal.eyebrow}
+          eyebrow={[lead?.metadata?.publisher ?? signal.source,signal.dateLabel].filter(Boolean).join(" · ")}
           conclusion={signal.conclusion}
           conclusionHref={signal.conclusionHref}
-          badge={signal.badge}
-          source={signal.source}
-          dateLabel={signal.dateLabel}
+          hideMeta
         >
           {signal.conclusionHref || signal.eyebrow === "Fresh evidence" ? (
             <StoryLens text={signal.conclusion} ticker={ticker} sources={signal.conclusionHref ? 1 : 0} />
           ) : null}
+          {!isMarketInstrument && <details className="quote-details"><summary>Why it matters</summary>
           <div className="company-evidence-points">
             <div>
-              <span>Why it matters</span>
+              <span>Context</span>
               <p>{signal.evidence}</p>
             </div>
             <div>
@@ -211,6 +216,7 @@ export function CompanyEvidenceCard({
               <p>{signal.whyItMatters}</p>
             </div>
           </div>
+          </details>}
           {signal.extraHeadlines.length > 0 ? (
             <ol className="signal-block-list" aria-label={`${ticker} related headlines`}>
               {signal.extraHeadlines.map((item) => (
@@ -222,6 +228,7 @@ export function CompanyEvidenceCard({
                   ) : (
                     item.headline
                   )}
+                  <small className="quote-source">{[item.publisher,formatCompanyEvidenceDate(item.date)].filter(Boolean).join(" · ")}</small>
                   <StoryLens text={item.headline} ticker={ticker} sources={item.url ? 1 : 0} />
                 </li>
               ))}
