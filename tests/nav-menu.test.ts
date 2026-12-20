@@ -14,13 +14,13 @@ function read(path: string) {
 }
 
 describe("site menu nav", () => {
-  it("keeps daily tabs to Home, Pulse, Portfolio, Retirement, and News", () => {
+  it("keeps daily tabs to Home, News, Markets, Portfolio and Retirement", () => {
     expect(primaryNavTabs.map((tab) => tab.href)).toEqual([
       "/",
+      "/news",
       "/pulse",
       "/portfolio",
       "/retirement",
-      "/news",
     ]);
     expect(navTabs).toEqual(primaryNavTabs);
     expect(primaryNavTabs.some((tab) => tab.href === "/pulse")).toBe(true);
@@ -57,10 +57,10 @@ describe("site menu nav", () => {
     expect(menuGroups.map((group) => group.id)).toEqual(["account", "daily", "more", "about"]);
     expect(menuGroups.find((group) => group.id === "daily")?.pages.map((page) => page.href)).toEqual([
       "/",
+      "/news",
       "/pulse",
       "/portfolio",
       "/retirement",
-      "/news",
     ]);
     expect(read("src/app/globals.css")).toContain(".site-menu-root--sheet .site-menu");
     expect(read("src/app/globals.css")).toContain("inset: 0");

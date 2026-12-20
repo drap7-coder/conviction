@@ -28,7 +28,7 @@ describe("watchlist + news surface slicers", () => {
     const watchlist = read("src/components/Watchlist.tsx");
     const movers = read("src/components/market/MarketMoversBoard.tsx");
     const newsFeed = read("src/components/market/PulseNewsFeed.tsx");
-    const newsPage = read("src/app/news/page.tsx");
+    const newsPage = read("src/app/news/MarketReports.tsx");
 
     expect(watchlist).toContain("SurfaceSlicer");
     expect(watchlist).toContain("All Assets");
@@ -45,6 +45,6 @@ describe("watchlist + news surface slicers", () => {
     expect(newsFeed).not.toContain("Your Stocks");
     expect(newsFeed).toContain("pulse-news-theme-menu");
     expect(newsPage).toContain("PulseNewsFeed");
-    expect(newsPage).toContain("news-page");
+    expect(read("src/app/news/page.tsx")).toContain("news-page");
   });
 });

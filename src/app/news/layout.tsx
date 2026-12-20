@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "News",
   description:
-    "A featured brief plus market themes — skim what matters, then jump into the tickers behind the story. Not an endless wire dump.",
+    "Compare cited reporting on world events, explore market themes and follow related companies.",
   path: "/news",
 });
 
