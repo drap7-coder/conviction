@@ -14,9 +14,9 @@
 .desk { padding-left:clamp(20px,2vw,36px); border-left:1px solid var(--border); min-width:0; }
 .kicker,.storyTopic { display:flex; align-items:center; gap:9px; color:#88d7c3; font-size:.75rem; font-weight:700; letter-spacing:.11em; text-transform:uppercase; }
 .kicker::before { content:""; background:currentColor; width:21px; height:2px; }
-.page .lead h1,.storyLink h3 { font-family:Georgia,'Times New Roman',serif; font-weight:500; letter-spacing:-.037em; text-wrap:pretty; color:var(--ink); }
-.page .lead h1 { font-size:clamp(1.8rem,2.85vw,2.8rem); margin:10px 0 12px; line-height:1.06; }
-.page .lead h1 a,.page .storyLink { color:inherit; }
+.page .lead h2,.storyLink h3 { font-family:Georgia,'Times New Roman',serif; font-weight:500; letter-spacing:-.037em; text-wrap:pretty; color:var(--ink); }
+.page .lead h2 { font-size:clamp(1.8rem,2.85vw,2.8rem); margin:10px 0 12px; line-height:1.06; }
+.page .lead h2 a,.page .storyLink { color:inherit; }
 .photo,.bullStage { display:block; position:relative; aspect-ratio:2.25; overflow:hidden; background:#1d2832; margin:16px 0; }
 .leadFigure { margin:0; }
 .bullImage { object-fit:contain; }
@@ -56,7 +56,7 @@
 .footer { border-top:1px solid var(--border); padding-top:16px; }
 @media(max-width:800px) {
   .front { grid-template-columns:minmax(0,1fr); gap:16px; }
-  .page .lead h1 { font-size:clamp(1.55rem,6.55vw,2rem); line-height:1.12; }
+  .page .lead h2 { font-size:clamp(1.55rem,6.55vw,2rem); line-height:1.12; }
   .dateline { margin-bottom:14px; }
   .dateline span { font-size:1.35rem; }
   .deck { font-size:.94rem; }

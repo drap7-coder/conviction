@@ -25,15 +25,23 @@ export const navPages: NavPage[] = [
     icon: Home,
     tone: "amber",
     group: "daily",
-    blurb: "Macro regime, indexes, commodities, and sector leadership.",
+    blurb: "Today’s world and Wall Street briefing.",
+  },
+  {
+    href: "/news",
+    label: "News",
+    icon: Newspaper,
+    tone: "rose",
+    group: "daily",
+    blurb: "Global reporting and financial news.",
   },
   {
     href: "/pulse",
-    label: "Pulse",
+    label: "Markets",
     icon: BarChart3,
     tone: "teal",
     group: "daily",
-    blurb: "Full public tape — markets, movers, crypto, and intl.",
+    blurb: "Macro regime, indexes, commodities, and sector leadership.",
   },
   {
     href: "/crowd",
@@ -58,14 +66,6 @@ export const navPages: NavPage[] = [
     tone: "blue",
     group: "daily",
     blurb: "Plan your future and explore your investment mix.",
-  },
-  {
-    href: "/news",
-    label: "News",
-    icon: Newspaper,
-    tone: "rose",
-    group: "daily",
-    blurb: "Brief for the few that matter.",
   },
   {
     href: "/about",
@@ -101,7 +101,7 @@ export const navPages: NavPage[] = [
   },
 ];
 
-/** Tab-bar daily destinations (Home · Pulse · Portfolio · Retirement · News). */
+/** Tab-bar daily destinations (Home · News · Markets · Portfolio · Retirement). */
 export const primaryNavTabs = navPages.filter(
   (page) => page.group === "daily" && page.tabBar !== false,
 );

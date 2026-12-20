@@ -224,7 +224,7 @@ describe("production copy and fixture isolation", () => {
   });
 
   it("drops the News ProductStage count strip", () => {
-    const news = read("src/app/news/page.tsx");
+    const news = read("src/app/news/MarketReports.tsx");
 
     expect(news).not.toContain("ProductStage");
     expect(news).not.toContain("buildNewsPageBrief");

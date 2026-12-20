@@ -1,3 +1,4 @@
+import { worldDesk } from '@/lib/world-desk';
 import { Membership } from '@/components/home/Daily';
 import { fetchStockQuotes } from '@/lib/market/quotes';
 import { fetchMarketNarrativePulse } from '@/lib/market/market-narratives';
@@ -10,7 +11,7 @@ import { HomeHeadlines } from '@/components/home/HomeHeadlines';
 import s from '@/components/home/Producer.module.css';
 export const revalidate = 300;
 export default async function HomePage() {
-  const [quotes, news] = await Promise.allSettled([fetchStockQuotes(SYMBOLS), fetchMarketNarrativePulse(new Map())]);
+  const [quotes, news, world] = await Promise.allSettled([fetchStockQuotes(SYMBOLS), fetchMarketNarrativePulse(new Map()), worldDesk()]);
   const now = new Date();
   const edition = selectPulseHomeStories(news.status === 'fulfilled' ? news.value.themes : [], now.getTime());
   const themes = edition.worthUnderstanding ? [...edition.todaysBrief, edition.worthUnderstanding] : edition.todaysBrief;
@@ -29,7 +30,7 @@ export default async function HomePage() {
   const history = Object.fromEntries(quotes.status === 'fulfilled' ? quotes.value.map(q => [q.ticker, q.sparkline]) : []);
   return (
     <main className={`${s.page} home-producer-page`}>
-      <ColdOpen brief={brief} history={history} />
+      <ColdOpen rows={world.status === 'fulfilled' ? world.value : []} brief={brief} history={history} />
       <HomeHeadlines brief={brief} />
       <Membership />
       <footer className={s.footer}>ETF moves approximate broader markets. This briefing is for information only.</footer>

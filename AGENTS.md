@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ### Home (December 18, 2026 — supersedes earlier Home notes)
 
-One market lead, one interactive MarketScout and sourced headlines. No shell snapshot on Home. Home includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
+Home opens with the attributed WorldDesk followed by a Wall Street lead, one interactive MarketScout and sourced headlines. News carries the expanded desk plus MarketReports. Markets keeps the /pulse URL. No shell snapshot on Home. Home includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
 
 ### Producer Edition Home (November 26, 2026 — supersedes earlier Home presentation)
 
