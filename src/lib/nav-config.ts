@@ -25,7 +25,7 @@ export const navPages: NavPage[] = [
     icon: Home,
     tone: "amber",
     group: "daily",
-    blurb: "Today’s world and Wall Street briefing.",
+    blurb: "General and Finance editions.",
   },
   {
     href: "/news",
@@ -114,7 +114,7 @@ export const navTabs = primaryNavTabs;
 
 export function isNavPathActive(pathname: string, href: string): boolean {
   // `/` must not match every route via startsWith.
-  if (href === "/") return pathname === "/";
+  if (href === "/") return pathname === "/" || pathname === "/finance";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

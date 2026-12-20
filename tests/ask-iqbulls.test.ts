@@ -7,7 +7,7 @@ describe("Ask IQBulls", () => {
   it("places a page-aware command bar in the shared application frame", () => {
     const frame = read("src/components/AppFrame.tsx");
     const component = read("src/components/AskIQBulls.tsx");
-    expect(frame).toContain("<AskIQBulls />");
+    expect(frame).toContain("<AskIQBulls key={pathname} />");
     expect(component).toContain("Ask about ${pageLabel(pathname)}");
     expect(component).toContain('role="dialog"');
     expect(component).toContain('aria-live="polite"');

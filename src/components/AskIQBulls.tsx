@@ -18,14 +18,14 @@ type AskResponse = {
   sources: AskSource[];
 };
 
-const SUPPORTED_PATHS = new Set(["/", "/pulse", "/portfolio", "/retirement", "/news"]);
+const SUPPORTED_PATHS = new Set(["/", "/finance", "/pulse", "/portfolio", "/retirement", "/news"]);
 
 function isSupportedPath(pathname: string) {
   return SUPPORTED_PATHS.has(pathname) || pathname.startsWith("/companies/");
 }
 
 function pageLabel(pathname: string) {
-  if (pathname === "/") return "today's market brief";
+  if (pathname === "/" || pathname === "/finance") return "today's market brief";
   if (pathname === "/pulse") return "the live market";
   if (pathname === "/portfolio") return "portfolio risk";
   if (pathname === "/retirement") return "retirement planning";
@@ -103,6 +103,8 @@ export function AskIQBulls() {
 
   return (
     <>
+      <details className="ask-drawer">
+        <summary><Sparkles size={14} aria-hidden="true" /> Ask IQBulls</summary>
       <section className="ask-iqbulls" aria-label="Ask IQBulls">
         <form className="ask-iqbulls-form" onSubmit={submit}>
           <span className="ask-iqbulls-mark" aria-hidden="true"><Sparkles size={16} /></span>
@@ -126,6 +128,7 @@ export function AskIQBulls() {
           ))}
         </div>
       </section>
+      </details>
 
       {open ? (
         <div className="ask-iqbulls-layer">

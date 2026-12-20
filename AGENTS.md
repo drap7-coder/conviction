@@ -16,7 +16,7 @@ Navigation follows src/lib/nav-config.ts. Home, News, Markets (/pulse), Portfoli
 
 ### Home (December 18, 2026 — supersedes earlier Home notes)
 
-Home opens with the attributed WorldDesk followed by a Wall Street lead, one interactive MarketScout and sourced headlines. News carries the expanded desk plus MarketReports. Markets keeps the /pulse URL. No shell snapshot on Home. Home includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
+Home opens with the general edition at / and the financial edition at /finance. News has a date-ordered feed and World, Finance, Official and Compare sections. Markets keeps the /pulse URL. Finance includes the holdings-first PersonalDailyBrief and opt-in guest setup. Portfolio owns position analysis. Plus is a pricing survey only.
 
 ### Retirement destination (November 9, 2026)
 

@@ -17,7 +17,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       <div className="app-shell">
         <AppHeader />
         <MarketTape />
-        <AskIQBulls />
+        <AskIQBulls key={pathname} />
         {children}
       </div>
       <MobileTabBar />

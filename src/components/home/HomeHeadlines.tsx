@@ -6,10 +6,10 @@ import s from './Producer.module.css';
 export function HomeHeadlines({ brief }: { brief: Brief }) {
   const featured = featuredReport(brief);
   const stories = brief.stories.filter(story => story !== featured).slice(0, 3);
-  if (featured && !stories.length) return <a className={s.moreNews} href="/news">More market news →</a>;
+  if (featured && !stories.length) return <a className={s.moreNews} href="/news?section=finance">More market news →</a>;
   return <section className={s.section} aria-labelledby="home-headlines-heading">
     <div className={s.sectionHead}>
-      <h2 id="home-headlines-heading">More to read</h2><a href="/news">All news →</a>
+      <h2 id="home-headlines-heading">More to read</h2><a href="/news?section=finance">All news →</a>
     </div>
     {stories.length ? <div className={s.watchGrid}>
       {stories.map((story) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
