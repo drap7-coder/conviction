@@ -12,14 +12,10 @@
 .desk {overflow-wrap:anywhere}
 .desk a {color:var(--sky);text-decoration:none}
 .desk a:hover,.mast nav a:hover,.filters button:hover {text-decoration:underline;text-underline-offset:4px}
-.front,.more {display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:10px 26px;align-items:start}
-.front article:first-child {grid-row:span 2}
-.more {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-:is(.front,.more,.list) article {border-top:1px solid #3a4654;padding:14px 0 4px;min-width:0}
-:is(.front,.more,.list) article h3 {font:500 1.23rem/1.26 Georgia,serif;letter-spacing:-.019em;margin:7px 0 11px;text-wrap:pretty}
-:is(.front,.more,.list) article h3 a {color:var(--paper)}
-:is(.front,.more,.list) article h3 a:is(:hover,:focus-visible) {color:var(--sky)}
-.front article:first-child h3 {font-size:clamp(1.65rem,2.35vw,2.18rem);line-height:1.13;letter-spacing:-.032em}
+.list article {border-top:1px solid #3a4654;padding:14px 0 4px;min-width:0}
+.list article h3 {font:500 1.23rem/1.26 Georgia,serif;letter-spacing:-.019em;margin:7px 0 11px;text-wrap:pretty}
+.list article h3 a {color:var(--paper)}
+.list article h3 a:is(:hover,:focus-visible) {color:var(--sky)}
 .label {color:#97ccff;letter-spacing:.075em;text-transform:uppercase;font-size:.74rem;font-weight:650}
 .links {gap:4px 12px;font-size:.81rem}
 .links a {color:#b8c7d9}
@@ -28,8 +24,6 @@
 .note {margin:16px 0;padding-top:12px;border-top:1px solid #35424e}
 .desk .photo {position:relative;display:block;overflow:hidden;aspect-ratio:1.96;margin-bottom:15px;background:#1a2633;border-radius:5px}
 .photo img {object-fit:cover}
-.front article:first-child .photo {aspect-ratio:1.58}
-.front article:not(:first-child) .photo {aspect-ratio:2.75}
 .filters {margin:0 0 16px;gap:5px}
 .desk select {background:#192637;margin-bottom:16px;max-width:100%}
 .list article {display:flex;gap:22px;padding:20px 0 8px}
@@ -38,7 +32,6 @@
 .list article h3 {font-size:clamp(1.25rem,2vw,1.64rem)}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){.photo img{transition:transform .38s ease-out}.photo:hover img{transform:scale(1.035)}}
 @media(max-width:740px){
-.front,.more {display:block}
 .mast {padding:12px 0;gap:14px}
 .mast nav {width:100%}
 .mast nav a {flex:1}
@@ -46,7 +39,7 @@
 .list article h3 {font-size:1.12rem}
 .list article:not(:first-child) .photo {width:24%;aspect-ratio:1;margin:0}
 .list article:first-child {display:block}
-.list .photo,.front article:not(:first-child) .photo {width:100%;aspect-ratio:2.16}
+.list .photo {width:100%;aspect-ratio:2.16}
 .filters {gap:2px;justify-content:space-between}
 .filters button {white-space:nowrap;padding:0 clamp(3px,1.3vw,10px);font-size:.82rem;flex:auto}
 @media(max-width:355px){.filters button {flex-basis:30%}}
