@@ -19,8 +19,10 @@ describe('retirement planning experience', () => {
     const workspace = source('src/components/RetirementWorkspace.tsx');
 
     expect(allocation).toContain('Use these assumptions in my plan');
-    expect(allocation).toContain('preReturn=');
+    expect(allocation).toContain('onUseReturns');
+    expect(allocation).toContain('before inflation');
+    expect(workspace).toContain('...current, preReturn:String(pre), postReturn:String(post)');
+    expect(workspace).not.toContain('key={');
     expect(workspace).toContain('suggestedReturns');
-    expect(workspace).toContain("key={`${preReturnParam ?? 'default'}-${postReturnParam ?? 'default'}`}");
   });
 });

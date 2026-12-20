@@ -1,0 +1,22 @@
+.preview {margin:22px 0;padding:clamp(16px,3vw,30px);border:1px solid #344a62;border-radius:20px;background:radial-gradient(ellipse at 85% 0%,#173451,transparent 65%),#111d2b;color:#f4f6fb;font-variant-numeric:tabular-nums}
+.top {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.kicker {font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#96cfff;font-weight:650}
+.preview h2 {font:400 1.2rem/1.4 var(--font-plex-sans),sans-serif;margin:12px 0;color:#e5edf7}
+.preview h2 strong {display:block;font-size:clamp(1.8rem,4vw,3rem);line-height:1.18;letter-spacing:-.055em;overflow-wrap:anywhere}
+.outlook {font-size:1.03rem;font-weight:600}
+.context,.axis,.legend,.bottom {font-size:.85rem;color:#bfcede}
+.graph svg {display:block;width:100%;margin:9px 0}
+.axis,.legend,.bottom,.change {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.legend span::before {content:'';display:inline-block;width:18px;vertical-align:middle;border-top:3px solid #68c7ff;margin-right:6px}
+.legend span+span::before {border-top:2px dashed #d0d6e0}
+.options {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:22px 0 10px}
+.preview .options button,.preview .change button {margin:0;line-height:1.2;padding:9px 6px;color:#d3e2f4;border:1px solid #425970;background:#172537;min-height:44px}
+.preview .options button[aria-pressed=true] {background:#163d5f;border-color:#70c1ff;color:white}
+.change {padding:12px 0;gap:18px}
+.change label {display:grid;flex:1 1 210px;gap:6px}
+.change input {width:100%;height:32px;accent-color:#76ccff;cursor:pointer}
+.preview .change button {padding-inline:16px;background:#92d5ff;color:#0b2037;font-weight:700}
+.bottom a {color:#92d5ff;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+@media(max-width:760px){.top {grid-template-columns:1fr;gap:12px}.options{grid-template-columns:repeat(2,1fr);margin-top:14px}.graph svg{max-height:145px}.bottom{gap:0}.legend,.axis,.bottom{font-size:.8rem}.change{gap:6px}.change button{width:100%}.preview h2{margin:6px 0}.preview h2 strong{font-size:2.2rem}}
+@media(prefers-reduced-motion:no-preference){.change{animation:reveal .22s ease-out}.graph circle{transition:cx .2s,cy .2s}}
+@keyframes reveal {from{opacity:0;transform:translateY(-5px)}}
