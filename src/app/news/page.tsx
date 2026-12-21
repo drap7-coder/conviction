@@ -14,7 +14,7 @@ async function Reports() {
 
 export default function NewsPage() {
   return <main className={`markets-page news-page producer-workspace-page news-producer-page ${s.page}`}>
-    <header className={s.mast}><h1><span className="sr-only">IQBulls </span>News</h1></header>
+    <header className={s.mast}><h1><span className="sr-only">IQBulls </span>News Explorer</h1></header>
     <Suspense fallback={<p role="status">Loading the latest reports…</p>}><Reports/></Suspense>
   </main>;
 }

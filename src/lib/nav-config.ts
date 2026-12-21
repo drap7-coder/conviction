@@ -29,11 +29,12 @@ export const navPages: NavPage[] = [
   },
   {
     href: "/news",
-    label: "News",
+    label: "News Explorer",
+    tabBar: false,
     icon: Newspaper,
     tone: "rose",
     group: "daily",
-    blurb: "Global reporting and financial news.",
+    blurb: "Browse world and business news and compare sources.",
   },
   {
     href: "/pulse",
@@ -101,7 +102,7 @@ export const navPages: NavPage[] = [
   },
 ];
 
-/** Tab-bar daily destinations (Home · News · Markets · Portfolio · Retirement). */
+/** Tab-bar daily destinations (Home · Markets · Portfolio · Retirement). */
 export const primaryNavTabs = navPages.filter(
   (page) => page.group === "daily" && page.tabBar !== false,
 );

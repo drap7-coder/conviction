@@ -9,7 +9,7 @@ export const PRODUCT_SURFACES = [
   {name:"Home",href:"/",blurb:"Start with general news, switch to Finance or make For You your default."},
   {name:"For You",href:"/for-you",blurb:"See recent reports on your holdings and watchlist. Mark articles as read on this browser."},
   {name:"Finance",href:"/finance",blurb:"Read the market brief and explore the day’s moves."},
-  {name:"News",href:"/news",blurb:"Browse world and business reporting, compare sources or filter for official releases."},
+  {name:"News Explorer",href:"/news",blurb:"Browse world and business reporting, compare sources or filter for official releases."},
   {name:"Markets",href:"/pulse",blurb:"Explore indexes, sectors, movers and global markets."},
   {name:"Portfolio",href:"/portfolio",blurb:"Track holdings, review concentration and practice with a fictional portfolio."},
   {name:"Watchlist",href:"/portfolio?view=watchlist",blurb:"Follow prices without entering shares."},

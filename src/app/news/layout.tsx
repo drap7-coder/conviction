@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "News",
+  title: "News Explorer",
   description:
     "Compare cited reporting on world events, explore market themes and follow related companies.",
   path: "/news",

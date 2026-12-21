@@ -9,7 +9,7 @@ export function HomeHeadlines({ brief }: { brief: Brief }) {
   if (featured && !stories.length) return <a className={s.moreNews} href="/news?section=business">More market news →</a>;
   return <section className={s.section} aria-labelledby="home-headlines-heading">
     <div className={s.sectionHead}>
-      <h2 id="home-headlines-heading">More to read</h2><a href="/news?section=business">All news →</a>
+      <h2 id="home-headlines-heading">More to read</h2><a href="/news?section=business">More market news →</a>
     </div>
     {stories.length ? <div className={s.watchGrid}>
       {stories.map((story) => <article key={`${story.id}-${story.url ?? story.title}`} className={s.headlineCard}>
