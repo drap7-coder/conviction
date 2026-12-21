@@ -1,26 +1,99 @@
-.preview {margin:22px 0;padding:clamp(16px,3vw,30px);border:1px solid #344a62;border-radius:20px;background:radial-gradient(ellipse at 85% 0%,#173451,transparent 65%),#111d2b;color:#f4f6fb;font-variant-numeric:tabular-nums}
-.top {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
-.kicker {font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:#96cfff;font-weight:650}
-.preview h2 {font:400 1.2rem/1.4 var(--font-plex-sans),sans-serif;margin:12px 0;color:#e5edf7}
-.preview h2 strong {display:block;font-size:clamp(1.8rem,4vw,3rem);line-height:1.18;letter-spacing:-.055em;overflow-wrap:anywhere}
-.outlook {font-size:1.03rem;font-weight:600}
-.context,.axis,.legend,.bottom {font-size:.85rem;color:#bfcede}
-.graph svg {display:block;width:100%;margin:9px 0}
-.axis,.legend,.bottom,.change {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.legend span::before {content:'';display:inline-block;width:18px;vertical-align:middle;border-top:3px solid #68c7ff;margin-right:6px}
-.legend span+span::before {border-top:2px dashed #d0d6e0}
-.options {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:22px 0 10px}
-.preview .options button,.preview .change button {margin:0;line-height:1.2;padding:9px 6px;color:#d3e2f4;border:1px solid #425970;background:#172537;min-height:44px}
-.preview .options button[aria-pressed=true] {background:#163d5f;border-color:#70c1ff;color:white}
-.change {padding:12px 0;gap:18px}
-.change label {display:grid;flex:1 1 210px;gap:6px}
-.change input {width:100%;height:32px;accent-color:#76ccff;cursor:pointer}
-.preview .change button {padding-inline:16px;background:#92d5ff;color:#0b2037;font-weight:700}
-.bottom a {color:#92d5ff;display:inline-flex;align-items:center;min-height:44px;font-weight:650}
-@media(max-width:760px){.top {grid-template-columns:1fr;gap:12px}.options{grid-template-columns:repeat(2,1fr);margin-top:14px}.graph svg{max-height:145px}.bottom{gap:0}.legend,.axis,.bottom{font-size:.8rem}.change{gap:6px}.change button{width:100%}.preview h2{margin:6px 0}.preview h2 strong{font-size:2.2rem}}
-@media(prefers-reduced-motion:no-preference){.change{animation:reveal .22s ease-out}.graph circle{transition:cx .2s,cy .2s}}
-@keyframes reveal {from{opacity:0;transform:translateY(-5px)}}
-.scrub {display:grid;gap:3px;color:#c4e8ff;text-align:center;font-size:.95rem;font-weight:600}
-.scrub input {width:100%;height:32px;cursor:ew-resize;accent-color:#83cdff;margin:0}
-.graph svg {margin-bottom:0}
-.graph .axis {margin-top:6px}
+.preview {
+  --pad:clamp(16px,3vw,28px);
+  margin:20px 0 24px;
+  border:1px solid #304860;
+  border-radius:20px;
+  overflow:hidden;
+  background:#101d2b;
+  color:#f4f7ff;
+  font-variant-numeric:tabular-nums;
+}
+.scene {
+  background:linear-gradient(90deg,#0d1c2e 35%,transparent 67%),url(/retirement-horizon.webp) right center/auto 100% no-repeat,#0d1c2e;
+  border-bottom:1px solid #334960;
+}
+.hero {width:53%;padding:var(--pad);min-height:225px;display:grid;align-content:center}
+.kicker,.readout,.bottom,.stops,.legend {display:flex;align-items:center;gap:8px}
+.kicker {font-size:.75rem;text-transform:uppercase;font-weight:700;letter-spacing:.12em;color:#ffc992}
+.preview h2 {font:500 1.1rem/1.4 var(--font-plex-sans),sans-serif;margin:12px 0;color:#e3efff}
+.preview h2 strong {display:block;font:600 clamp(2rem,4.5vw,3.6rem)/1.1 var(--font-plex-sans),sans-serif;color:#fff;letter-spacing:-.05em;overflow-wrap:anywhere}
+.outlook {font-weight:600;line-height:1.35}
+.context,.legend,.bottom,.hint,.change p {font-size:.87rem;color:#bed0e2;line-height:1.5}
+.context {margin-top:5px}
+.top {display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:var(--pad);padding:var(--pad) var(--pad) 18px}
+.readout,.stops,.bottom {justify-content:space-between;flex-wrap:wrap}
+.readout {font-weight:550;font-size:.96rem}
+.readout strong {font-size:1.24rem;color:#89f5df;overflow-wrap:anywhere}
+.legend {gap:14px;font-size:.79rem}
+.legend span:before {content:'';display:inline-block;width:16px;vertical-align:middle;border-top:2px solid #60e4cd;margin-right:6px}
+.legend span+span:before {border-top:2px dashed #ced7e5}
+.plot {position:relative;margin:10px 0 6px}
+.plot svg {display:block;width:100%;height:clamp(105px,15vw,153px)}
+.scrub {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.plot:focus-within {outline:2px solid #98cfff;border-radius:6px}
+.stops {gap:4px}
+.preview .stops button,.preview .options button,.preview .change button {margin:0;color:#eef6ff;font-weight:600;background:#192b3e;border:1px solid #344e66;min-height:44px;padding:8px;line-height:1.25}
+.preview .stops button {flex:auto;min-height:40px;font-size:.81rem;padding:7px 4px}
+.preview .stops button[aria-pressed=true] {color:#9af8e4;background:#163837;border-color:#327d72}
+.preview .hint {margin:10px 0 0}
+.try {border-left:1px solid #304356;padding-left:var(--pad)}
+.try h3 {font:500 1.65rem Georgia,serif;letter-spacing:-.025em;margin:0 0 14px}
+.options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.preview .options button {display:flex;align-items:center;gap:10px;text-align:left;min-height:72px;padding:12px}
+.options svg {flex:none;color:#90cbff;width:21px}
+.options button:nth-child(2) svg {color:#87ead4}
+.options button:nth-child(3) svg {color:#ffbe88}
+.options button:nth-child(4) svg {color:#c7b2ff}
+.options small {display:block;font-size:.8rem;font-weight:450;color:#c8d9ec;margin-top:4px}
+.preview .options button[aria-pressed=true] {background:#1e4060;border-color:#80c7ff}
+.change {margin-top:14px;font-size:.93rem}
+.change label {display:grid;font-weight:550}
+.change input {height:32px;width:100%;accent-color:#72dcca;cursor:pointer}
+.change p {margin:3px 0 12px}
+.change .effect {display:none;color:#94f4de;font-weight:600}
+.preview .change button {width:100%;color:#081e27;background:#84ead3}
+.bottom {border-top:1px solid #304356;padding:13px var(--pad)}
+.heroTools {display:flex;align-items:center;flex-wrap:wrap;gap:2px 18px}
+.heroTools a {font-size:.86rem;text-decoration:none}
+.heroTools a:hover {text-decoration:underline}
+.preview .heroTools a {color:#9bd2ff;display:flex;align-items:center;min-height:36px;font-weight:600}
+@media(max-width:900px){.preview .options button{padding:9px;gap:6px}.hero{width:58%}.scene{background-size:auto,auto 100%,auto}}
+@media(max-width:780px){
+  .top {grid-template-columns:1fr}
+  .try {border-left:0;padding:0;grid-row:1}
+  .graph {border-top:1px solid #304356;padding-top:12px}
+  .scene {background-size:auto,cover,auto}
+  .preview .options button{padding:10px;gap:9px}
+  .hero{width:55%}
+  .plot svg {height:125px}
+}
+@media(max-width:560px){
+  .scene {background:linear-gradient(#0d1c2e 0%,transparent 40%) bottom/100% 42vw no-repeat,url(/retirement-horizon.webp) bottom/100% auto no-repeat,#0d1c2e}
+  .hero {width:auto;min-height:0;padding-bottom:33vw}
+  .preview h2 {margin:5px 0 8px;font-size:1rem}
+  .preview h2 strong {font-size:clamp(1.9rem,9vw,2.8rem)}
+  .context,.hint,.bottom {font-size:.81rem}
+  .change .effect {display:block}
+  .try h3 {font-size:1.35rem;margin-bottom:10px}
+  .plot svg {height:100px}
+  .heroTools {gap:0 10px;justify-content:space-between}
+  .heroTools a {font-size:.8rem}
+  .kicker {font-size:.68rem;letter-spacing:.07em}
+  .preview .stops button {font-size:.76rem;padding-inline:2px}
+  .readout {font-size:.86rem}
+  .preview .options button {padding:8px;gap:6px;font-size:.82rem}
+  .options svg {width:17px}
+  .options small {font-size:.74rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .change {animation:reveal .2s ease-out}
+  .preview .options button:not(:disabled):hover {border-color:#8ccfff}
+  .plot polygon {animation:reveal .38s ease-out}
+}
+@keyframes reveal {from{opacity:0;transform:translateY(5px)}}
+
+.playback {display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;color:#bed0e2;font-size:.82rem}
+.preview .playback button {display:inline-flex;align-items:center;gap:6px;color:#9cdaff;font-weight:600;background:transparent;border:0;padding:0;margin:0}
+.playback svg {fill:currentColor}
+@media(max-width:430px){.playback span {font-size:.74rem}}
+@media(max-width:360px){.playback span {display:none}}

@@ -1548,7 +1548,7 @@ html[data-theme="dark"][data-accent="blue"] .retirement-producer-page :is(.heade
 }
 
 html[data-theme="dark"][data-accent="blue"] .retirement-producer-page :is(input, button) {
-  border-radius: 2px;
+  border-radius: 10px;
 }
 
 /* News: a single editorial front page with a lead story and ruled briefs. */
@@ -1998,7 +1998,7 @@ html[data-theme="dark"] .pulse-page .pulse-market-moves .pulse-movers-row .sessi
 html[data-theme="dark"][data-accent="blue"] .pulse-page.pulse-producer-page .pulse-ops-rail .pulse-view-slicer { background:var(--midnight) !important; }
 html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item { color:#bdc8d5 !important; }
 html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item.active { color:#77e4b8 !important; }
-html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item .bottom-tab-icon { color:inherit !important; }
+html[data-theme="dark"][data-accent="blue"] .bottom-tab-bar .bottom-tab-item :is(.bottom-tab-icon,.bottom-tab-label) { color:inherit !important; }
 
 /* A shared publication heading and quieter research tools across destinations. */
 html[data-theme="dark"][data-accent="blue"] :is(.edition-mast,.pulse-dashboard-intro) h1 {
@@ -2154,6 +2154,7 @@ html[data-theme="dark"][data-accent="blue"] .company-producer-page .company-quot
   .app-header .header-search {flex-basis:170px;min-width:115px}
   .header-search .global-search-hint {display:none}
 }
+@media(min-width:768px) and (max-width:820px){.app-header .desktop-nav-item{padding-inline:5px;gap:4px}}
 @media(max-width:640px){.app-header .header-search{max-width:166px}}
 .brief-destinations {display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:10px 0;margin:8px 0;border-block:1px solid #334051}
 .brief-destinations a {display:flex;align-items:center;min-height:40px;font-size:.93rem;color:var(--sky);text-decoration:none}
