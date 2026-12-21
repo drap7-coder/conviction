@@ -159,11 +159,37 @@
   letter-spacing: -.025em;
 }
 .planner .card, .planner .allocation, .planner .mixPreview, .planner .tableWrap {
-  border-radius: 0;
+  border-radius: 16px;
   box-shadow: none;
   border-color: var(--rule-hairline, var(--border));
 }
-.planner .allocationHeader { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+ .planner .allocationHeader {
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  padding-bottom:20px;
+}
+.allocationHeader > div:first-child {flex:1; min-width:0}
+.allocationHeader p {font-size:.97rem;line-height:1.5;color:#c5d6e8}
+.planner .allocation {background:linear-gradient(145deg,#172e43,transparent 38%),#111d2c}
+.allocationHeader .mixOverview {width:43%;margin:0;gap:18px}
+.mixOverview .mixDonut {width:136px;height:136px;padding:12px}
+.mixOverview .mixDonut > div {background:#112031}
+.mixOverview .mixLegend p {font-size:.92rem;margin:10px 0}
+.planner .presets button .miniMix {display:flex;border-radius:6px;overflow:hidden;height:6px;margin:0 0 12px}
+.planner .presets button[aria-pressed=true] {border-color:#77dfce;background:#173c42}
+@media(prefers-reduced-motion:no-preference){.mixBar span {transition:width .3s ease-out}}
+@media(max-width:760px){
+  .planner .allocationHeader {flex-direction:column;gap:12px}
+  .allocationHeader .mixOverview {flex-direction:row;width:100%;max-width:355px}
+  .mixOverview .mixDonut {height:106px;width:106px;padding:8px}
+  .mixDonut strong {font-size:1.3rem}
+  .planner .presets button {padding:10px 4px;font-size:.78rem}
+  .mixOverview .mixLegend p {font-size:.85rem;margin:6px 0}
+}
+@media(max-width:370px){
+  .mixOverview .mixDonut {width:88px;height:88px}
+  .allocationHeader .mixOverview {gap:10px}
+}
 .planner .metrics { border-top: 1px solid var(--border); padding-top: 18px; font-variant-numeric: tabular-nums; }
 
 .planner .start { scroll-margin-top: 150px; }
