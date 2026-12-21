@@ -12,11 +12,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Start from the latest origin/main of drap7-coder/conviction. Check worktree status and preserve outstanding edits before changing branches. A local branch name alone does not establish freshness. Use Node 22 and npm ci. Ship via a pull request with verify passing. Report the merged SHA and the production deployment separately.
 
-Navigation follows src/lib/nav-config.ts. Home, News, Markets (/pulse), Portfolio and Retirement are primary. Crowd stays in Menu. Standalone embeds omit the site frame. Older Home designs are historical and available in Git at fb0d9d1.
+Navigation follows src/lib/nav-config.ts. Home, Markets (/pulse), Portfolio and Retirement are primary. News Explorer (/news) lives in Menu → Daily and links from Home. Crowd stays in Menu. Standalone embeds omit the site frame. Older Home designs are historical and available in Git at fb0d9d1.
 
 ### Home (December 18, 2026 — supersedes earlier Home notes)
 
-Home opens with the general edition at / and Finance at /finance and For You at /for-you. For You owns PersonalDailyBrief, reading history and opt-in guest setup. Default edition is browser-local. News has Latest, World, Business and Compare, with an official sources filter. Markets keeps the /pulse URL. Portfolio owns position analysis. Plus is a pricing survey only.
+Home opens with the general edition at / and Finance at /finance and For You at /for-you. For You owns PersonalDailyBrief, reading history and opt-in guest setup. Default edition is browser-local. News Explorer has Latest, World, Business and Compare, with an official sources filter. Markets keeps the /pulse URL. Portfolio owns position analysis. Plus is a pricing survey only.
 
 ### Retirement destination (November 9, 2026)
 

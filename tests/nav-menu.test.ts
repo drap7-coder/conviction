@@ -14,10 +14,9 @@ function read(path: string) {
 }
 
 describe("site menu nav", () => {
-  it("keeps daily tabs to Home, News, Markets, Portfolio and Retirement", () => {
+  it("keeps daily tabs to Home, Markets, Portfolio and Retirement", () => {
     expect(primaryNavTabs.map((tab) => tab.href)).toEqual([
       "/",
-      "/news",
       "/pulse",
       "/portfolio",
       "/retirement",
@@ -37,8 +36,17 @@ describe("site menu nav", () => {
     ).toBe(true);
   });
 
+  it("keeps News Explorer in Menu and directly accessible from Home", () => {
+    const explorer = menuGroups.flatMap(group => group.pages).filter(page => page.href === "/news");
+    expect(explorer).toHaveLength(1);
+    expect(explorer[0].label).toBe("News Explorer");
+    expect(isOverflowNavPath("/news")).toBe(true);
+    expect(read("src/components/home/FrontPage.tsx")).toContain('href="/news">News Explorer →');
+  });
+
   it("puts Crowd, About, Q&A, and account pages in Menu — Smart Money is retired", () => {
     expect(menuNavPages.map((page) => page.href)).toEqual([
+      "/news",
       "/crowd",
       "/about",
       "/faq",

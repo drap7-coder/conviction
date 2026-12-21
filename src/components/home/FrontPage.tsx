@@ -68,15 +68,15 @@ export function WorldDesk({rows}:{rows:Dispatch[]}) {
     <div className={s.front}>
       {lead ? <DispatchStory row={lead} lead/> : <article className={s.lead}>
         <h2>World reports are temporarily unavailable.</h2>
-        <Link href="/news">Browse other coverage →</Link>
+        <Link href="/news">News Explorer →</Link>
       </article>}
       <Markets/>
     </div>
     {rest.length > 0 && <section className={f.roundup}>
-      <div className={s.sectionHead}><h2>More from around the world</h2><Link href="/news">All news →</Link></div>
+      <div className={s.sectionHead}><h2>More from around the world</h2><Link href="/news">News Explorer →</Link></div>
       <div className={f.columns}>{rest.map(row=><DispatchStory key={row.text} row={row}/>)}</div>
     </section>}
-    {!rest.length && lead && <Link href="/news">All news →</Link>}
+    {!rest.length && lead && <Link href="/news">News Explorer →</Link>}
     <Credits/>
   </section>;
 }
